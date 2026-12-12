@@ -1,0 +1,208 @@
+using System;
+using System.Linq;
+using System.Collections;
+using System.Collections.Generic;
+using HarmonyLib;
+using NuclearOption.MissionEditorScripts;
+using NuclearOption.Networking;
+using UnityEngine;
+
+namespace Japensou.NuclearOption.Kr67Family
+{
+    public sealed partial class Kr67Multicrew
+    {
+        private static readonly AccessTools.FieldRef<Aircraft, Canopy[]> EjectionCanopies =
+            AccessTools.FieldRefAccess<Aircraft, Canopy[]>("canopies");
+        private static readonly AccessTools.FieldRef<EjectionSeat, Transform> SeatNozzle =
+            AccessTools.FieldRefAccess<EjectionSeat, Transform>("nozzle");
+        private static readonly AccessTools.FieldRef<EjectionSeat, PilotDismounted> EscapeOccupant =
+            AccessTools.FieldRefAccess<EjectionSeat, PilotDismounted>("pilotDismounted");
+        private readonly Dictionary<Aircraft, Player> rearEjections = new Dictionary<Aircraft, Player>();
+        private Aircraft spawningRearAircraft;
+        private Player spawningRearPlayer;
+
+        private static void InstallCrewEjection(Harmony harmony)
+        {
+            Type patch = typeof(Kr67Multicrew);
+            harmony.Patch(AccessTools.Method(typeof(Aircraft), nameof(Aircraft.SpawnEjectingPilot)),
+                prefix: new HarmonyMethod(patch, nameof(BeforeSeatSpawn)),
+                postfix: new HarmonyMethod(patch, nameof(AfterSeatSpawn)),
+                finalizer: new HarmonyMethod(patch, nameof(EndSeatSpawn)));
+            harmony.Patch(AccessTools.Method(typeof(PilotDismounted), "OnStartServer"),
+                prefix: new HarmonyMethod(patch, nameof(AssignRearEscapeActor)));
+            harmony.Patch(AccessTools.Method(typeof(PilotDismounted), "OnStartClient"),
+                postfix: new HarmonyMethod(patch, nameof(FollowRearEscapeActor)));
+            harmony.Patch(AccessTools.Method(typeof(Aircraft), nameof(Aircraft.UserCode_RpcJettisonCanopy_1196305304)),
+                postfix: new HarmonyMethod(patch, nameof(AfterPilotJettison)));
+            harmony.Patch(AccessTools.Method(typeof(Aircraft), nameof(Aircraft.RpcJettisonCanopy)),
+                prefix: new HarmonyMethod(patch, nameof(BeforePilotJettison)));
+            harmony.Patch(AccessTools.Method(typeof(EjectionSeat), nameof(EjectionSeat.Fire)),
+                prefix: new HarmonyMethod(patch, nameof(AlignRearRail)));
+        }
+
+        private void ReadRearEjectionInput()
+        {
+            var camera = CameraStateManager.i;
+            if (Kr67WsoView.IsActive && camera && camera.allowInputs && !GameplayUI.GameIsPaused &&
+                !DynamicMap.mapMaximized && !InputFieldChecker.InsideInputField && !Kr67WsoView.RadialMenuIsVisible &&
+                GameManager.playerInput?.GetButtonDown("Eject") == true)
+                RequestRearEjection();
+        }
+
+        internal void RequestRearEjection()
+        {
+            if (TryEjectSinglePlayerRearSeat()) return;
+            if (guestLease != 0 && LiveSeat(WsoAircraft) && Send(Kr67CrewOp.EjectRear, guestAircraft, guestLease))
+                notice = "Ejecting from rear seat…";
+        }
+
+        private void EjectRearSeat(Aircraft aircraft, Player wso)
+        {
+            if (!LiveSeat(aircraft) || !aircraft.IsServer || aircraft.HasEjected() || rearEjections.ContainsKey(aircraft)) return;
+            rearEjections.Add(aircraft, wso);
+            bool needsRail = aircraft.speed >= 10f;
+            OpenRearEjectionCanopy(aircraft, needsRail);
+            if (GameManager.gameState == GameState.Multiplayer)
+            {
+                var canopy = Message(Kr67CrewOp.RearEjectionCanopy, aircraft.NetId, action: needsRail ? (byte)1 : (byte)0);
+                foreach (var observer in Observers(aircraft.Identity)) Reply(observer, canopy);
+            }
+            StartCoroutine(SpawnRearAfterCanopy(aircraft, needsRail));
+        }
+
+        private static void BeforePilotJettison(Aircraft __instance)
+        {
+            if (__instance.IsServer) AfterPilotJettison(__instance);
+        }
+
+        private static void AfterPilotJettison(Aircraft __instance)
+        {
+            if (Tandem(__instance) && __instance.pilots.Length == 2 && __instance.pilots[1] &&
+                !__instance.pilots[1].dead && !__instance.pilots[1].ejected)
+                OpenRearEjectionCanopy(__instance, __instance.speed >= 10f);
+        }
+
+        private static void OpenRearEjectionCanopy(Aircraft aircraft, bool needsRail)
+        {
+            if (needsRail) Kr67RearEjection.For(aircraft).Begin(EjectionCanopies(aircraft) ?? Array.Empty<Canopy>());
+            else aircraft.OpenCanopies();
+        }
+
+        private IEnumerator SpawnRearAfterCanopy(Aircraft aircraft, bool needsRail)
+        {
+            try
+            {
+                if (needsRail)
+                {
+                    var assembly = Kr67RearEjection.For(aircraft);
+                    while (LiveSeat(aircraft) && !aircraft.HasEjected() && !assembly.SeatPathClear)
+                        yield return new WaitForFixedUpdate();
+                }
+                else yield return new WaitForSeconds(1f);
+                // If the pilot has started tandem ejection, its native sequence fires both seats.
+                if (LiveSeat(aircraft) && !aircraft.HasEjected()) aircraft.SpawnEjectingPilot(1);
+            }
+            finally { rearEjections.Remove(aircraft); }
+        }
+
+        private static bool BeforeSeatSpawn(Aircraft __instance, int __0, out Player __state)
+        {
+            __state = null;
+            var service = Instance;
+            if (!service || !Tandem(__instance) || !__instance.IsServer) return true;
+            if (__0 < 0 || __0 > 1 || __instance.pilots.Length != 2 || !__instance.pilots[__0]) return true;
+            if (__instance.pilots[__0].ejected) return false;
+            var assembly = __instance.GetComponent<Kr67RearEjection>();
+            if (assembly && assembly.Started && assembly.DeferSeat(__0)) return false;
+            if (__0 == 0)
+            {
+                var pilot = __instance.Player;
+                if (pilot && pilot.Aircraft == __instance) __state = pilot;
+                return true;
+            }
+            if (!service.rearEjections.TryGetValue(__instance, out __state))
+            {
+                if (service.SinglePlayerWsoAircraft == __instance) GameManager.GetLocalPlayer(out __state);
+                else if (service.seats.TryGetValue(__instance.NetId, out Seat seat)) PlayerFor(seat.Guest, out __state);
+            }
+            if (__state)
+            {
+                service.spawningRearAircraft = __instance;
+                service.spawningRearPlayer = __state;
+            }
+            return true;
+        }
+
+        private static void AlignRearRail(EjectionSeat __instance, UnitPart __0)
+        {
+            var escape = EscapeOccupant(__instance);
+            if (!escape || escape.NetworkpilotNumber != 1 ||
+                !UnitRegistry.TryGetUnit((PersistentID?)escape.NetworkparentUnit, out Aircraft aircraft) ||
+                !Tandem(aircraft)) return;
+            var nozzle = SeatNozzle(__instance);
+            var axis = aircraft.transform.TransformDirection(new Vector3(0f, 1.27f, -.093f)).normalized;
+            // FirePhysics resets the actor's orientation to the cockpit on the rail.
+            Vector3 corrected = escape.transform.TransformDirection(__0.transform.InverseTransformDirection(axis));
+            nozzle.rotation = Quaternion.FromToRotation(nozzle.up, corrected) * nozzle.rotation;
+            var fitted = aircraft.pilots[1].GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(filter =>
+                filter.sharedMesh && filter.sharedMesh.name == "KR-67B WSO new | seat shell");
+            if (fitted)
+            {
+                var moving = escape.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(filter =>
+                    filter.sharedMesh && string.Equals(filter.sharedMesh.name, "EjectionSeat", StringComparison.OrdinalIgnoreCase));
+                if (moving)
+                {
+                    moving.sharedMesh = fitted.sharedMesh;
+                    moving.GetComponent<MeshRenderer>().sharedMaterials = fitted.GetComponent<MeshRenderer>().sharedMaterials;
+                }
+            }
+            escape.gameObject.AddComponent<Kr67RearSeatPose>().Bind(__instance, aircraft.pilots[1], escape);
+        }
+
+        private static void AssignRearEscapeActor(PilotDismounted __instance)
+        {
+            var service = Instance;
+            if (service && service.spawningRearPlayer && service.spawningRearAircraft && __instance.NetworkpilotNumber == 1 &&
+                __instance.NetworkparentUnit.Equals(service.spawningRearAircraft.persistentID))
+                __instance.Networkplayer = service.spawningRearPlayer;
+        }
+
+        private static void AfterSeatSpawn(Aircraft __instance, int __0, Player __state)
+        {
+            if (!__state || !Instance || !__instance.pilots[__0].ejected) return;
+            Instance.ReportCrewEjection(__instance, __state);
+            if (__0 == 1 && Instance.seats.TryGetValue(__instance.NetId, out Seat seat))
+                Instance.Close(__instance.NetId, seat);
+        }
+
+        private static void EndSeatSpawn(Aircraft __instance)
+        {
+            var service = Instance;
+            if (!service || service.spawningRearAircraft != __instance) return;
+            service.spawningRearAircraft = null;
+            service.spawningRearPlayer = null;
+        }
+
+        private static void FollowRearEscapeActor(PilotDismounted __instance)
+        {
+            var service = Instance;
+            if (!service || __instance.NetworkpilotNumber != 1 || !__instance.Networkplayer ||
+                !__instance.Networkplayer.IsLocalPlayer) return;
+            if (service.guestLease != 0) service.ClearGuest();
+            if (service.SinglePlayerWsoAircraft) service.LeaveSinglePlayerWso();
+            service.SetWindow(false);
+            service.StartCoroutine(FollowAfterSpawn(__instance));
+        }
+
+        private static IEnumerator FollowAfterSpawn(PilotDismounted actor)
+        {
+            // The stock actor initializes on the next physics update.
+            yield return new WaitForFixedUpdate();
+            yield return null;
+            var camera = CameraStateManager.i;
+            if (actor && camera && GameManager.GetLocalPlayer(out Player local) && !local.Aircraft &&
+                local == actor.Networkplayer)
+                camera.SetFollowingUnit(actor);
+        }
+    }
+}

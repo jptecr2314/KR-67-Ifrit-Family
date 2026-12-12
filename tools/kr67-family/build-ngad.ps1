@@ -1,0 +1,22 @@
+param(
+    [Parameter(Mandatory)][string]$Runtime,
+    [Parameter(Mandatory)][string]$Output,
+    [Parameter(Mandatory)][string]$Compiler
+)
+$ErrorActionPreference = 'Stop'
+$Runtime = (Resolve-Path -LiteralPath $Runtime).Path
+$Compiler = (Resolve-Path -LiteralPath $Compiler).Path
+$repo = (Resolve-Path "$PSScriptRoot/../..").Path
+$managed = Join-Path $Runtime 'NuclearOption_Data/Managed'
+$core = Join-Path $Runtime 'BepInEx/core'
+$plugin = Join-Path $Output 'BepInEx/plugins/Kr67Ngad'
+$references = @('mscorlib','netstandard','System','System.Core','Assembly-CSharp','UnityEngine','UnityEngine.CoreModule','UnityEngine.PhysicsModule','UnityEngine.ImageConversionModule','UnityEngine.UI','UnityEngine.UIModule','Mirage') |
+    ForEach-Object { "/reference:$managed/$_.dll" }
+$references += @("/reference:$core/BepInEx.dll", "/reference:$core/0Harmony.dll")
+New-Item -ItemType Directory -Force -Path $plugin | Out-Null
+$sources = @('Kr67NgadPlugin.cs','NgadFlightModel.cs','NgadFlightControls.cs','Kr67VariantMenu.cs','NgadMiddleStations.cs','NgadPylonIndicator.cs') |
+    ForEach-Object { "$repo/src/Kr67Family/$_" }
+$sources += @("$repo/src/Fs20VariantOverlayLayout.cs", "$repo/src/Fs20FlightEnvelope.cs")
+& $Compiler /nologo /target:library /langversion:latest /nostdlib+ /deterministic+ @references "/out:$plugin/Kr67Ngad.dll" @sources
+if ($LASTEXITCODE -ne 0) { throw 'KR-67 NGAD build failed.' }
+Get-FileHash -LiteralPath "$plugin/Kr67Ngad.dll"

@@ -1,0 +1,24 @@
+param(
+    [Parameter(Mandatory)][string]$Runtime,
+    [Parameter(Mandatory)][string]$Output,
+    [Parameter(Mandatory)][string]$Compiler
+)
+$ErrorActionPreference = 'Stop'
+$Runtime = (Resolve-Path -LiteralPath $Runtime).Path
+$Compiler = (Resolve-Path -LiteralPath $Compiler).Path
+$repo = (Resolve-Path -LiteralPath "$PSScriptRoot/../..").Path
+$managed = Join-Path $Runtime 'NuclearOption_Data/Managed'
+$core = Join-Path $Runtime 'BepInEx/core'
+$plugin = Join-Path $Output 'BepInEx/plugins/Krb67a'
+New-Item -ItemType Directory -Force -Path $plugin | Out-Null
+$references = @('mscorlib','netstandard','System','System.Core','Assembly-CSharp','UnityEngine','UnityEngine.CoreModule',
+    'UnityEngine.PhysicsModule','UnityEngine.ParticleSystemModule','UnityEngine.AudioModule','UnityEngine.ImageConversionModule','UnityEngine.UI','UnityEngine.UIModule','Mirage') | ForEach-Object { "/reference:$managed/$_.dll" }
+$references += @("/reference:$core/BepInEx.dll", "/reference:$core/0Harmony.dll")
+$references += @("/reference:$managed/Unity.Addressables.dll", "/reference:$managed/Unity.ResourceManager.dll")
+$sources = @('Krb67aPlugin.cs','Krb67aVisual.cs','Krb67aPaint.cs','Krb67aLiveries.cs','Krb67aStores.cs','Krb67aStructure.cs','Krb67aPylonFit.cs','Krb67aWingActuator.cs',
+    'Krb67aDamageDisplay.cs','Krb67aTipEffects.cs','Kr67BVisual.cs','Kr67BStores.cs') | ForEach-Object { "$repo/src/Kr67Family/$_" }
+. "$PSScriptRoot/multicrew/embedded-inputs.ps1"
+$crewInputs = Get-Kr67CrewBuildInputs $repo $managed
+& $Compiler /noconfig /nologo /target:library /langversion:latest /nostdlib+ /deterministic+ @references "/out:$plugin/Krb67a.dll" @sources @crewInputs
+if ($LASTEXITCODE -ne 0) { throw 'KRB-67A plugin compilation failed.' }
+Get-FileHash -LiteralPath "$plugin/Krb67a.dll"

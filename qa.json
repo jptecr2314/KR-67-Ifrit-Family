@@ -1,0 +1,116 @@
+{
+  "tag": "v0.1",
+  "package": "970f3745dc6a36cce0293a4f1e395690876d40ac73b52cb1a01415d3cde7e439",
+  "dll": {
+    "Kr67B": "91ac9094041481c356c172c225f5e57036ceccadea4d8036e9764c5fa461b347",
+    "Krb67a": "61134979a46185780bccd165721ecf9bc8d5776d595d7de3a786904c7e9a83f1",
+    "Kr67Ngad": "f1305e2941d77722cf9b179c2e0bda4a77c4378fe884a16daccf5bf088f56e8b",
+    "Kr67U": "d35dfbbd785ffbbf42dd4a42defa5b577f6dde79ae9832f65237959fa6b2f176"
+  },
+  "nomm": true,
+  "runs": [
+    {
+      "name": "hangar-JP_KR67_B",
+      "checks": 211,
+      "pixels": [
+        1920,
+        1080
+      ],
+      "vertices": 72,
+      "pointerHits": 25,
+      "errors": []
+    },
+    {
+      "name": "hangar-JP_KRB67_B",
+      "checks": 211,
+      "pixels": [
+        1920,
+        1080
+      ],
+      "vertices": 72,
+      "pointerHits": 25,
+      "errors": []
+    },
+    {
+      "name": "crew-JP_KR67_B",
+      "checks": 328,
+      "pixels": [
+        1280,
+        720
+      ],
+      "vertices": 72,
+      "pointerHits": 25,
+      "errors": []
+    },
+    {
+      "name": "crew-JP_KRB67_B",
+      "checks": 328,
+      "pixels": [
+        1280,
+        720
+      ],
+      "vertices": 72,
+      "pointerHits": 25,
+      "errors": []
+    },
+    {
+      "name": "flight-JP_KR67_B",
+      "checks": 145,
+      "pixels": [
+        1920,
+        1080
+      ],
+      "vertices": 72,
+      "pointerHits": 25,
+      "errors": []
+    },
+    {
+      "name": "flight-JP_KRB67_B",
+      "checks": 145,
+      "pixels": [
+        1920,
+        1080
+      ],
+      "vertices": 72,
+      "pointerHits": 25,
+      "errors": []
+    },
+    {
+      "name": "leave-JP_KR67_B",
+      "checks": 141,
+      "pixels": [
+        1920,
+        1080
+      ],
+      "vertices": 72,
+      "pointerHits": 25,
+      "errors": []
+    },
+    {
+      "name": "leave-JP_KRB67_B",
+      "checks": 141,
+      "pixels": [
+        1920,
+        1080
+      ],
+      "vertices": 72,
+      "pointerHits": 25,
+      "errors": []
+    },
+    {
+      "name": "optional-full",
+      "checks": 132,
+      "pixels": [
+        1280,
+        720
+      ],
+      "vertices": 72,
+      "pointerHits": 25,
+      "errors": []
+    }
+  ],
+  "steamClients": 1,
+  "steamTwoPC": false,
+  "checks": 1782,
+  "optionalOfflinePasses": 6
+}
