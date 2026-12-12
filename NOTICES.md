@@ -1,8 +1,7 @@
-# Créditos e procedência
+# Credits and asset notices
 
-KR-67 Ifrit Family é um mod independente de Nuclear Option. Os modelos e as pinturas adaptam o Ifrit do jogo. As referências e os recursos derivados continuam sujeitos aos direitos dos respectivos titulares. O arquivo LICENSE-FS20EX.txt acompanha as partes reaproveitadas do FS-20EX, inclusive o controle de voo do NG, e as adaptações do FQ-20A para o KR-67U. Essa licença não concede direitos sobre os recursos do jogo.
+KR-67 Ifrit Family is an independent community mod for Nuclear Option. Its aircraft models and liveries adapt the game's Ifrit. The original game assets and their derivatives remain subject to the rights of their respective owners.
 
-O KR-67U incorpora código adaptado da câmera e dos sistemas não tripulados da FS-20 Vortex Family sob licença MIT. BepInEx, Harmony, Blueprinter e o plugin FS-20 não estão incluídos.
+[LICENSE-FS20EX.txt](LICENSE-FS20EX.txt) covers the MIT-licensed code adapted from FS-20 Vortex Family, including the NG flight controls and the KR-67U camera and remote operation systems. It grants no rights to game assets. The FS-20 plugin itself is not required or bundled. BepInEx, Harmony and Blueprinter are distributed separately.
 
-Houve assistência de IA no desenvolvimento do código, na modelagem e adaptação visual, nos controles, nas ferramentas de verificação e na documentação.
-
+AI tools assisted with code, modeling, visual adaptation, controls, testing tools and documentation. The rear cockpit image is an in-game capture of the KRB-67B.

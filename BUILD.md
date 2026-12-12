@@ -1,6 +1,6 @@
-# Compilar os plugins da v0.1
+# Building the v0.1 plugins
 
-Use PowerShell 7 no Windows, Nuclear Option 0.34.6 com BepInEx 5 e o csc.exe do Microsoft.Net.Compilers.Toolset 4.8.0 (net472). Aponte $game para a raiz do jogo, $csc para o executável do compilador, $out para uma pasta vazia fora do jogo. Execute na raiz dos fontes.
+Use PowerShell 7 on Windows, Nuclear Option 0.34.6 with BepInEx 5, and csc.exe from Microsoft.Net.Compilers.Toolset 4.8.0 (net472). Set $game to the game directory, $csc to the compiler executable and $out to an empty folder outside the game. Run the following from the source root.
 
 ~~~powershell
 foreach ($part in 'kr67b','krb67a','ngad','kr67u') {
@@ -8,5 +8,4 @@ foreach ($part in 'kr67b','krb67a','ngad','kr67u') {
 }
 ~~~
 
-Os scripts geram as DLLs. Use os recursos da mesma versão do ZIP principal. Extraia o ZIP em uma área de trabalho e sobreponha apenas as DLLs correspondentes de BepInEx/plugins. As malhas, pinturas e cenas do Blender não são recriadas por esta compilação. O compilador, as bibliotecas do jogo, o BepInEx e os plugins externos são fornecidos separadamente.
-
+These scripts build the four DLLs. Extract the matching main ZIP into a staging directory and replace only the corresponding DLLs under BepInEx/plugins. The build does not regenerate meshes, liveries or Blender scenes. Supply the compiler, game assemblies, BepInEx and external plugins separately.
