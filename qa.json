@@ -1,56 +1,87 @@
 {
   "tag": "v0.1",
-  "package": "7aeb05091dee97268591cc5616427d07298b40cd0d001c7387bcc57deeb7e45a",
+  "package": "83a7b21afb6b46cddc013146ffb9b48ae08aa2bcdba29585cce526b460e55577",
   "dll": {
-    "Kr67B": "91ac9094041481c356c172c225f5e57036ceccadea4d8036e9764c5fa461b347",
-    "Krb67a": "61134979a46185780bccd165721ecf9bc8d5776d595d7de3a786904c7e9a83f1",
+    "Kr67B": "46e22869cb5e7862db5d2894cad5956932062f532769685ac0dee4a9b015ef30",
+    "Krb67a": "16adb9d66fcdd3a5db3bd47c6bcf1ab1af99d1b3b883c1a1dcb7cf9d955dce95",
     "Kr67Ngad": "f1305e2941d77722cf9b179c2e0bda4a77c4378fe884a16daccf5bf088f56e8b",
     "Kr67U": "35334c6ceef0b2748a54ab0fb4c58139b0db168438537b5b4fb4f411a2fa3560"
   },
   "nomm": true,
-  "runs": [
+  "displayAtlas": [
+    1920,
+    2048
+  ],
+  "singlePlayer": [
     {
-      "name": "hangar-JP_KRB67_B",
-      "checks": 211,
-      "pixels": [
-        1920,
-        1080
-      ],
-      "vertices": 72,
-      "pointerHits": 25,
-      "errors": []
+      "name": "solo-JP_KR67_B",
+      "checks": 70,
+      "resolution": {
+        "height": 720,
+        "width": 1280
+      },
+      "maxAspectError": 0.0009034,
+      "soloAI": "AIPilotTakeoffState",
+      "rearSeatOnly": true,
+      "AIStillFlying": true
     },
     {
-      "name": "crew-JP_KR67_B",
-      "checks": 328,
-      "pixels": [
-        1280,
-        720
-      ],
-      "vertices": 72,
-      "pointerHits": 25,
-      "errors": []
+      "name": "solo-rail-JP_KR67_B",
+      "checks": 146,
+      "resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "maxAspectError": 0.0009034,
+      "soloAI": "AIPilotTakeoffState",
+      "rearSeatOnly": true,
+      "AIStillFlying": true
+    },
+    {
+      "name": "solo-JP_KRB67_B",
+      "checks": 70,
+      "resolution": {
+        "height": 1080,
+        "width": 1920
+      },
+      "maxAspectError": 0.0009034,
+      "soloAI": "AIPilotTakeoffState",
+      "rearSeatOnly": true,
+      "AIStillFlying": true
+    },
+    {
+      "name": "solo-rail-JP_KRB67_B",
+      "checks": 146,
+      "resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "maxAspectError": 0.0009034,
+      "soloAI": "AIPilotTakeoffState",
+      "rearSeatOnly": true,
+      "AIStillFlying": true
     }
   ],
-  "steamClients": 1,
+  "multiplayer": [
+    {
+      "name": "crew-JP_KR67_B",
+      "checks": 325,
+      "resolution": {
+        "height": 720,
+        "width": 1280
+      },
+      "pointerHits": 25
+    },
+    {
+      "name": "hangar-JP_KRB67_B",
+      "checks": 212,
+      "resolution": {
+        "height": 1080,
+        "width": 1920
+      },
+      "pointerHits": 25
+    }
+  ],
   "steamTwoPC": false,
-  "checks": 539,
-  "unmanned": {
-    "u-flight": [
-      "PASS: KR-67U registered at 126 million, integrated runtime, native Ifrit parts and stations.",
-      "PASS: first-person remote view without shake, full authority at +24/-24 synthetic G, native pitch command is independent of the manned G limit.",
-      "PASS: original FQ camera fitted to the Ifrit seat, live aircraft binding, both articulation stops.",
-      "PASS: native combat takeover under jamming, cockpit retained with the FQ glitch, automatic pilot handback.",
-      "PASS: remote exit with intact aircraft, no physical ejection, same aircraft continues under AI.",
-      "PASS: native minor damage, structural detachment and autonomous shutdown on loss."
-    ],
-    "u-coexist": [
-      "PASS: KR-67U registered at 126 million, integrated runtime, native Ifrit parts and stations.",
-      "PASS: first-person remote view without shake, full authority at +24/-24 synthetic G, native pitch command is independent of the manned G limit.",
-      "PASS: original FQ camera fitted to the Ifrit seat, live aircraft binding, both articulation stops.",
-      "PASS: native combat takeover under jamming, cockpit retained with the FQ glitch, automatic pilot handback.",
-      "PASS: remote exit with intact aircraft, no physical ejection, same aircraft continues under AI.",
-      "PASS: native minor damage, structural detachment and autonomous shutdown on loss."
-    ]
-  }
+  "checks": 969
 }

@@ -2,8 +2,9 @@
 
 **Fly the Ifrit with a friend, or take the back seat and let the AI fly.** The KR-67B and KRB-67B bring two-player crews to Nuclear Option. The pilot flies the aircraft while the **Weapon Systems Officer (WSO)** works from a dedicated rear cockpit. Both players share the same aircraft, sensor tracks and loadout.
 
-**v0.1 pre-release** · Nuclear Option 0.34.6 · BepInEx 5 · Blueprinter 2.1.2  
-Download **KR-67-Ifrit-Family.zip** from the release assets. All five new variants are included.
+**v0.1 pre-release** · Nuclear Option 0.34.6 · BepInEx 5 · Blueprinter 2.1.2
+
+**[Download KR-67-Ifrit-Family.zip](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1/KR-67-Ifrit-Family.zip)** All five new variants are included.
 
 ![The KRB-67B rear cockpit in flight, with the tactical display above the stores page and aircraft status at the top](images/krb-67b-wso.png)
 

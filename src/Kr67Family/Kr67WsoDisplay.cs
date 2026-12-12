@@ -126,6 +126,19 @@ namespace Japensou.NuclearOption.Kr67Family
                     throw new InvalidOperationException("The authored WSO carrier has an unexpected set of material slots.");
                 var triangles = indices.Select(index => authoredMesh.GetTriangles(index)).ToArray();
                 for (int slot = 0; slot < triangles.Length; slot++) authoredMesh.SetTriangles(triangles[slot], slot, false);
+                // Blender exports the old packed UVs. Normalize each pane
+                // independently before assigning the live atlas, once per model.
+                var uv = authoredMesh.uv;
+                for (int pane = 0; pane < Kr67WsoCockpitGeometry.ScreenSlots.Length; pane++)
+                {
+                    var ids = triangles[Kr67WsoCockpitGeometry.ScreenSlots[pane]].Distinct().ToArray();
+                    float left = ids.Min(i => uv[i].x), right = ids.Max(i => uv[i].x);
+                    float bottom = ids.Min(i => uv[i].y), top = ids.Max(i => uv[i].y);
+                    if (right <= left || top <= bottom) throw new InvalidOperationException("Missing WSO panel UVs.");
+                    foreach (int i in ids)
+                        uv[i] = WindowUv(pane, new Vector2((uv[i].x - left) / (right - left), (uv[i].y - bottom) / (top - bottom)));
+                }
+                authoredMesh.uv = uv;
                 authoredCarrier.sharedMaterials = new[] { materials[indices[0]], materials[indices[1]], materials[indices[2]],
                     off, off, materials[indices[5]], off };
                 authoredCarrier.name = PanelName;
@@ -417,17 +430,20 @@ namespace Japensou.NuclearOption.Kr67Family
             float roll = Mathf.DeltaAngle(0f, attitude.z) * Mathf.Deg2Rad;
             var right = new Vector2(Mathf.Cos(roll), Mathf.Sin(roll));
             var down = new Vector2(-right.y, right.x);
+            right.x *= canvas.UnitX;
+            down.x *= canvas.UnitX;
             var center = new Vector2(300, 150);
             for (int mark = -90; mark <= 90; mark += 5)
             {
                 if (Mathf.Abs(mark - pitch) > 35f) continue;
                 var slot = center + down * (pitch - mark) * 4.2f;
-                float length = mark == 0 ? 190 : mark % 10 == 0 ? 46 : 23;
+                float length = mark == 0 ? 300 : mark % 10 == 0 ? 58 : 29;
                 canvas.Line(slot - right * length, slot + right * length, mark == 0 ? canvas.Green : canvas.Dim);
             }
             canvas.Line(238, 150, 277, 150, RearMfdCanvas.White, 2f);
             canvas.Line(323, 150, 362, 150, RearMfdCanvas.White, 2f);
-            canvas.Box(295, 145, 10, 10, RearMfdCanvas.White);
+            int halfWidth = Mathf.RoundToInt(5 * canvas.UnitX);
+            canvas.Box(300 - halfWidth, 145, 2 * halfWidth, 10, RearMfdCanvas.White);
             canvas.Screen(screen);
 
             Readout(14, 250, 160, "RA", Number(aircraft.radarAlt * heightScale) + (metric ? " M" : " FT"));
@@ -470,7 +486,8 @@ namespace Japensou.NuclearOption.Kr67Family
             canvas.Box(15, 50, 286, 229, canvas.Rule);
             for (int ring = 1; ring <= 4; ring++)
                 canvas.Arc(x, y, radius * ring / 4f, 0, 360, canvas.Rule);
-            canvas.Line(x - radius, y, x + radius, y, canvas.Rule);
+            float horizontal = radius * canvas.UnitX;
+            canvas.Line(x - horizontal, y, x + horizontal, y, canvas.Rule);
             canvas.Line(x, y - radius, x, y + radius, canvas.Rule);
             canvas.Line(x, y - 7, x - 7, y + 5, canvas.Green, 2f);
             canvas.Line(x, y - 7, x + 7, y + 5, canvas.Green, 2f);
@@ -487,7 +504,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 Vector3 delta = yaw * (target.transform.position - origin);
                 if (new Vector2(delta.x, delta.z).sqrMagnitude > range * range) continue;
                 count++;
-                var point = new Vector2(x + radius * delta.x / range, y - radius * delta.z / range);
+                var point = new Vector2(x + horizontal * delta.x / range, y - radius * delta.z / range);
                 bool designated = selected != null && selected.Contains(target);
                 Color32 tint = designated ? canvas.Amber : canvas.Green;
                 if (target is Aircraft || target is Missile)
@@ -530,21 +547,26 @@ namespace Japensou.NuclearOption.Kr67Family
             var stations = aircraft.weaponStations;
             int count = Mathf.Min(stations?.Count ?? 0, 16);
             if (count == 0) canvas.Text(23, 109, 530, 34, "NO STORES LOADED", 21, canvas.Dim);
+            int columns = count <= 6 ? 2 : count <= 12 ? 3 : 4;
+            int pitch = 576 / columns;
+            int row = count <= 6 ? 60 : 45;
             for (int i = 0; i < count; i++)
             {
                 var station = stations[i];
                 if (station == null) continue;
-                int x = 15 + (i % 4) * 144;
-                int y = 100 + (i / 4) * 45;
+                int x = 15 + (i % columns) * pitch;
+                int y = 100 + (i / columns) * row;
+                int title = row == 60 ? 24 : 17;
                 bool active = station == current;
                 Color32 tint = active ? canvas.Green : canvas.Dim;
-                if (active) canvas.Fill(x, y, 138, 41, RearMfdCanvas.Rail);
-                canvas.Box(x, y, 138, 41, active ? canvas.Green : canvas.Rule);
-                canvas.Text(x + 4, y + 1, 87, 17, "STA " + station.Number.ToString("00"), 14, tint);
-                canvas.Text(x + 93, y + 1, 41, 17, station.GetAmmoReadout(), 15,
+                if (active) canvas.Fill(x, y, pitch - 6, row - 4, RearMfdCanvas.Rail);
+                canvas.Box(x, y, pitch - 6, row - 4, active ? canvas.Green : canvas.Rule);
+                canvas.Text(x + 6, y + 1, pitch - 66, title, "STA " + station.Number.ToString("00"), title - 3, tint);
+                canvas.Text(x + pitch - 59, y + 1, 47, title, station.GetAmmoReadout(), title - 2,
                     station.Ammo > 0 ? RearMfdCanvas.White : canvas.Amber, RearMfdCanvas.Align.Right);
-                canvas.Text(x + 4, y + 18, 130, 20, station.WeaponInfo ? station.WeaponInfo.weaponName.ToUpperInvariant() : "EMPTY",
-                    16, tint);
+                canvas.Text(x + 6, y + title + 1, pitch - 18, row - title - 7,
+                    station.WeaponInfo ? station.WeaponInfo.weaponName.ToUpperInvariant() : "EMPTY",
+                    row == 60 ? 23 : 17, active ? RearMfdCanvas.White : canvas.Green);
             }
         }
 
@@ -593,7 +615,7 @@ namespace Japensou.NuclearOption.Kr67Family
 
         private void Readout(int x, int y, int width, string label, string value)
         {
-            int labelWidth = width / 2 + 6;
+            int labelWidth = label.Length <= 3 ? width / 3 : width / 2 + 6;
             canvas.Box(x, y, width, 26, canvas.Rule);
             canvas.Text(x + 4, y, labelWidth - 7, 26, label, 16, canvas.Green);
             canvas.Text(x + labelWidth, y, width - labelWidth - 5, 26, value, 17, RearMfdCanvas.White, RearMfdCanvas.Align.Right);
@@ -626,8 +648,12 @@ namespace Japensou.NuclearOption.Kr67Family
     // Adapted from the FS-20E's retained, clipped uGUI instrument compositor.
     internal sealed class RearMfdCanvas : IDisposable
     {
-        private const int Width = 600, Height = 826, PageHeight = 330, LowerTop = 346, LowerHeight = 300,
-            StatusTop = 666, StatusHeight = 144, Layer = 30;
+        // Keep page coordinates and hit regions stable. Pack the three apertures
+        // at their Blender glass aspects (638:213, 686:319, 428:83).
+        private const int Width = 600, Height = 640, PageHeight = 330,
+            LowerTop = 220, StatusTop = 515, StatusHeight = 144, Layer = 30;
+        private const float UpperHeight = 641 / 3.2f, LowerHeight = 893 / 3.2f, RepeaterHeight = 372 / 3.2f;
+        internal float UnitX { get; private set; }
         internal static readonly Color32 Black = new Color32(2, 7, 4, 255);
         internal static readonly Color32 Rail = new Color32(8, 22, 12, 255);
         internal static readonly Color32 White = new Color32(221, 238, 217, 255);
@@ -674,8 +700,8 @@ namespace Japensou.NuclearOption.Kr67Family
             Green = theme != null ? Tint(theme.AllClear, new Color32(140, 255, 89, 255)) : new Color32(140, 255, 89, 255);
             Amber = theme != null ? Tint(theme.Warning, new Color32(255, 183, 48, 255)) : new Color32(255, 183, 48, 255);
             Red = theme != null ? Tint(theme.Alert, new Color32(255, 75, 40, 255)) : new Color32(255, 75, 40, 255);
-            Dim = Color32.Lerp(Black, Green, .62f);
-            Rule = Color32.Lerp(Black, Green, .27f);
+            Dim = Color32.Lerp(Black, Green, .77f);
+            Rule = Color32.Lerp(Black, Green, .38f);
 
             rig = new GameObject("KR-67 WSO instrument compositor");
             var root = Rect("Rear instrument windows", rig.transform);
@@ -687,18 +713,23 @@ namespace Japensou.NuclearOption.Kr67Family
             windows[1] = Rect("Lower MFD", root);
             windows[2] = Rect("Status repeater", root);
             foreach (var window in windows) window.sizeDelta = new Vector2(Width, PageHeight);
-            windows[1].anchoredPosition = new Vector2(0, -LowerTop);
-            windows[1].localScale = new Vector3(1f, (float)LowerHeight / PageHeight, 1f);
-            windows[2].anchoredPosition = new Vector2(0, -StatusTop);
             windows[2].sizeDelta = new Vector2(Width, StatusHeight);
+            for (int i = 0; i < windows.Length; i++)
+            {
+                var (top, height) = Aperture(i);
+                windows[i].anchoredPosition = new Vector2(0, -top);
+                windows[i].localScale = new Vector3(1f, height / windows[i].sizeDelta.y, 1f);
+            }
 
-            Texture = new RenderTexture(Width * 2, Height * 2, 24, RenderTextureFormat.ARGB32)
+            Texture = new RenderTexture(1920, 2048, 24, RenderTextureFormat.ARGB32)
             {
                 name = "KR-67 rear MFDs / native SDF",
                 filterMode = FilterMode.Trilinear,
+                anisoLevel = 4,
+                mipMapBias = .10f,
                 wrapMode = TextureWrapMode.Clamp,
                 useMipMap = true,
-                autoGenerateMips = true
+                autoGenerateMips = false
             };
             Texture.Create();
             var eye = new GameObject("KR-67 private instrument camera");
@@ -723,14 +754,16 @@ namespace Japensou.NuclearOption.Kr67Family
         private static Color32 Tint(Color color, Color32 fallback) => color.r + color.g + color.b < .05f ? fallback :
             (Color32)new Color(color.r, color.g, color.b, 1f);
 
+        private static (float top, float height) Aperture(int screen) => screen switch
+            {
+                0 => (0f, (float)UpperHeight),
+                1 => ((float)LowerTop, LowerHeight),
+                _ => ((float)StatusTop, RepeaterHeight)
+            };
+
         internal static Vector2 WindowUv(int screen, Vector2 uv)
         {
-            var (top, height) = screen switch
-            {
-                0 => (0f, (float)PageHeight),
-                1 => ((float)LowerTop, LowerHeight),
-                _ => ((float)StatusTop, StatusHeight)
-            };
+            var (top, height) = Aperture(screen);
             return new Vector2(uv.x, 1f - (top + (1f - uv.y) * height) / Height);
         }
 
@@ -741,6 +774,7 @@ namespace Japensou.NuclearOption.Kr67Family
 
         internal void Screen(int screen, RectInt? clip = null)
         {
+            UnitX = windows[screen].localScale.y;
             var bounds = clip ?? new RectInt(0, 0, Width, screen == 2 ? StatusHeight : PageHeight);
             if (groups.TryGetValue((screen, bounds), out group)) return;
             var root = Rect("Instrument aperture", windows[screen]);
@@ -756,6 +790,9 @@ namespace Japensou.NuclearOption.Kr67Family
             foreach (var entry in groups.Values) entry.End();
             Canvas.ForceUpdateCanvases();
             camera.Render();
+            // URP may leave the lower levels stale for a manually rendered
+            // world-space UI camera. Filter the completed frame once per update.
+            Texture.GenerateMips();
         }
 
         private static RectTransform Rect(string name, Transform parent)
@@ -785,7 +822,7 @@ namespace Japensou.NuclearOption.Kr67Family
             if (!rect.gameObject.activeSelf) rect.gameObject.SetActive(true);
         }
 
-        internal void Text(float x, float y, float w, float h, string value, int size, Color32 color, Align align = Align.Left)
+        internal void Text(float x, float y, float w, float h, string value, float size, Color32 color, Align align = Align.Left)
         {
             bool initialize = group.LabelCount == group.Labels.Count;
             var label = Widget(group.Labels, group.LabelCount++, "Native instrument label", group.Texts);
@@ -798,7 +835,11 @@ namespace Japensou.NuclearOption.Kr67Family
                 label.richText = false;
                 label.overflowMode = TextOverflowModes.Ellipsis;
             }
-            Place(label.rectTransform, x, y, w, h);
+            // Restore square glyph metrics inside each scaled layout. Expand
+            // in local space so TMP still fits text to the exact same cell.
+            label.rectTransform.localScale = new Vector3(UnitX, 1f, 1f);
+            Place(label.rectTransform, x, y - 1f, w / UnitX, h + 2f);
+            size = Mathf.Min(h + 1, size * (UnitX < .75f ? 1.58f : 1.33f));
             label.fontSizeMin = .65f * size;
             label.fontSizeMax = size;
             label.fontSize = size;
@@ -831,6 +872,7 @@ namespace Japensou.NuclearOption.Kr67Family
             Place(stroke.rectTransform, bounds.x, bounds.y, bounds.width, bounds.height);
             stroke.color = color;
             stroke.Origin = bounds.position;
+            stroke.UnitX = UnitX;
             stroke.Thickness = thickness;
             return stroke;
         }
@@ -854,6 +896,7 @@ namespace Japensou.NuclearOption.Kr67Family
     internal sealed class RearMfdStroke : MaskableGraphic
     {
         internal Vector2 Origin;
+        internal float UnitX;
         internal float Thickness;
         private Vector2 start, end;
         private float radius, fromAngle, toAngle;
@@ -901,7 +944,7 @@ namespace Japensou.NuclearOption.Kr67Family
         private Vector2 Polar(float angle)
         {
             float radians = angle * Mathf.Deg2Rad;
-            return start + new Vector2(Mathf.Sin(radians), -Mathf.Cos(radians)) * radius;
+            return start + new Vector2(Mathf.Sin(radians) * UnitX, -Mathf.Cos(radians)) * radius;
         }
 
         private Vector2 Point(Vector2 position) => new Vector2(position.x - Origin.x, Origin.y - position.y);
