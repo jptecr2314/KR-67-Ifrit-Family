@@ -6,7 +6,7 @@
 
 O seletor do KR-67A reúne o original, o KR-67B biposto, o KR-67NG sem cauda e os dois modelos delta KRB-67A e KRB-67B. Os delta incluem as pinturas BDF Quebra-Mar e Vigia e as PALA Brasa Fria e Estepe.
 
-**Optional.KR-67U.zip** adiciona o Ifrit não tripulado. Instale também FS-20 Vortex Family com o FQ-20A. A versão usada na bancada foi 0.7.7. O pacote principal funciona sem esse complemento.
+**KR-67U integrado**. O mesmo ZIP inclui o Ifrit não tripulado. Se você usou o antigo complemento, retire a cópia avulsa antes de atualizar. O U funciona com ou sem a família FS-20.
 
 ### Duas pessoas, um avião
 
@@ -19,3 +19,4 @@ Segure **Alt** para clicar nas telas e nos botões. A roda muda de página e o b
 Use os mesmos módulos e versões em todas as máquinas. A bancada validou o voo solo e duas instâncias locais com o piloto e o WSO. Um servidor Steam privado validou autenticação, fila e cancelamento com um cliente. O pareamento pela internet em dois computadores ainda precisa de teste.
 
 Os fontes incluem as instruções de compilação, os créditos, a declaração de assistência por IA e os resultados da bancada. Confira BUILD.md, NOTICES.md e QA.md.
+

@@ -1,22 +1,24 @@
-# KR-67 Ifrit Family v0.1 · verificação de 12/12/2026
+# KR-67 Ifrit Family v0.1 · KR-67U integrado
 
-**Resultado local** — candidato a pré-release para Nuclear Option 0.34.6. A tripulação pela internet em máquinas diferentes permanece experimental.
+O único arquivo necessário da família é KR-67-Ifrit-Family.zip. Os testes foram feitos em instalações privadas de Nuclear Option 0.34.6, com BepInEx 5 e Blueprinter 2.1.2. O KR-67U usa o próprio assento do Ifrit e os sistemas de voo, câmera e conexão integrados em Kr67U.dll 0.1.1.
 
-| Cenário | Resultado |
-| --- | --- |
-| Pacote | CRC, caminhos e hashes dos 33 arquivos principais conferidos. As quatro DLLs recompiladas dos fontes exportados coincidiram byte a byte, incluindo a do complemento. |
-| NOMM | Extração, mesclagem e reconhecimento pelo motor do gerenciador em pasta isolada. Versão 0.1.0, ativa e identificada. A importação pela interface e o catálogo público ficaram fora deste teste. |
-| Hangar | KR-67B e KRB-67B em 1920×1080. Pareamento, cancelamento, nova seleção, entrada automática no banco traseiro e autoridade do piloto. |
-| MFD | Em 1280×720 e 1920×1080, as quatro setas responderam no centro, no pixel inteiro e nos 72 vértices avaliados por rodada. Foram usados cliques projetados, sequência simulada de Alt, teclado mapeado e retorno da câmera. |
-| Voo solo | Decolagem com IA nos dois Bs, três telas azuis na perda do nariz, três telas apagadas na soltura e IA em voo após saída do WSO. |
-| Dupla em rede local | Dois processos com autenticação por UDP no mesmo computador. Ejeção em dupla, dois nomes separados na ejeção, perda agrupada e liberação de vaga após desconexão do operador sem sair pelo menu. |
-| Steam | Servidor privado, um cliente autenticado na mesma máquina, fila e cancelamento em ambos os Bs. |
-| KR-67U | Com FS-20 0.7.7 e Ifrit FCS 2.0.5, o U apareceu como sexta opção. O voo separado verificou câmera, interrupção e retorno do controle, saída do operador e danos. |
+## Testes de voo do KR-67U
 
-O total de 1.782 verificações é a soma dos contadores da bancada em nove sessões com repetições. Os seis resultados do voo específico do U e o teste Steam são contabilizados à parte. O arquivo qa.json discrimina as sessões.
+| Perfil | Registro e voo | Resultado |
+| --- | --- | --- |
+| Apenas a família KR-67 e as dependências básicas | Ausência do plugin FS-20 e do FQ-20A confirmada | 6 de 6 |
+| Junto da FS-20 Vortex Family 0.7.7 e do Ifrit FCS 2.0.5 | KR-67U e FQ-20A registrados juntos | 6 de 6 |
 
-Uma primeira tentativa com a DLL do FS-20 isolada falhou ao registrar o FQ-20A. A bancada foi corrigida para incluir BuiltinPaints. Na repetição completa, os logs não registraram exceções ou erros dos plugins. Houve avisos de cache inicial do Blueprinter, integrações opcionais ausentes e conexão ao Discord.
+Os dois voos cobriram registro e preço, visão remota e comandos, câmera no assento, troca de controle com a IA durante interferência e recuperação do sinal, saída com a aeronave intacta e estados de dano. A checagem de convivência exercitou o KR-67U. Ela não substitui um teste completo das aeronaves da família FS-20.
 
-## Validação ainda necessária para a dupla online
+## Distribuição e regressão
 
-Em dois computadores com contas Steam diferentes, use a mesma versão em uma sessão privada. Em cada B, teste os dois sentidos de entrada na fila, troca de papéis, cancelamento, entrada no voo, voz e controles locais sem comandos cruzados, desconexão inesperada, retorno à vaga, ejeção individual e em dupla. Registre a duração e o comportamento com latência, a sequência dos eventos nos dois clientes e os logs do servidor sem credenciais ou identificadores pessoais. O voo prolongado e a perda de pacotes não foram reproduzidos nesta rodada. A distribuição de recursos derivados requer conferir as permissões aplicáveis antes da publicação.
+- O ZIP reúne 35 arquivos. Os hashes das quatro DLLs recompiladas dos fontes coincidem com os arquivos do pacote.
+- O motor do NOMM extraiu, mesclou e reconheceu a versão 0.1.0 como ativa e identificada em uma pasta isolada. Os arquivos conferem com o ZIP. A interface do gerenciador e o catálogo público ficaram fora do teste.
+- Em dois processos locais, o seletor exibiu o A original e cinco variantes, com uma entrada do U em cada cliente. Passaram 211 verificações no hangar do KRB-67B em 1080p e 328 no ciclo da dupla do KR-67B em 720p. O servidor privado da Steam autenticou um cliente e confirmou fila e cancelamento nos dois Bs.
+- Os registros em qa.json identificam os cenários e os hashes desta revisão. Os resultados anteriores ao U integrado não entram na contagem.
+
+## Limites
+
+A validação Steam usa um cliente autenticado e um servidor privado na mesma máquina. O voo com dois jogadores em computadores diferentes, a latência de internet e a perda de pacotes ainda exigem validação. As permissões aplicáveis aos recursos derivados do jogo devem ser conferidas antes da publicação.
+

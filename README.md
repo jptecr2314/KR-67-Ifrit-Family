@@ -7,17 +7,18 @@ Abra o KR-67A no seletor da família. O A original permanece disponível.
 | Modelo | O que muda |
 | --- | --- |
 | KR-67B | Dois assentos, cabine traseira e três telas |
+| KR-67U | Versão não tripulada com câmera no assento |
 | KR-67NG | Asa sem cauda |
 | KRB-67A | Asa delta e pinturas próprias |
 | KRB-67B | Asa delta com a cabine de dois lugares |
 
-O KR-67U é um complemento separado e exige também FS-20 Vortex Family.
+O KR-67U já vem no pacote. A câmera, o controle remoto e a transferência para a IA durante interferência funcionam sem instalar a família FS-20.
 
 ## Instalação
 
-Com o jogo fechado, use um único método. No NOMM, desative cópias anteriores de Kr67B, Krb67a, Kr67Ngad e Kr67Multicrew antes de importar o ZIP local. Confira as dependências e ative uma única cópia da família. Na instalação manual, guarde as pastas antigas fora de BepInEx e copie a pasta BepInEx do ZIP para a raiz do jogo. A função de tripulação já vem nos dois módulos B. Remova da pasta de plugins qualquer versão avulsa de Kr67Multicrew.dll. Para reverter, retire as três pastas desta versão e restaure as anteriores.
+Com o jogo fechado, use um único método. No NOMM, desative cópias anteriores de Kr67B, Krb67a, Kr67Ngad, Kr67U e Kr67Multicrew antes de importar o ZIP local. Confira as dependências e ative uma única cópia da família. Na instalação manual, guarde as pastas antigas fora de BepInEx e copie a pasta BepInEx do ZIP para a raiz do jogo. A função de tripulação já vem nos dois módulos B. Remova da pasta de plugins qualquer versão avulsa de Kr67Multicrew.dll. Para reverter, retire as quatro pastas desta versão e restaure as anteriores.
 
-No log do BepInEx, confira KR-67B Ifrit 0.1.17, KRB-67 0.1.25 e KR-67 NGAD 0.2.20. A versão do pacote no gerenciador é 0.1.0.
+No log do BepInEx, confira KR-67B Ifrit 0.1.17, KRB-67 0.1.25, KR-67 NGAD 0.2.20 e KR-67U Ifrit 0.1.1. A versão do pacote no gerenciador é 0.1.0.
 
 ## Tripulação
 
@@ -34,3 +35,4 @@ O botão direito volta. A roda troca de página sobre as abas e os dois seletore
 À esquerda, o direcional alterna entre as telas e percorre as abas. O centro confirma. As duas teclas seguintes percorrem as abas. As duas últimas voltam e confirmam.
 À direita, as duas teclas após os seletores abrem FLT na tela superior e SYS na inferior.
 Solte Alt para voltar à câmera e aos comandos mapeados de rolagem, arfagem e guinada. O teclado segue o mapeamento do jogo.
+

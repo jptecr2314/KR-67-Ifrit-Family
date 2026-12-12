@@ -3,16 +3,15 @@ using System.Linq;
 using BepInEx;
 using BepInEx.Bootstrap;
 using HarmonyLib;
-using Japensou.NuclearOption.VortexConventional;
+using Japensou.NuclearOption.Kr67Family.Unmanned;
 using Mirage;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Japensou.NuclearOption.Kr67Family
 {
-    [BepInPlugin("jp.kr67ifritfamily.unmanned", "KR-67U Ifrit", "0.1.0")]
+    [BepInPlugin("jp.kr67ifritfamily.unmanned", "KR-67U Ifrit", "0.1.1")]
     [BepInDependency("com.nikkorap.blueprinter")]
-    [BepInDependency(Family, "0.7.6.8")]
+    [BepInDependency(Family, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(IfritFcs, BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class Kr67UPlugin : BaseUnityPlugin
     {
@@ -20,7 +19,6 @@ namespace Japensou.NuclearOption.Kr67Family
         private const string Family = "fs20vortexfamily";
         private const string IfritFcs = "Ifrit_KR67.FCS";
         private const string DonorKey = "Multirole1";
-        private const string FqKey = "JP_FQ20_A";
         private const int PrefabHash = 0x67670006;
         private static readonly AccessTools.FieldRef<Hangar, AircraftDefinition[]> Allowed =
             AccessTools.FieldRefAccess<Hangar, AircraftDefinition[]>("availableAircraft");
@@ -31,6 +29,7 @@ namespace Japensou.NuclearOption.Kr67Family
         {
             instance = this;
             var harmony = new Harmony(Info.Metadata.GUID);
+            Kr67UFlightControl.Install(harmony);
             var apply = AccessTools.Method(AccessTools.TypeByName("Blueprinter.PatchRunner"), "ApplyAllOps");
             harmony.Patch(apply, postfix: new HarmonyMethod(typeof(Kr67UPlugin), nameof(RegisterAfterFamily))
                 { priority = Priority.Last, after = new[] { Family } });
@@ -80,10 +79,6 @@ namespace Japensou.NuclearOption.Kr67Family
         private void Register(Encyclopedia catalog)
         {
             donor = catalog.aircraft.Single(x => x && x.jsonKey == DonorKey);
-            var fq = catalog.aircraft.SingleOrDefault(x => x && x.jsonKey == FqKey);
-            if (!fq || !fq.unitPrefab || !fq.unitPrefab.GetComponent<Fq20Unmanned>() ||
-                !fq.unitPrefab.GetComponent<Fq20Jamming>())
-                throw new InvalidOperationException("The FQ-20A must register its unmanned flight and link systems before KR-67U.");
             if (Encyclopedia.Lookup.ContainsKey(Key) || catalog.IndexLookup.OfType<UnitDefinition>().Any(x =>
                 x && x.unitPrefab && x.unitPrefab.TryGetComponent<NetworkIdentity>(out var id) && id.PrefabHash == PrefabHash))
                 throw new InvalidOperationException("The KR-67U definition or prefab hash is already registered.");
@@ -102,12 +97,11 @@ namespace Japensou.NuclearOption.Kr67Family
                 var cockpit = pilot.GetUnitPart();
                 if (!seat || !cockpit || !seat.IsChildOf(cockpit.transform))
                     throw new InvalidOperationException("The Ifrit seat must be attached to the native cockpit damage part.");
-                prefab.AddComponent<Fq20Unmanned>();
-                prefab.AddComponent<Fq20Jamming>();
-                var controlType = typeof(Fq20Unmanned).Assembly.GetType("Japensou.NuclearOption.VortexConventional.Fq20FlightControl", true);
-                AccessTools.Method(controlType, "HideOccupant").Invoke(null, new object[] { pilot });
+                prefab.AddComponent<Kr67UUnmanned>();
+                prefab.AddComponent<Kr67UJamming>();
+                Kr67UFlightControl.HideOccupant(pilot);
                 if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
-                    FitCamera(aircraft, fq.unitPrefab.GetComponent<Aircraft>(), cockpit, seat);
+                    Kr67UCamera.Install(aircraft, seat, cockpit);
 
                 definition.name = definition.jsonKey = prefab.name = Key;
                 definition.code = "KR-67U";
@@ -138,44 +132,7 @@ namespace Japensou.NuclearOption.Kr67Family
             }
             variant = definition;
             foreach (var hangar in Resources.FindObjectsOfTypeAll<Hangar>()) ExtendHangar(hangar);
-            Logger.LogInfo($"Registered {variant.unitName} at {variant.value} million using the FQ-20A runtime.");
-        }
-
-        private static void FitCamera(Aircraft aircraft, Aircraft fq, UnitPart cockpit, Transform seat)
-        {
-            var source = fq.GetComponentsInChildren<Fq20CameraGimbal>(true).Single();
-            var gimbal = Object.Instantiate(source, seat, false);
-            gimbal.name = "KR-67U seat camera";
-            var mount = gimbal.transform;
-            // The Ifrit and Vortex headrests sit at different stations.
-            // The saddle follows the slope of the Ifrit headrest face.
-            mount.SetPositionAndRotation(aircraft.transform.TransformPoint(new Vector3(0f, 1.170f, 6.071f)),
-                aircraft.transform.rotation);
-            var scale = mount.lossyScale;
-            var targetScale = source.transform.lossyScale;
-            mount.localScale = Vector3.Scale(mount.localScale,
-                new Vector3(targetScale.x / scale.x, targetScale.y / scale.y, targetScale.z / scale.z));
-            mount.Find("Headrest saddle").localRotation = Quaternion.Euler(-8f, 0f, 0f);
-            var yaw = mount.Find("Camera yaw");
-            var pitch = yaw.Find("Camera pitch");
-            AccessTools.Method(typeof(Fq20CameraGimbal), "Bind").Invoke(gimbal, new object[] { aircraft, cockpit, yaw, pitch });
-
-            var renderers = gimbal.GetComponentsInChildren<Renderer>(true);
-            var reference = seat.GetComponent<Renderer>();
-            var detail = aircraft.GetComponentsInChildren<LODGroup>(true).FirstOrDefault(group =>
-                group.GetLODs().Any(lod => lod.renderers.Contains(reference)));
-            if (!detail)
-            {
-                reference = cockpit.GetComponent<Renderer>();
-                detail = aircraft.GetComponentsInChildren<LODGroup>(true).Single(group =>
-                    group.GetLODs().Any(lod => lod.renderers.Contains(reference)));
-            }
-            var levels = detail.GetLODs();
-            for (int i = 0; i < levels.Length; i++)
-                if (levels[i].renderers.Contains(reference))
-                    levels[i].renderers = levels[i].renderers.Concat(renderers).ToArray();
-            detail.SetLODs(levels);
-            detail.RecalculateBounds();
+            Logger.LogInfo($"Registered {variant.unitName} at {variant.value} million using the embedded unmanned runtime.");
         }
     }
 }
