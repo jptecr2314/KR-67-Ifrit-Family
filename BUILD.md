@@ -1,4 +1,4 @@
-# Building the v0.1 plugins
+# Building the v0.1.1 plugins
 
 Use PowerShell 7 on Windows, Nuclear Option 0.34.6 with BepInEx 5, and csc.exe from Microsoft.Net.Compilers.Toolset 4.8.0 (net472). Set $game to the game directory, $csc to the compiler executable and $out to an empty folder outside the game. Run the following from the source root.
 
@@ -9,3 +9,5 @@ foreach ($part in 'kr67b','krb67a','ngad','kr67u') {
 ~~~
 
 These scripts build the four DLLs. Extract the matching main ZIP into a staging directory and replace only the corresponding DLLs under BepInEx/plugins. The build does not regenerate meshes, liveries or Blender scenes. Supply the compiler, game assemblies, BepInEx and external plugins separately.
+
+Keep `assets/fs20-vapor/Fs20Vapor.bundle` in the exported tree. The NGAD build embeds this shader in the family assembly that supplies the aircraft selector. No separate FS-20 installation is required.

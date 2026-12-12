@@ -1,87 +1,114 @@
 {
-  "tag": "v0.1",
-  "package": "83a7b21afb6b46cddc013146ffb9b48ae08aa2bcdba29585cce526b460e55577",
+  "tag": "v0.1.1",
+  "package": "a9c4e2372dcef9cdfc73755006c91eda39fa424139cabb2b47131f7906fc15c7",
   "dll": {
-    "Kr67B": "46e22869cb5e7862db5d2894cad5956932062f532769685ac0dee4a9b015ef30",
-    "Krb67a": "16adb9d66fcdd3a5db3bd47c6bcf1ab1af99d1b3b883c1a1dcb7cf9d955dce95",
-    "Kr67Ngad": "f1305e2941d77722cf9b179c2e0bda4a77c4378fe884a16daccf5bf088f56e8b",
+    "Kr67B": "7a64ae17d4dff8901f1aad612e713ea4d84aa52b88bcf099dcdf5724c36a0730",
+    "Krb67a": "f8d470b1795008dfcd5da3c1e049058cf6ffef414a000c256cc99f61ee0cf303",
+    "Kr67Ngad": "33bb6778944434b837c56e220a1dfce6d9772f018905075c4786133a22b11269",
     "Kr67U": "35334c6ceef0b2748a54ab0fb4c58139b0db168438537b5b4fb4f411a2fa3560"
   },
-  "nomm": true,
-  "displayAtlas": [
-    1920,
-    2048
-  ],
-  "singlePlayer": [
-    {
-      "name": "solo-JP_KR67_B",
-      "checks": 70,
-      "resolution": {
-        "height": 720,
-        "width": 1280
-      },
-      "maxAspectError": 0.0009034,
-      "soloAI": "AIPilotTakeoffState",
-      "rearSeatOnly": true,
-      "AIStillFlying": true
-    },
-    {
-      "name": "solo-rail-JP_KR67_B",
-      "checks": 146,
-      "resolution": {
-        "width": 1920,
-        "height": 1080
-      },
-      "maxAspectError": 0.0009034,
-      "soloAI": "AIPilotTakeoffState",
-      "rearSeatOnly": true,
-      "AIStillFlying": true
-    },
-    {
-      "name": "solo-JP_KRB67_B",
-      "checks": 70,
-      "resolution": {
-        "height": 1080,
-        "width": 1920
-      },
-      "maxAspectError": 0.0009034,
-      "soloAI": "AIPilotTakeoffState",
-      "rearSeatOnly": true,
-      "AIStillFlying": true
-    },
-    {
-      "name": "solo-rail-JP_KRB67_B",
-      "checks": 146,
-      "resolution": {
-        "width": 1920,
-        "height": 1080
-      },
-      "maxAspectError": 0.0009034,
-      "soloAI": "AIPilotTakeoffState",
-      "rearSeatOnly": true,
-      "AIStillFlying": true
-    }
-  ],
-  "multiplayer": [
-    {
-      "name": "crew-JP_KR67_B",
-      "checks": 325,
-      "resolution": {
-        "height": 720,
-        "width": 1280
-      },
-      "pointerHits": 25
-    },
+  "nomm": "0.1.1",
+  "crew": [
     {
       "name": "hangar-JP_KRB67_B",
       "checks": 212,
-      "resolution": {
-        "height": 1080,
-        "width": 1920
-      },
-      "pointerHits": 25
+      "pixels": [
+        1920,
+        1080
+      ],
+      "vertices": 72,
+      "pointerHits": 25,
+      "errors": []
+    },
+    {
+      "name": "crew-JP_KR67_B",
+      "checks": 329,
+      "pixels": [
+        1280,
+        720
+      ],
+      "vertices": 72,
+      "pointerHits": 25,
+      "errors": []
     }
   ],
-  "steamTwoPC": false,
-  "checks": 969
+  "soloChecksSameBinaries": {
+    "JP_KR67_B": 89,
+    "JP_KRB67_B": 89
+  },
+  "performance": {
+    "old1": {
+      "variant": "JP_KRB67_B",
+      "blueprinterSeconds": 2.96,
+      "registerMs": 4101,
+      "gapMs": 2979,
+      "spawnMs": 78,
+      "spawnGapMs": 132
+    },
+    "new1": {
+      "variant": "JP_KRB67_B",
+      "blueprinterSeconds": 2.94,
+      "registerMs": 4073,
+      "gapMs": 2965,
+      "spawnMs": 79,
+      "spawnGapMs": 134
+    },
+    "old2": {
+      "variant": "JP_KRB67_B",
+      "blueprinterSeconds": 2.9,
+      "registerMs": 4024,
+      "gapMs": 2925,
+      "spawnMs": 79,
+      "spawnGapMs": 133
+    },
+    "new2": {
+      "variant": "JP_KRB67_B",
+      "blueprinterSeconds": 2.92,
+      "registerMs": 4038,
+      "gapMs": 2942,
+      "spawnMs": 77,
+      "spawnGapMs": 133
+    },
+    "a": {
+      "variant": "JP_KRB67_A",
+      "blueprinterSeconds": 2.9,
+      "registerMs": 4053,
+      "gapMs": 2922,
+      "spawnMs": 76,
+      "spawnGapMs": 128,
+      "trailParticlesAfter2_5s": 0
+    },
+    "b": {
+      "variant": "JP_KR67_B",
+      "blueprinterSeconds": 2.91,
+      "registerMs": 4048,
+      "gapMs": 2935,
+      "spawnMs": 74,
+      "spawnGapMs": 126
+    },
+    "u": {
+      "variant": "JP_KR67_U",
+      "blueprinterSeconds": 2.92,
+      "registerMs": 4046,
+      "gapMs": 2941,
+      "spawnMs": 75,
+      "spawnGapMs": 127,
+      "trailParticlesAfter2_5s": 0
+    },
+    "ng": {
+      "variant": "JP_KR67_NGAD",
+      "blueprinterSeconds": 2.93,
+      "registerMs": 4065,
+      "gapMs": 2949,
+      "spawnMs": 75,
+      "spawnGapMs": 131
+    }
+  },
+  "vaporChecks": [
+    "cruise",
+    "pull",
+    "release",
+    "left wing separation"
+  ],
+  "twoPcTest": false
 }

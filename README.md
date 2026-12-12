@@ -2,13 +2,17 @@
 
 **Fly the Ifrit with a friend, or take the back seat and let the AI fly.** The KR-67B and KRB-67B bring two-player crews to Nuclear Option. The pilot flies the aircraft while the **Weapon Systems Officer (WSO)** works from a dedicated rear cockpit. Both players share the same aircraft, sensor tracks and loadout.
 
-**v0.1 pre-release** · Nuclear Option 0.34.6 · BepInEx 5 · Blueprinter 2.1.2
+**v0.1.1 pre-release** · Nuclear Option 0.34.6 · BepInEx 5 · Blueprinter 2.1.2
 
-**[Download KR-67-Ifrit-Family.zip](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1/KR-67-Ifrit-Family.zip)** All five new variants are included.
+**[Download KR-67-Ifrit-Family.zip](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.1/KR-67-Ifrit-Family.zip)** All five new variants are included.
 
 ![The KRB-67B rear cockpit in flight, with the tactical display above the stores page and aircraft status at the top](images/krb-67b-wso.png)
 
 *The WSO’s view aboard the KRB-67B. The upper MFD shows the tactical picture, the lower MFD shows the loadout, and the narrow screen keeps aircraft status in sight.*
+
+## New in v0.1.1
+
+The two tandem cockpits now have a continuous inner canopy sill along both sides of the rear seat. On all five variants, condensation follows the wing planform and fades as the aircraft unloads. Each wing has its own tip trail. The stock Ifrit remains unchanged.
 
 ## What can the WSO do?
 
@@ -29,7 +33,7 @@ Already airborne? The pilot can open the rear seat through **F8**. A teammate wi
 
 **Single-player** · Pick either two-seater, choose **WSO** and click **Fly**. The game’s AI handles taxi, takeoff and flight. You get the same rear cockpit and systems. The AI can continue flying after you leave.
 
-> **Multiplayer preview** — Use the same family version on the host and clients. Two local game instances completed crew pairing and flight tests. A private Steam server authenticated one client and verified the seat queue. A full sortie with two players on separate computers still needs testing.
+> **Multiplayer preview** — Use the same family version on the host and clients. Two local game instances completed crew pairing and flight tests. In earlier testing, a private Steam server authenticated one client and verified the seat queue. A full sortie with two players on separate computers still needs testing.
 
 ## Working the rear cockpit
 
@@ -69,6 +73,6 @@ When interference interrupts the control link, the camera feed breaks up and the
 1. Close Nuclear Option. Install **BepInEx 5** and **Blueprinter 2.1.2** separately.
 2. If you used a test build, move older copies of `Kr67B`, `Krb67a`, `Kr67Ngad` and `Kr67U` outside the active plugins folder. Remove any standalone `Kr67Multicrew.dll` from that folder. Crew support is built in.
 3. Import **KR-67-Ifrit-Family.zip** in NOMM and enable it once, or extract its **BepInEx** folder into the game directory for a manual install.
-4. Start the game and open the **KR-67A** tile. You should see six choices. NOMM lists the package as **0.1.0**.
+4. Start the game and open the **KR-67A** tile. You should see six choices. NOMM lists the package as **0.1.1**.
 
 This community mod adapts Nuclear Option assets and was developed with AI assistance. See [credits and asset notices](NOTICES.md) for details.

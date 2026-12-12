@@ -10,13 +10,13 @@ $repo = (Resolve-Path "$PSScriptRoot/../..").Path
 $managed = Join-Path $Runtime 'NuclearOption_Data/Managed'
 $core = Join-Path $Runtime 'BepInEx/core'
 $plugin = Join-Path $Output 'BepInEx/plugins/Kr67Ngad'
-$references = @('mscorlib','netstandard','System','System.Core','Assembly-CSharp','UnityEngine','UnityEngine.CoreModule','UnityEngine.PhysicsModule','UnityEngine.ImageConversionModule','UnityEngine.UI','UnityEngine.UIModule','Mirage') |
+$references = @('mscorlib','netstandard','System','System.Core','Assembly-CSharp','UnityEngine','UnityEngine.CoreModule','UnityEngine.PhysicsModule','UnityEngine.ImageConversionModule','UnityEngine.UI','UnityEngine.UIModule','Mirage','UnityEngine.AssetBundleModule','UnityEngine.ParticleSystemModule','Unity.Mathematics','Unity.Burst') |
     ForEach-Object { "/reference:$managed/$_.dll" }
 $references += @("/reference:$core/BepInEx.dll", "/reference:$core/0Harmony.dll")
 New-Item -ItemType Directory -Force -Path $plugin | Out-Null
-$sources = @('Kr67NgadPlugin.cs','NgadFlightModel.cs','NgadFlightControls.cs','Kr67VariantMenu.cs','NgadMiddleStations.cs','NgadPylonIndicator.cs') |
+$sources = @('Kr67Vapor.cs','Kr67VaporVolume.cs','Kr67NgadPlugin.cs','NgadFlightModel.cs','NgadFlightControls.cs','Kr67VariantMenu.cs','NgadMiddleStations.cs','NgadPylonIndicator.cs') |
     ForEach-Object { "$repo/src/Kr67Family/$_" }
-$sources += @("$repo/src/Fs20VariantOverlayLayout.cs", "$repo/src/Fs20FlightEnvelope.cs")
-& $Compiler /nologo /target:library /langversion:latest /nostdlib+ /deterministic+ @references "/out:$plugin/Kr67Ngad.dll" @sources
+$sources += @("$repo/src/Fs20VariantOverlayLayout.cs", "$repo/src/Fs20FlightEnvelope.cs", "$repo/src/Fs20TVaporEnvelope.cs")
+& $Compiler /nologo /target:library /langversion:latest /nostdlib+ /deterministic+ @references "/resource:$repo/assets/fs20-vapor/Fs20Vapor.bundle,Fs20Vapor.bundle" "/out:$plugin/Kr67Ngad.dll" @sources
 if ($LASTEXITCODE -ne 0) { throw 'KR-67 NGAD build failed.' }
 Get-FileHash -LiteralPath "$plugin/Kr67Ngad.dll"

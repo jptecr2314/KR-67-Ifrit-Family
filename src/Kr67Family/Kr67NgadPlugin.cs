@@ -48,6 +48,7 @@ namespace Japensou.NuclearOption.Kr67Family
             NgadPylonIndicator.Install(harmony);
             ExcludeFromIfritFcs(harmony);
             Kr67VariantMenu.Install(harmony);
+            Kr67Vapor.Install(harmony);
             harmony.Patch(apply, postfix: new HarmonyMethod(typeof(Kr67NgadPlugin), nameof(AfterBlueprinter)) { priority = Priority.Last });
             harmony.Patch(hangar, postfix: new HarmonyMethod(typeof(Kr67NgadPlugin), nameof(ExtendHangar)));
             harmony.Patch(AccessTools.Method(typeof(LiveryMetaData), nameof(LiveryMetaData.CheckAircraft)),

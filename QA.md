@@ -1,32 +1,32 @@
-# KR-67 Ifrit Family v0.1 test notes
+# KR-67 Ifrit Family v0.1.1 test notes
 
-Tests ran on isolated Nuclear Option 0.34.6 profiles with BepInEx 5 and Blueprinter 2.1.2. All four rebuilt plugins match the release archives.
+The release uses Nuclear Option 0.34.6, BepInEx 5 and Blueprinter 2.1.2. The four compiled DLLs match the files in the player ZIP and the test profiles. [Results and checksums](qa.json)
 
-## Single-player WSO
+## Rear cockpit
 
-Both tandem variants completed an ordinary flight and a second flight with simulated nose separation. The native selector kept the WSO choice, an AI pilot taxied and took off, and the rear operator could change pages, toggle the radar and use countermeasures. After the WSO ejected, the AI remained airborne through the end of the test.
+Two local game processes connected over UDP loopback with a pilot and a WSO. The KR-67B passed 329 checks at 1280 × 720, including pairing, ejection and crew loss reporting. The KRB-67B passed 212 checks at 1920 × 1080, including hangar deployment and automatic boarding. Both passed 25 pointer checks, Alt focus recovery and mapped input checks. The three display regions in the 1920 × 2048 atlas matched the modeled glass proportions within 0.1%.
 
-The three display regions in the 1920 × 2048 texture match the modeled glass aspect ratios within 0.1%. Both cockpits passed 25 pointer checks apiece. The damage runs verified that all three screens showed the game's blue fault display after nose separation and powered down on release.
+Earlier offline runs on the same binaries passed 89 checks per tandem. The AI pilot took off and kept flying after the WSO left. All three displays showed the blue fault screen after simulated nose loss and powered down on release. The canopy and display assembly cleared the seat. Both sides of the rear cockpit were captured in flight.
 
-432 single-player checks passed. See [the test results](qa.json) for the run breakdown.
+These runs cover local clients. Internet latency, packet loss and flights on two separate computers remain unverified. The earlier Steam authentication run was not repeated for this update.
 
-## Crew tests
+## Wing vapor
 
-| Test | Result |
-| --- | --- |
-| KRB-67B hangar at 1920 × 1080 | 212 checks passed, including pilot authority and automatic rear-seat boarding |
-| KR-67B crew session at 1280 × 720 | 325 checks passed, including ejection and crew loss reporting |
-| Family selector | Both local clients showed the stock A and five variants, including one KR-67U entry |
-| Private Steam server (before the display revision) | One client authenticated, queued and canceled on both tandem variants |
+The KR-67B, KR-67NG, KR-67U, KRB-67A and KRB-67B were tested in an isolated offline mission with controlled airflow. The wing effect stayed off in cruise, appeared on both sides during a pull and faded after unloading. With the left wing detached, only the right side emitted in the near-range test. Two longer runs checked that residual trail particles faded after unloading. A distance check on the KRB-67A confirmed that mist fades out near the 1,200 m cutoff.
 
-Both crew tests used two local processes. A full flight on two separate PCs, internet latency and packet loss remain unverified.
+## Loading and spawn
 
-## KR-67U flights before the display revision
+Two alternating runs per version used the same KRB-67B mission, machine, game settings and probe. Times below are individual samples. The Blueprinter timer covers registration. The spawn timer surrounds the synchronous game call.
 
-The KR-67U passed six checks with the base requirements alone and six more with FS-20 Vortex Family 0.7.7 and Ifrit FCS 2.0.5. Both flights covered registration and price, remote view and controls, camera movement, AI takeover and handback during interference, operator departure and aircraft damage. The second flight tested the KR-67U alongside the FS-20 plugins. It did not exercise every FS-20 variant.
+| Measurement | v0.1 | v0.1.1 |
+| --- | --- | --- |
+| Blueprinter | 2.96 / 2.90 s | 2.94 / 2.92 s |
+| Longest gap during registration | 2,979 / 2,925 ms | 2,965 / 2,942 ms |
+| Aircraft spawn | 78 / 79 ms | 79 / 77 ms |
+| Longest gap in the spawn window | 132 / 133 ms | 134 / 133 ms |
 
-## Package checks
+The results show similar load times. Total game startup time, sustained FPS, VRAM use and large formations were outside this test.
 
-The main ZIP has 36 files. All four rebuilt DLLs match the packaged binaries. The NOMM engine extracted, merged and recognized version 0.1.0 in an isolated folder. These checks exclude the manager UI and public catalog. See [qa.json](qa.json) for the session details and hashes.
+## Package
 
-Confirm the applicable permissions for game-derived assets before public distribution.
+The NOMM 5.6.0 engine extracted, merged and identified the 36-file ZIP as kr67ifritfamily 0.1.1 in an isolated folder. No live installation or catalog update was performed.
