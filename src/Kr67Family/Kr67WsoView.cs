@@ -20,6 +20,42 @@ namespace Japensou.NuclearOption.Kr67Family
         private static RearCameraState active;
 
         internal static bool IsActive => active != null && active.Manager && active.Manager.currentState == active;
+
+        internal static void InstallMapHooks(Harmony harmony)
+        {
+            // The back-seater deliberately has no local pilot aircraft. The stock map
+            // consequently offers spectator jumps and respawn controls while seated.
+            harmony.Patch(AccessTools.Method(typeof(DynamicMap), "JumpCameraTo"),
+                prefix: new HarmonyMethod(typeof(Kr67WsoView), nameof(AllowSpectatorAction)));
+            harmony.Patch(AccessTools.Method(typeof(GameplayUI), "ShowSelectAirbase"),
+                prefix: new HarmonyMethod(typeof(Kr67WsoView), nameof(AllowSpectatorAction)));
+            harmony.Patch(AccessTools.Method(typeof(DynamicMap), "ShouldShowAirbase"),
+                postfix: new HarmonyMethod(typeof(Kr67WsoView), nameof(FilterSpawnIcons)));
+        }
+
+        private static bool AllowSpectatorAction() => !IsActive || !DynamicMap.mapMaximized;
+        private static void FilterSpawnIcons(ref bool __result)
+        {
+            if (IsActive) __result = false;
+        }
+
+        internal static bool KeepSeat(Aircraft aircraft)
+        {
+            var seat = active;
+            if (seat == null || seat.Aircraft != aircraft) return false;
+            if (IsActive) return true;
+            // A second map callback can change the view without a jump. Recover
+            // only a valid, still-owned seat displaced by the map on this camera.
+            var manager = seat.Manager;
+            if (!seat.DisplacedByMap || !manager || manager != CameraStateManager.i ||
+                (manager.currentState != manager.freeState && manager.currentState != manager.orbitState) ||
+                !CanSeeSeat(aircraft)) return false;
+            seat.DisplacedByMap = false;
+            if (manager.followingUnit != aircraft) manager.SetFollowingUnit(aircraft);
+            manager.SwitchState(seat);
+            return IsActive && manager.followingUnit == aircraft;
+        }
+
         internal static void DrawPointer() { if (IsActive) active.pointer?.Draw(); }
         internal static void ReleasePointer() => active?.pointer?.Release();
         internal static Vector3 LookDirection => IsActive ? active.Manager.transform.forward : Vector3.zero;
@@ -83,6 +119,7 @@ namespace Japensou.NuclearOption.Kr67Family
             internal readonly CameraStateManager Manager;
             internal readonly Aircraft Aircraft;
             internal readonly Unit PreviousFollow;
+            internal bool DisplacedByMap;
             private readonly Vector3 cockpitEye;
             private readonly Quaternion cockpitOrientation;
             private readonly Pilot rear;
@@ -147,6 +184,7 @@ namespace Japensou.NuclearOption.Kr67Family
             public override void LeaveState(CameraStateManager manager)
             {
                 if (!entered) return;
+                DisplacedByMap = active == this && DynamicMap.mapMaximized;
                 entered = false;
                 ReleasePresentation();
                 if (Aircraft)

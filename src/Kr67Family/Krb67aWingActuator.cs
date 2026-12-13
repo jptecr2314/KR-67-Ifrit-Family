@@ -58,8 +58,9 @@ namespace Japensou.NuclearOption.Kr67Family
             inputs.pitch=(inputs.pitch*PitchTravel+actuator.FlapPosition*DroopTravel)/(PitchTravel+DroopTravel);
             surface.yawRange=0;
             surface.yawSplitFactor=1;
+            // Leave the real throttle on the job. The stock servo opens both
+            // leaves at idle and clamps any additional brake demand to maxSplit.
             inputs.yaw=___aircraft.radarAlt>3f ? Mathf.Clamp01(inputs.brake) : 0f;
-            inputs.throttle=1f;
         }
 
         internal float Pitch => elevon && Fields(elevon).IsCreated

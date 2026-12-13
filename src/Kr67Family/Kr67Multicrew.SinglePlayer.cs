@@ -254,8 +254,8 @@ namespace Japensou.NuclearOption.Kr67Family
             }
 
             if (!ReferenceEquals(singlePlayerRearAircraft, null) &&
-                (!LiveSeat(singlePlayerRearAircraft) || !Kr67WsoView.IsActive ||
-                 GameManager.GetLocalAircraft(out var localAircraft) && localAircraft) && !AwaitingSinglePlayerBailout())
+                (!LiveSeat(singlePlayerRearAircraft) || GameManager.GetLocalAircraft(out var localAircraft) && localAircraft ||
+                 !Kr67WsoView.KeepSeat(singlePlayerRearAircraft)) && !AwaitingSinglePlayerBailout())
                 LeaveSinglePlayerWso();
         }
 

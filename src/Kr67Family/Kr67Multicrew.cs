@@ -130,6 +130,7 @@ namespace Japensou.NuclearOption.Kr67Family
             Kr67WsoControls.Install(harmony);
             Kr67CrewSelector.Install(harmony);
             Kr67CameraLifetime.Install(harmony);
+            Kr67WsoView.InstallMapHooks(harmony);
             InstallCrewEjection(harmony);
             InstallCrewDeathFeed(harmony);
             InstallSinglePlayerWso(harmony);
@@ -578,8 +579,9 @@ namespace Japensou.NuclearOption.Kr67Family
                 SweepSeats();
                 SweepCrewQueue();
             }
-            if (guestAircraft != 0 && !guestBoarding && (!LiveSeat(WsoAircraft) || !Kr67WsoView.IsActive ||
-                GameManager.GetLocalPlayer(out Player local) && local.Aircraft)) Leave();
+            if (guestAircraft != 0 && !guestBoarding && (!LiveSeat(WsoAircraft) ||
+                GameManager.GetLocalPlayer(out Player local) && local.Aircraft ||
+                !Kr67WsoView.KeepSeat(WsoAircraft))) Leave();
             if (jammerRequested && Time.unscaledTime >= nextJammer)
             {
                 nextJammer = Time.unscaledTime + .45f;

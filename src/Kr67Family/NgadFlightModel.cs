@@ -154,8 +154,9 @@ namespace Japensou.NuclearOption.Kr67Family
             float remaining = panel.outer ? pitch : roll;
             float common = first + Mathf.Clamp(remaining, -MaxCommon - first, MaxCommon - first);
 
-            // The pilot commands braking separately from engine idle.
-            float brake = Mathf.Clamp01(inputs.brake);
+            // Match the game's zero-throttle airbrake before mixing differential
+            // yaw and limiting travel. Keep the separate proportional brake.
+            float brake = inputs.throttle == 0f ? 1f : Mathf.Clamp01(inputs.brake);
             float yaw = panel.side * inputs.yaw;
             float aeroYaw = (panel.outer ? .88f : .48f) * Mathf.Lerp(.25f, 1f, Blend(78f, 170f, eas));
             float split = brake + aeroYaw * (Mathf.Max(0f, yaw) * (1f - brake) + Mathf.Min(0f, yaw) * brake);
@@ -163,8 +164,8 @@ namespace Japensou.NuclearOption.Kr67Family
                 split = brake;
             split = Mathf.Min(split, (MaxLeaf - Mathf.Max(Mathf.Abs(common), Mathf.Abs(fields.currentPitch))) / MaxSplit);
 
-            // Feed the existing servo and its actual split drag with this
-            // panel's command. The job otherwise opens both sides at idle.
+            // Idle is already included. Mask it only on this panel's job copy
+            // so the stock servo cannot add it again after the travel limit.
             fields.flap = false;
             fields.pitchRange = -MaxCommon;
             fields.rollRange = fields.yawRange = 0f;

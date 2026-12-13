@@ -1,114 +1,209 @@
 {
-  "tag": "v0.1.1",
-  "package": "a9c4e2372dcef9cdfc73755006c91eda39fa424139cabb2b47131f7906fc15c7",
+  "baseline": "a9c4e2372dcef9cdfc73755006c91eda39fa424139cabb2b47131f7906fc15c7",
   "dll": {
-    "Kr67B": "7a64ae17d4dff8901f1aad612e713ea4d84aa52b88bcf099dcdf5724c36a0730",
-    "Krb67a": "f8d470b1795008dfcd5da3c1e049058cf6ffef414a000c256cc99f61ee0cf303",
-    "Kr67Ngad": "33bb6778944434b837c56e220a1dfce6d9772f018905075c4786133a22b11269",
+    "Kr67B": "ad2a3e4c8d399a8fb47b03cc4048f9012b7a412d595b2d7318965e950b943202",
+    "Krb67a": "04e61a2d07052e7194278888217855f922a5a69d4e531dddc0a803c5bee039b2",
+    "Kr67Ngad": "a97972bb477066f66b6fcf19c8d109a3496c63a8150bfcf33e6f7e086fa3a29a",
     "Kr67U": "35334c6ceef0b2748a54ab0fb4c58139b0db168438537b5b4fb4f411a2fa3560"
   },
-  "nomm": "0.1.1",
-  "crew": [
-    {
-      "name": "hangar-JP_KRB67_B",
-      "checks": 212,
-      "pixels": [
-        1920,
-        1080
-      ],
-      "vertices": 72,
-      "pointerHits": 25,
-      "errors": []
+  "maps": {
+    "crew-JP_KR67_B-test": {
+      "checks": 341,
+      "transport": "Native UDP LAN",
+      "threeCycles": true,
+      "recovered": true
     },
-    {
-      "name": "crew-JP_KR67_B",
-      "checks": 329,
-      "pixels": [
-        1280,
-        720
-      ],
-      "vertices": 72,
-      "pointerHits": 25,
-      "errors": []
-    }
-  ],
-  "soloChecksSameBinaries": {
-    "JP_KR67_B": 89,
-    "JP_KRB67_B": 89
-  },
-  "performance": {
-    "old1": {
-      "variant": "JP_KRB67_B",
-      "blueprinterSeconds": 2.96,
-      "registerMs": 4101,
-      "gapMs": 2979,
-      "spawnMs": 78,
-      "spawnGapMs": 132
+    "hangar-JP_KRB67_B-test": {
+      "checks": 224,
+      "transport": "Native UDP LAN",
+      "threeCycles": true,
+      "recovered": true
     },
-    "new1": {
-      "variant": "JP_KRB67_B",
-      "blueprinterSeconds": 2.94,
-      "registerMs": 4073,
-      "gapMs": 2965,
-      "spawnMs": 79,
-      "spawnGapMs": 134
+    "crew-JP_KR67_B-solo": {
+      "checks": 76,
+      "transport": "Native Offline",
+      "threeCycles": true,
+      "recovered": true
     },
-    "old2": {
-      "variant": "JP_KRB67_B",
-      "blueprinterSeconds": 2.9,
-      "registerMs": 4024,
-      "gapMs": 2925,
-      "spawnMs": 79,
-      "spawnGapMs": 133
-    },
-    "new2": {
-      "variant": "JP_KRB67_B",
-      "blueprinterSeconds": 2.92,
-      "registerMs": 4038,
-      "gapMs": 2942,
-      "spawnMs": 77,
-      "spawnGapMs": 133
-    },
-    "a": {
-      "variant": "JP_KRB67_A",
-      "blueprinterSeconds": 2.9,
-      "registerMs": 4053,
-      "gapMs": 2922,
-      "spawnMs": 76,
-      "spawnGapMs": 128,
-      "trailParticlesAfter2_5s": 0
-    },
-    "b": {
-      "variant": "JP_KR67_B",
-      "blueprinterSeconds": 2.91,
-      "registerMs": 4048,
-      "gapMs": 2935,
-      "spawnMs": 74,
-      "spawnGapMs": 126
-    },
-    "u": {
-      "variant": "JP_KR67_U",
-      "blueprinterSeconds": 2.92,
-      "registerMs": 4046,
-      "gapMs": 2941,
-      "spawnMs": 75,
-      "spawnGapMs": 127,
-      "trailParticlesAfter2_5s": 0
-    },
-    "ng": {
-      "variant": "JP_KR67_NGAD",
-      "blueprinterSeconds": 2.93,
-      "registerMs": 4065,
-      "gapMs": 2949,
-      "spawnMs": 75,
-      "spawnGapMs": 131
+    "hangar-JP_KRB67_B-solo": {
+      "checks": 76,
+      "transport": "Native Offline",
+      "threeCycles": true,
+      "recovered": true
     }
   },
-  "vaporChecks": [
-    "cruise",
-    "pull",
-    "release",
-    "left wing separation"
-  ],
-  "twoPcTest": false
+  "airbrakes": {
+    "JP_KRB67_A": {
+      "released": {
+        "speedChangeMps": 3.05,
+        "idle": {
+          "throttle": "0.000",
+          "brake": "0.000",
+          "aero": "0.0,0.0",
+          "max": "25.0",
+          "dragGain": "0.1000",
+          "visualChanged": "0",
+          "maxAngle": "0.0",
+          "radarAlt": "930.5",
+          "speed": "264.38",
+          "ticks": "148"
+        },
+        "resumed": {
+          "throttle": "0.820",
+          "brake": "0.000",
+          "aero": "0.0,0.0",
+          "max": "25.0",
+          "dragGain": "0.1000",
+          "visualChanged": "0",
+          "maxAngle": "0.0",
+          "radarAlt": "936.9",
+          "speed": "266.95",
+          "ticks": "222"
+        }
+      },
+      "fixed": {
+        "speedChangeMps": -14.29,
+        "idle": {
+          "throttle": "0.000",
+          "brake": "0.000",
+          "aero": "25.0,25.0",
+          "max": "25.0",
+          "dragGain": "0.1000",
+          "visualChanged": "108",
+          "maxAngle": "28.0",
+          "radarAlt": "929.9",
+          "speed": "246.91",
+          "ticks": "148"
+        },
+        "resumed": {
+          "throttle": "0.820",
+          "brake": "0.000",
+          "aero": "0.0,0.0",
+          "max": "25.0",
+          "dragGain": "0.1000",
+          "visualChanged": "0",
+          "maxAngle": "0.0",
+          "radarAlt": "934.7",
+          "speed": "247.03",
+          "ticks": "222"
+        }
+      }
+    },
+    "JP_KRB67_B": {
+      "released": {
+        "speedChangeMps": 3.05,
+        "idle": {
+          "throttle": "0.000",
+          "brake": "0.000",
+          "aero": "0.0,0.0",
+          "max": "25.0",
+          "dragGain": "0.1000",
+          "visualChanged": "0",
+          "maxAngle": "0.0",
+          "radarAlt": "930.2",
+          "speed": "264.38",
+          "ticks": "148"
+        },
+        "resumed": {
+          "throttle": "0.820",
+          "brake": "0.000",
+          "aero": "0.0,0.0",
+          "max": "25.0",
+          "dragGain": "0.1000",
+          "visualChanged": "0",
+          "maxAngle": "0.0",
+          "radarAlt": "937.4",
+          "speed": "266.95",
+          "ticks": "222"
+        }
+      },
+      "fixed": {
+        "speedChangeMps": -14.29,
+        "idle": {
+          "throttle": "0.000",
+          "brake": "0.000",
+          "aero": "25.0,25.0",
+          "max": "25.0",
+          "dragGain": "0.1000",
+          "visualChanged": "108",
+          "maxAngle": "28.0",
+          "radarAlt": "929.9",
+          "speed": "246.92",
+          "ticks": "148"
+        },
+        "resumed": {
+          "throttle": "0.820",
+          "brake": "0.000",
+          "aero": "0.0,0.0",
+          "max": "25.0",
+          "dragGain": "0.1000",
+          "visualChanged": "0",
+          "maxAngle": "0.0",
+          "radarAlt": "934.4",
+          "speed": "247.03",
+          "ticks": "222"
+        }
+      }
+    },
+    "JP_KR67_NGAD": {
+      "released": {
+        "speedChangeMps": 3.6,
+        "idle": {
+          "throttle": "0.000",
+          "brake": "0.000",
+          "aero": "0.0,0.0,0.0,0.0",
+          "max": "45.0",
+          "dragGain": "0.0160",
+          "visualChanged": "0",
+          "maxAngle": "0.0",
+          "radarAlt": "954.3",
+          "speed": "269.07",
+          "ticks": "148"
+        },
+        "resumed": {
+          "throttle": "0.820",
+          "brake": "0.000",
+          "aero": "0.0,0.0,0.0,0.0",
+          "max": "45.0",
+          "dragGain": "0.0160",
+          "visualChanged": "0",
+          "maxAngle": "0.2",
+          "radarAlt": "973.4",
+          "speed": "272.06",
+          "ticks": "222"
+        }
+      },
+      "fixed": {
+        "speedChangeMps": -7.62,
+        "idle": {
+          "throttle": "0.000",
+          "brake": "0.000",
+          "aero": "45.0,45.0,45.0,45.0",
+          "max": "45.0",
+          "dragGain": "0.0160",
+          "visualChanged": "24",
+          "maxAngle": "45.1",
+          "radarAlt": "954.5",
+          "speed": "257.85",
+          "ticks": "148"
+        },
+        "resumed": {
+          "throttle": "0.820",
+          "brake": "0.000",
+          "aero": "0.0,0.0,0.0,0.0",
+          "max": "45.0",
+          "dragGain": "0.0160",
+          "visualChanged": "0",
+          "maxAngle": "0.0",
+          "radarAlt": "970.4",
+          "speed": "257.06",
+          "ticks": "222"
+        }
+      }
+    }
+  },
+  "zip": "3017dc3458291aef2fc57187bb4b5b5502b14f2c7a1355c5a258c24796964e06",
+  "game": "0.34.6",
+  "version": "0.1.2",
+  "steamTwoPCsTested": false
 }

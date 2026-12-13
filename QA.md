@@ -1,32 +1,24 @@
-# KR-67 Ifrit Family v0.1.1 test notes
+# KR-67 Ifrit Family v0.1.2 test notes
 
-The release uses Nuclear Option 0.34.6, BepInEx 5 and Blueprinter 2.1.2. The four compiled DLLs match the files in the player ZIP and the test profiles. [Results and checksums](qa.json)
+The four release DLLs match the SHA-256 hashes of the binaries tested in Nuclear Option 0.34.6. The following results come from those local sessions. [Measurements and hashes](qa.json) include comparisons with v0.1.1.
 
-## Rear cockpit
+## Rear seat and map
 
-Two local game processes connected over UDP loopback with a pilot and a WSO. The KR-67B passed 329 checks at 1280 × 720, including pairing, ejection and crew loss reporting. The KRB-67B passed 212 checks at 1920 × 1080, including hangar deployment and automatic boarding. Both passed 25 pointer checks, Alt focus recovery and mapped input checks. The three display regions in the 1920 × 2048 atlas matched the modeled glass proportions within 0.1%.
+| Aircraft | Two local instances over UDP | Offline with AI pilot |
+| --- | ---: | ---: |
+| KR-67B | 341 checks | 76 checks |
+| KRB-67B | 224 checks | 76 checks |
 
-Earlier offline runs on the same binaries passed 89 checks per tandem. The AI pilot took off and kept flying after the WSO left. All three displays showed the blue fault screen after simulated nose loss and powered down on release. The canopy and display assembly cleared the seat. Both sides of the rear cockpit were captured in flight.
+Each session covered three map cycles, including a camera jump request. The WSO kept the same seat, view and input focus. The rear view also recovered after a forced camera change. The tests checked mapped keyboard controls in both modes and 25 pointer hits per cockpit over UDP. The KR-67B UDP session also covered rear-seat ejection and reboarding.
 
-These runs cover local clients. Internet latency, packet loss and flights on two separate computers remain unverified. The earlier Steam authentication run was not repeated for this update.
+Two separate PCs over Steam and internet latency remain untested.
 
-## Wing vapor
+## Airbrakes in flight
 
-The KR-67B, KR-67NG, KR-67U, KRB-67A and KRB-67B were tested in an isolated offline mission with controlled airflow. The wing effect stayed off in cruise, appeared on both sides during a pull and faded after unloading. With the left wing detached, only the right side emitted in the near-range test. Two longer runs checked that residual trail particles faded after unloading. A distance check on the KRB-67A confirmed that mist fades out near the 1,200 m cutoff.
+| Aircraft | Zero throttle | Power restored | Half manual input |
+| --- | ---: | ---: | ---: |
+| KRB-67A | 25° | 0° | 12.5° |
+| KRB-67B | 25° | 0° | 12.5° |
+| KR-67NG | 45° | 0° | 22.5° |
 
-## Loading and spawn
-
-Two alternating runs per version used the same KRB-67B mission, machine, game settings and probe. Times below are individual samples. The Blueprinter timer covers registration. The spawn timer surrounds the synchronous game call.
-
-| Measurement | v0.1 | v0.1.1 |
-| --- | --- | --- |
-| Blueprinter | 2.96 / 2.90 s | 2.94 / 2.92 s |
-| Longest gap during registration | 2,979 / 2,925 ms | 2,965 / 2,942 ms |
-| Aircraft spawn | 78 / 79 ms | 79 / 77 ms |
-| Longest gap in the spawn window | 132 / 133 ms | 134 / 133 ms |
-
-The results show similar load times. Total game startup time, sustained FPS, VRAM use and large formations were outside this test.
-
-## Package
-
-The NOMM 5.6.0 engine extracted, merged and identified the 36-file ZIP as kr67ifritfamily 0.1.1 in an isolated folder. No live installation or catalog update was performed.
+Angles are actuator readings. The first two columns used no manual brake input. On v0.1.1 all three aircraft kept their airbrakes closed at zero throttle. With the fix, the panels moved and the aircraft slowed during the same test interval.
