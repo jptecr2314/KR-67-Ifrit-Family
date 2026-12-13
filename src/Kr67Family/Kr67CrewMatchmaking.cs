@@ -51,6 +51,7 @@ namespace Japensou.NuclearOption.Kr67Family
         {
             if (!definition) return 0;
             if (definition.jsonKey == "JP_KR67_B") return 1;
+            if (definition.jsonKey == "JP_KR67_X2") return 3;
             return definition.jsonKey == "JP_KRB67_B" ? 2u : 0u;
         }
 
@@ -145,7 +146,7 @@ namespace Japensou.NuclearOption.Kr67Family
         {
             if (crewQueue.TryGetValue(sender, out CrewQueueEntry previous))
                 DropQueueEntry(previous, CrewQueueReason.None, notifyEntry: false);
-            if (request.Aircraft < 1 || request.Aircraft > 2 || request.Lease == 0 || request.Action > 1 ||
+            if (request.Aircraft < 1 || request.Aircraft > 3 || request.Lease == 0 || request.Action > 1 ||
                 !player.HQ || player.Aircraft || seats.Values.Any(seat => seat.Guest == sender))
             {
                 Reply(sender, Message(Kr67CrewOp.QueueState, lease: request.Lease, target: (uint)CrewQueueReason.Unavailable));

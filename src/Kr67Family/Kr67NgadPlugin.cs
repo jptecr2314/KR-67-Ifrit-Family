@@ -43,6 +43,9 @@ namespace Japensou.NuclearOption.Kr67Family
             instance = this;
             var harmony = new Harmony(Info.Metadata.GUID);
             NgadFlightControls.Install(harmony);
+#if KR67Z_LAB
+            Kr67ZAssist.Install(harmony);
+#endif
             NgadFlightModel.Install(harmony);
             NgadMiddleStations.Install(harmony);
             NgadPylonIndicator.Install(harmony);
@@ -84,12 +87,23 @@ namespace Japensou.NuclearOption.Kr67Family
             if (instance.variant) return;
             try { instance.Register(__0); }
             catch (Exception error) { instance.Logger.LogError(error); }
+#if KR67Z_LAB
+            if (instance.variant)
+            {
+                try { Kr67Z.Register(__0, instance.donor); }
+                catch (Exception error) { instance.Logger.LogError(error); }
+            }
+#endif
         }
 
         private static void IncludeIfritLiveries(LiveryMetaData __instance, AircraftDefinition __0, ref bool __result)
         {
             if (!__result && instance.variant && __0 == instance.variant)
                 __result = __instance.CheckAircraft(instance.donor);
+#if KR67Z_LAB
+            if (!__result && __0 && __0 == Kr67Z.Variant)
+                __result = __instance.CheckAircraft(instance.donor);
+#endif
         }
 
         private static void AfterLivery(LiveryBehaviour __instance, LiveryData __0)
@@ -155,6 +169,9 @@ namespace Japensou.NuclearOption.Kr67Family
 
         private static void ExtendHangar(Hangar __instance)
         {
+#if KR67Z_LAB
+            if (instance && instance.donor) Kr67Z.Extend(__instance, instance.donor, HangarTypes);
+#endif
             if (!instance || !instance.variant || !(HangarTypes.GetValue(__instance) is AircraftDefinition[] allowed) ||
                 !allowed.Contains(instance.donor) || allowed.Contains(instance.variant)) return;
             HangarTypes.SetValue(__instance, allowed.Append(instance.variant).ToArray());
@@ -195,8 +212,7 @@ namespace Japensou.NuclearOption.Kr67Family
             var alloy = new Material(nativeMaterials["Multirole1_skin"]) { name = "NGAD nozzle alloy" };
             resources.Add(alloy);
             alloy.SetTexture("_Livery", alloy.GetTexture("_Basecolor"));
-            var red = Finish("NGAD port position light", new Color32(133, 20, 19, 255), .6f);
-            var green = Finish("NGAD starboard position light", new Color32(15, 116, 61, 255), .6f);
+            var lenses = new Dictionary<string, Mesh>();
 
             Material Resolve(string slot)
             {
@@ -205,8 +221,8 @@ namespace Japensou.NuclearOption.Kr67Family
                     case "wingNative": return nativeMaterials["Multirole1_skin"];
                     case "wingInterior": return interior;
                     case "alloy": return alloy;
-                    case "navRed": return red;
-                    case "navGreen": return green;
+                    case "navRed":
+                    case "navGreen": return null; // Bound to the native switchable lamp below.
                     // The donor LOD shader reads vertex paint. The exported
                     // parts keep their native UVs and use the skin instead.
                     case "nativeSkin": return nativeMaterials["Multirole1_skin"];
@@ -244,12 +260,10 @@ namespace Japensou.NuclearOption.Kr67Family
                     {
                         parent = nozzleVectoring[side].LateralCarrier;
                     }
-                    var node = new GameObject("NGAD | " + name + " | LOD" + lod);
-                    node.layer = owner.gameObject.layer;
-                    node.transform.SetParent(parent, false);
-                    node.transform.SetPositionAndRotation(root.position, root.rotation);
-                    var mesh = new Mesh { name = node.name };
-                    resources.Add(mesh);
+                    // The legacy guide boxes have no matching motion in the reduced LODs.
+                    bool lamp = name == "navlight_L" || name == "navlight_R";
+                    bool skip = (lamp && lod != 0) ||
+                        (name.StartsWith("NGAD leading slat ", StringComparison.Ordinal) && name.Contains(" | guide "));
                     int vertices = file.ReadInt32();
                     if (vertices < 3 || vertices > 200000) throw new InvalidDataException("Invalid vertex count in " + name);
                     var points = new Vector3[vertices];
@@ -269,6 +283,20 @@ namespace Japensou.NuclearOption.Kr67Family
                         if (weights != null) weights[v] = new BoneWeight
                             { boneIndex0 = 0, boneIndex1 = 1, weight0 = fixedWeight, weight1 = 1f - fixedWeight };
                     }
+                    if (skip)
+                    {
+                        int slots = file.ReadInt32();
+                        for (int j = 0; j < slots; j++)
+                        {
+                            ReadString(file);
+                            int indices = file.ReadInt32();
+                            if (indices < 0) throw new InvalidDataException(name);
+                            file.BaseStream.Seek(4L * indices, SeekOrigin.Current);
+                        }
+                        continue;
+                    }
+                    var mesh = new Mesh { name = "NGAD | " + name + " | LOD" + lod };
+                    resources.Add(mesh);
                     mesh.indexFormat = vertices > 65535 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16;
                     mesh.vertices = points;
                     mesh.normals = normals;
@@ -287,10 +315,31 @@ namespace Japensou.NuclearOption.Kr67Family
                     mesh.uv = uv;
                     mesh.RecalculateBounds();
                     mesh.RecalculateTangents();
+                    if (lamp)
+                    {
+                        lenses.Add(name, mesh);
+                        replacedNames.Add(name);
+                        continue;
+                    }
 
+                    var node = new GameObject(mesh.name);
+                    node.layer = owner.gameObject.layer;
+                    node.transform.SetParent(parent, false);
+                    node.transform.SetPositionAndRotation(root.position, root.rotation);
                     Renderer renderer;
                     var animated = node.transform;
-                    if (mode == 1)
+                    if (mode == 2)
+                    {
+                        BindSlat(mesh, points, normals);
+                        var skin = node.AddComponent<SkinnedMeshRenderer>();
+                        skin.sharedMesh = mesh;
+                        skin.rootBone = node.transform;
+                        var bounds = mesh.bounds;
+                        bounds.Expand(.35f);
+                        skin.localBounds = bounds;
+                        renderer = skin;
+                    }
+                    else if (mode == 1)
                     {
                         animated = new GameObject("Panel pivot").transform;
                         animated.SetParent(node.transform, false);
@@ -336,8 +385,7 @@ namespace Japensou.NuclearOption.Kr67Family
                         surface.SetUp(animated, mode, name, side, pivot, drive, amount, extra);
                         drives.Add(surface);
                     }
-                    if (parts.ContainsKey(name) || name.StartsWith("nozzle_", StringComparison.Ordinal) ||
-                        name.StartsWith("navlight_", StringComparison.Ordinal))
+                    if (parts.ContainsKey(name) || name.StartsWith("nozzle_", StringComparison.Ordinal))
                         replacedNames.Add(name);
                 }
                 if (file.BaseStream.Position != file.BaseStream.Length) throw new InvalidDataException("Trailing NGAD mesh data.");
@@ -356,6 +404,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 }
             }
 
+            BindNavLights(aircraft, lenses, added);
             var newLevels = new LOD[3];
             var middlePylons = NgadMiddleStations.Add(aircraft, parts);
             for (int i = 0; i < newLevels.Length; i++)
@@ -422,6 +471,62 @@ namespace Japensou.NuclearOption.Kr67Family
                         mount.Plug.transform.position += move;
                 }
             }
+        }
+
+        // All three meshes share the same swept seam, but the legacy export stores
+        // a root-relative translation in LOD0 and no slat animation in LOD1/2.
+        private static void BindSlat(Mesh mesh, Vector3[] points, Vector3[] normals)
+        {
+            Vector3 Seam(float x)
+            {
+                float rear = points.Where(p => Mathf.Abs(p.x - x) < .0001f).Min(p => p.z);
+                return new Vector3(x, 0f, rear);
+            }
+            var pivot = Seam(mesh.bounds.min.x);
+            var axis = Seam(mesh.bounds.max.x) - pivot;
+            if (axis.x < .001f) throw new InvalidDataException("Missing NG slat span.");
+            // Shear normal to the swept seam. Both rear lips stay seated and
+            // the thin end-cap triangles stay planar throughout deployment.
+            var slope = Vector3.Cross(axis, Vector3.up).normalized * Mathf.Sin(12.7f * Mathf.Deg2Rad);
+            var delta = new Vector3[points.Length];
+            var normalDelta = new Vector3[points.Length];
+            var tangentDelta = new Vector3[points.Length];
+            var tangents = mesh.tangents;
+            for (int i = 0; i < points.Length; i++)
+            {
+                delta[i] = Vector3.down * Vector3.Dot(slope, points[i] - pivot);
+                // Inverse transpose for normals, direct transform for tangents.
+                normalDelta[i] = slope * normals[i].y;
+                tangentDelta[i] = Vector3.down * Vector3.Dot(slope, tangents[i]);
+            }
+            mesh.AddBlendShapeFrame("Slat deployment", 100f, delta, normalDelta, tangentDelta);
+        }
+
+        private static void BindNavLights(Aircraft aircraft, Dictionary<string, Mesh> lenses, List<Renderer>[] levels)
+        {
+            var nav = aircraft.GetComponentInChildren<NavLights>(true);
+            var entries = (Array)AccessTools.Field(typeof(NavLights), "navLights").GetValue(nav);
+            foreach (var entry in entries)
+            {
+                var type = entry.GetType();
+                var lamp = (Renderer)AccessTools.Field(type, "renderer").GetValue(entry);
+                if (!lamp || !lenses.TryGetValue(lamp.name, out var lens)) continue;
+                // Reuse the native renderer, material, part ownership and light switch.
+                // Only the NG mesh is recentered. Never edit the shared Ifrit mesh.
+                var center = lens.bounds.center;
+                lens.vertices = lens.vertices.Select(v => v - center).ToArray();
+                lens.RecalculateBounds();
+                var frame = lamp.transform;
+                frame.SetPositionAndRotation(aircraft.transform.TransformPoint(center), aircraft.transform.rotation);
+                frame.localScale = Vector3.one;
+                lamp.GetComponent<MeshFilter>().sharedMesh = lens;
+                foreach (var effect in (GameObject[])AccessTools.Field(type, "objects").GetValue(entry) ?? Array.Empty<GameObject>())
+                    if (effect) effect.transform.position = frame.position;
+                lamp.enabled = true;
+                foreach (var level in levels) level.Add(lamp);
+                lenses.Remove(lamp.name);
+            }
+            if (lenses.Count != 0) throw new InvalidOperationException("Missing Ifrit navigation light binding.");
         }
 
         private static bool IsOldWing(string name)
@@ -557,6 +662,7 @@ namespace Japensou.NuclearOption.Kr67Family
     public sealed class NgadSurface : MonoBehaviour
     {
         [SerializeField] private Transform animated;
+        [SerializeField] private SkinnedMeshRenderer slatSkin;
         [SerializeField] private int mode, side;
         [SerializeField] private bool outer, upper;
         [SerializeField] private Vector3 neutral, pivot, drive;
@@ -571,6 +677,7 @@ namespace Japensou.NuclearOption.Kr67Family
         {
             animated = target;
             mode = motion;
+            if (mode == 2) slatSkin = target.GetComponent<SkinnedMeshRenderer>();
             side = wingSide == "L" ? 0 : 1;
             outer = name.Contains(" outer ");
             upper = name.EndsWith("upper", StringComparison.Ordinal);
@@ -593,10 +700,13 @@ namespace Japensou.NuclearOption.Kr67Family
                 return;
             }
 
-            var rotation = mode == 2
-                ? Quaternion.AngleAxis(extra.w * slat, new Vector3(extra.x, extra.y, extra.z))
-                : Quaternion.AngleAxis(amount * (mode == 4 ? spoiler : Mathf.Clamp01(extra.x > .5f ? yaw : -yaw)), drive);
-            animated.localPosition = neutral + neutralRotation * (pivot - rotation * pivot + (mode == 2 ? drive * slat : Vector3.zero));
+            if (mode == 2)
+            {
+                slatSkin.SetBlendShapeWeight(0, Mathf.Clamp01(slat) * 100f);
+                return;
+            }
+            var rotation = Quaternion.AngleAxis(amount * (mode == 4 ? spoiler : Mathf.Clamp01(extra.x > .5f ? yaw : -yaw)), drive);
+            animated.localPosition = neutral + neutralRotation * (pivot - rotation * pivot);
             animated.localRotation = neutralRotation * rotation;
         }
     }

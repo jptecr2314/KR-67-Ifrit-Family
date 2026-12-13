@@ -50,11 +50,18 @@ namespace Japensou.NuclearOption.Kr67Family
             var ng = ___listAircraftButtons.Find(button => button.definition?.jsonKey == Kr67NgadPlugin.Key);
             var delta = ___listAircraftButtons.Find(button => button.definition?.jsonKey == DeltaKey);
             var deltaTandem = ___listAircraftButtons.Find(button => button.definition?.jsonKey == DeltaTandemKey);
+            var ekt = ___listAircraftButtons.Find(button => button.definition?.jsonKey == "JP_KR67_EKT");
+            var x2 = ___listAircraftButtons.Find(button => button.definition?.jsonKey == "JP_KR67_X2");
             var unmanned = ___listAircraftButtons.Find(button => button.definition?.jsonKey == UnmannedKey);
             var canvas = __instance.GetComponentInParent<Canvas>(true);
-            if (!standard || (!tandem && !ng && !delta && !deltaTandem && !unmanned) || !canvas) return;
+            if (!standard || (!tandem && !ng && !delta && !deltaTandem && !unmanned && !x2 && !ekt) || !canvas) return;
             if (!menu) menu = __instance.gameObject.AddComponent<Kr67VariantMenu>();
-            menu.Build(__instance, canvas.rootCanvas, standard, ___localPlayer, ___hoverText, tandem, ng, delta, deltaTandem, unmanned);
+#if KR67Z_LAB
+            var z = ___listAircraftButtons.Find(button => button.definition?.jsonKey == Kr67Z.Key);
+            menu.Build(__instance, canvas.rootCanvas, standard, ___localPlayer, ___hoverText, tandem, ng, delta, deltaTandem, unmanned, x2, z, ekt);
+#else
+            menu.Build(__instance, canvas.rootCanvas, standard, ___localPlayer, ___hoverText, tandem, ng, delta, deltaTandem, unmanned, x2, ekt);
+#endif
             menu.Refresh(___selectedType);
         }
 

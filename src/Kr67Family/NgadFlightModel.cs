@@ -353,6 +353,13 @@ namespace Japensou.NuclearOption.Kr67Family
 
         private static void ScaleThrust(JetNozzle __instance, ref float __0)
         {
+#if KR67Z_LAB
+            if (__instance.TryGetComponent<Kr67Z>(out var z))
+            {
+                z.Scale(ref __0);
+                return;
+            }
+#endif
             if (!__instance.TryGetComponent<NgadEngineNozzle>(out var tuning) || !tuning.aircraft)
                 return;
             var aircraft = tuning.aircraft;

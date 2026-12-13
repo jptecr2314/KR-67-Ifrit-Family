@@ -81,7 +81,7 @@ namespace Japensou.NuclearOption.Kr67Family
         }
 
         private static bool IsTandem(AircraftDefinition aircraft) =>
-            aircraft && (aircraft.jsonKey == "JP_KR67_B" || aircraft.jsonKey == "JP_KRB67_B");
+            aircraft && (aircraft.jsonKey == "JP_KR67_B" || aircraft.jsonKey == "JP_KRB67_B" || aircraft.jsonKey == "JP_KR67_X2");
 
         private static void AfterInitialize(AircraftSelectionMenu __instance)
         {

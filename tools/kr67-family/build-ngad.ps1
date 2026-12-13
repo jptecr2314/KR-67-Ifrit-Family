@@ -17,6 +17,10 @@ New-Item -ItemType Directory -Force -Path $plugin | Out-Null
 $sources = @('Kr67Vapor.cs','Kr67VaporVolume.cs','Kr67NgadPlugin.cs','NgadFlightModel.cs','NgadFlightControls.cs','Kr67VariantMenu.cs','NgadMiddleStations.cs','NgadPylonIndicator.cs') |
     ForEach-Object { "$repo/src/Kr67Family/$_" }
 $sources += @("$repo/src/Fs20VariantOverlayLayout.cs", "$repo/src/Fs20FlightEnvelope.cs", "$repo/src/Fs20TVaporEnvelope.cs")
+$ExperimentZ = $true
+if ($ExperimentZ) {
+    $sources += @('/define:KR67Z_LAB', "$repo/src/Kr67Family/Kr67Z.cs", "$repo/src/Kr67Family/Kr67ZProfile.cs")
+}
 & $Compiler /nologo /target:library /langversion:latest /nostdlib+ /deterministic+ @references "/resource:$repo/assets/fs20-vapor/Fs20Vapor.bundle,Fs20Vapor.bundle" "/out:$plugin/Kr67Ngad.dll" @sources
 if ($LASTEXITCODE -ne 0) { throw 'KR-67 NGAD build failed.' }
 Get-FileHash -LiteralPath "$plugin/Kr67Ngad.dll"

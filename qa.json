@@ -1,209 +1,298 @@
 {
-  "baseline": "a9c4e2372dcef9cdfc73755006c91eda39fa424139cabb2b47131f7906fc15c7",
-  "dll": {
-    "Kr67B": "ad2a3e4c8d399a8fb47b03cc4048f9012b7a412d595b2d7318965e950b943202",
-    "Krb67a": "04e61a2d07052e7194278888217855f922a5a69d4e531dddc0a803c5bee039b2",
-    "Kr67Ngad": "a97972bb477066f66b6fcf19c8d109a3496c63a8150bfcf33e6f7e086fa3a29a",
-    "Kr67U": "35334c6ceef0b2748a54ab0fb4c58139b0db168438537b5b4fb4f411a2fa3560"
+  "tag": "v0.1.5",
+  "game": "0.34.6",
+  "packageSha256": "b625c04e3cda04ff1bc28ca05d18ab12f5f325a1d05097f7151f802c2aa35a0a",
+  "dllSha256": {
+    "Kr67B": "248f1e32156b8b8213511f31d49860574ed3ba0cad2b15ae465c55a4b1ff2210",
+    "Krb67a": "4270b416084e0cd7549046a8f603331d5ffe442b7001f7ef4eb202db2dcd7f01",
+    "Kr67Ngad": "4a1b3c493240013e24aaced0b1fd6472362a6c754038b6f300e437bf64fa98d4",
+    "Kr67U": "d54294dd038dec76f11a810815432a488a19f9513a5efb6801e41ea113c90103"
   },
-  "maps": {
-    "crew-JP_KR67_B-test": {
-      "checks": 341,
-      "transport": "Native UDP LAN",
-      "threeCycles": true,
-      "recovered": true
-    },
-    "hangar-JP_KRB67_B-test": {
-      "checks": 224,
-      "transport": "Native UDP LAN",
-      "threeCycles": true,
-      "recovered": true
-    },
-    "crew-JP_KR67_B-solo": {
-      "checks": 76,
-      "transport": "Native Offline",
-      "threeCycles": true,
-      "recovered": true
-    },
-    "hangar-JP_KRB67_B-solo": {
-      "checks": 76,
-      "transport": "Native Offline",
-      "threeCycles": true,
-      "recovered": true
-    }
-  },
-  "airbrakes": {
-    "JP_KRB67_A": {
-      "released": {
-        "speedChangeMps": 3.05,
-        "idle": {
-          "throttle": "0.000",
-          "brake": "0.000",
-          "aero": "0.0,0.0",
-          "max": "25.0",
-          "dragGain": "0.1000",
-          "visualChanged": "0",
-          "maxAngle": "0.0",
-          "radarAlt": "930.5",
-          "speed": "264.38",
-          "ticks": "148"
-        },
-        "resumed": {
-          "throttle": "0.820",
-          "brake": "0.000",
-          "aero": "0.0,0.0",
-          "max": "25.0",
-          "dragGain": "0.1000",
-          "visualChanged": "0",
-          "maxAngle": "0.0",
-          "radarAlt": "936.9",
-          "speed": "266.95",
-          "ticks": "222"
-        }
+  "crew": {
+    "JP_KR67_B": {
+      "udp": {
+        "checks": 341,
+        "mapCycles": 3,
+        "viewRecovered": true,
+        "mappedInput": true,
+        "pointerHits": 25
       },
-      "fixed": {
-        "speedChangeMps": -14.29,
-        "idle": {
-          "throttle": "0.000",
-          "brake": "0.000",
-          "aero": "25.0,25.0",
-          "max": "25.0",
-          "dragGain": "0.1000",
-          "visualChanged": "108",
-          "maxAngle": "28.0",
-          "radarAlt": "929.9",
-          "speed": "246.91",
-          "ticks": "148"
-        },
-        "resumed": {
-          "throttle": "0.820",
-          "brake": "0.000",
-          "aero": "0.0,0.0",
-          "max": "25.0",
-          "dragGain": "0.1000",
-          "visualChanged": "0",
-          "maxAngle": "0.0",
-          "radarAlt": "934.7",
-          "speed": "247.03",
-          "ticks": "222"
-        }
+      "solo": {
+        "checks": 77,
+        "mapCycles": 3,
+        "viewRecovered": true,
+        "mappedInput": true,
+        "aiAirborne": true
       }
     },
     "JP_KRB67_B": {
-      "released": {
-        "speedChangeMps": 3.05,
-        "idle": {
-          "throttle": "0.000",
-          "brake": "0.000",
-          "aero": "0.0,0.0",
-          "max": "25.0",
-          "dragGain": "0.1000",
-          "visualChanged": "0",
-          "maxAngle": "0.0",
-          "radarAlt": "930.2",
-          "speed": "264.38",
-          "ticks": "148"
-        },
-        "resumed": {
-          "throttle": "0.820",
-          "brake": "0.000",
-          "aero": "0.0,0.0",
-          "max": "25.0",
-          "dragGain": "0.1000",
-          "visualChanged": "0",
-          "maxAngle": "0.0",
-          "radarAlt": "937.4",
-          "speed": "266.95",
-          "ticks": "222"
-        }
+      "udp": {
+        "checks": 224,
+        "mapCycles": 3,
+        "viewRecovered": true,
+        "mappedInput": true,
+        "pointerHits": 25
       },
-      "fixed": {
-        "speedChangeMps": -14.29,
-        "idle": {
-          "throttle": "0.000",
-          "brake": "0.000",
-          "aero": "25.0,25.0",
-          "max": "25.0",
-          "dragGain": "0.1000",
-          "visualChanged": "108",
-          "maxAngle": "28.0",
-          "radarAlt": "929.9",
-          "speed": "246.92",
-          "ticks": "148"
-        },
-        "resumed": {
-          "throttle": "0.820",
-          "brake": "0.000",
-          "aero": "0.0,0.0",
-          "max": "25.0",
-          "dragGain": "0.1000",
-          "visualChanged": "0",
-          "maxAngle": "0.0",
-          "radarAlt": "934.4",
-          "speed": "247.03",
-          "ticks": "222"
-        }
+      "solo": {
+        "checks": 77,
+        "mapCycles": 3,
+        "viewRecovered": true,
+        "mappedInput": true,
+        "aiAirborne": true
       }
     },
-    "JP_KR67_NGAD": {
-      "released": {
-        "speedChangeMps": 3.6,
-        "idle": {
-          "throttle": "0.000",
-          "brake": "0.000",
-          "aero": "0.0,0.0,0.0,0.0",
-          "max": "45.0",
-          "dragGain": "0.0160",
-          "visualChanged": "0",
-          "maxAngle": "0.0",
-          "radarAlt": "954.3",
-          "speed": "269.07",
-          "ticks": "148"
-        },
-        "resumed": {
-          "throttle": "0.820",
-          "brake": "0.000",
-          "aero": "0.0,0.0,0.0,0.0",
-          "max": "45.0",
-          "dragGain": "0.0160",
-          "visualChanged": "0",
-          "maxAngle": "0.2",
-          "radarAlt": "973.4",
-          "speed": "272.06",
-          "ticks": "222"
-        }
+    "JP_KR67_X2": {
+      "udp": {
+        "checks": 286,
+        "mapCycles": 3,
+        "viewRecovered": true,
+        "mappedInput": true,
+        "pointerHits": 25
       },
-      "fixed": {
-        "speedChangeMps": -7.62,
-        "idle": {
-          "throttle": "0.000",
-          "brake": "0.000",
-          "aero": "45.0,45.0,45.0,45.0",
-          "max": "45.0",
-          "dragGain": "0.0160",
-          "visualChanged": "24",
-          "maxAngle": "45.1",
-          "radarAlt": "954.5",
-          "speed": "257.85",
-          "ticks": "148"
-        },
-        "resumed": {
-          "throttle": "0.820",
-          "brake": "0.000",
-          "aero": "0.0,0.0,0.0,0.0",
-          "max": "45.0",
-          "dragGain": "0.0160",
-          "visualChanged": "0",
-          "maxAngle": "0.0",
-          "radarAlt": "970.4",
-          "speed": "257.06",
-          "ticks": "222"
-        }
+      "solo": {
+        "checks": 91,
+        "mapCycles": 3,
+        "viewRecovered": true,
+        "mappedInput": true,
+        "aiAirborne": true
       }
     }
   },
-  "zip": "3017dc3458291aef2fc57187bb4b5b5502b14f2c7a1355c5a258c24796964e06",
-  "game": "0.34.6",
-  "version": "0.1.2",
+  "flights": {
+    "Multirole1": {
+      "globalTravelM": 1454.571,
+      "samples": [
+        {
+          "slot": 0,
+          "speedMps": 321.9912,
+          "radarAltitudeM": 3188.856,
+          "assigned": 109,
+          "enabled": 98
+        },
+        {
+          "slot": 1,
+          "speedMps": 324.8852,
+          "radarAltitudeM": 3180.671,
+          "assigned": 34,
+          "enabled": 34
+        },
+        {
+          "slot": 2,
+          "speedMps": 327.9118,
+          "radarAltitudeM": 3171.864,
+          "assigned": 0,
+          "enabled": 0
+        }
+      ]
+    },
+    "JP_KR67_B": {
+      "globalTravelM": 1454.097,
+      "samples": [
+        {
+          "slot": 0,
+          "speedMps": 321.9916,
+          "radarAltitudeM": 3189.048,
+          "assigned": 120,
+          "enabled": 102
+        },
+        {
+          "slot": 1,
+          "speedMps": 324.885,
+          "radarAltitudeM": 3180.309,
+          "assigned": 57,
+          "enabled": 46
+        },
+        {
+          "slot": 2,
+          "speedMps": 327.9109,
+          "radarAltitudeM": 3171.893,
+          "assigned": 57,
+          "enabled": 46
+        }
+      ]
+    },
+    "JP_KRB67_A": {
+      "globalTravelM": 1452.719,
+      "samples": [
+        {
+          "slot": 0,
+          "speedMps": 322.296,
+          "radarAltitudeM": 3187.627,
+          "assigned": 185,
+          "enabled": 168
+        },
+        {
+          "slot": 1,
+          "speedMps": 325.0435,
+          "radarAltitudeM": 3177.253,
+          "assigned": 185,
+          "enabled": 168
+        },
+        {
+          "slot": 2,
+          "speedMps": 327.9155,
+          "radarAltitudeM": 3166.712,
+          "assigned": 185,
+          "enabled": 168
+        }
+      ]
+    },
+    "JP_KRB67_B": {
+      "globalTravelM": 1452.613,
+      "samples": [
+        {
+          "slot": 0,
+          "speedMps": 322.2966,
+          "radarAltitudeM": 3187.189,
+          "assigned": 194,
+          "enabled": 172
+        },
+        {
+          "slot": 1,
+          "speedMps": 325.044,
+          "radarAltitudeM": 3177.258,
+          "assigned": 194,
+          "enabled": 172
+        },
+        {
+          "slot": 2,
+          "speedMps": 327.9158,
+          "radarAltitudeM": 3166.718,
+          "assigned": 194,
+          "enabled": 172
+        }
+      ]
+    },
+    "JP_KR67_NGAD": {
+      "globalTravelM": 1454.706,
+      "samples": [
+        {
+          "slot": 0,
+          "speedMps": 322.0043,
+          "radarAltitudeM": 3204.34,
+          "assigned": 117,
+          "enabled": 104
+        },
+        {
+          "slot": 1,
+          "speedMps": 325.6226,
+          "radarAltitudeM": 3209.174,
+          "assigned": 56,
+          "enabled": 54
+        },
+        {
+          "slot": 2,
+          "speedMps": 329.5734,
+          "radarAltitudeM": 3211.7,
+          "assigned": 56,
+          "enabled": 54
+        }
+      ]
+    },
+    "JP_KR67_U": {
+      "globalTravelM": 1456.39,
+      "samples": [
+        {
+          "slot": 0,
+          "speedMps": 321.992,
+          "radarAltitudeM": 3189.082,
+          "assigned": 130,
+          "enabled": 119
+        },
+        {
+          "slot": 1,
+          "speedMps": 324.9174,
+          "radarAltitudeM": 3180.628,
+          "assigned": 34,
+          "enabled": 34
+        },
+        {
+          "slot": 2,
+          "speedMps": 327.9446,
+          "radarAltitudeM": 3172.063,
+          "assigned": 0,
+          "enabled": 0
+        }
+      ]
+    },
+    "JP_KR67_Z": {
+      "globalTravelM": 1526.504,
+      "samples": [
+        {
+          "slot": 0,
+          "speedMps": 332.2363,
+          "radarAltitudeM": 3188.436,
+          "assigned": 109,
+          "enabled": 98
+        },
+        {
+          "slot": 1,
+          "speedMps": 347.6534,
+          "radarAltitudeM": 3178.944,
+          "assigned": 34,
+          "enabled": 34
+        },
+        {
+          "slot": 2,
+          "speedMps": 363.0677,
+          "radarAltitudeM": 3169.921,
+          "assigned": 0,
+          "enabled": 0
+        }
+      ]
+    },
+    "JP_KR67_EKT": {
+      "globalTravelM": 1452.837,
+      "samples": [
+        {
+          "slot": 0,
+          "speedMps": 322.2447,
+          "radarAltitudeM": 3190.65,
+          "assigned": 103,
+          "enabled": 96
+        },
+        {
+          "slot": 1,
+          "speedMps": 325.216,
+          "radarAltitudeM": 3184.343,
+          "assigned": 99,
+          "enabled": 92
+        },
+        {
+          "slot": 2,
+          "speedMps": 328.3369,
+          "radarAltitudeM": 3178.25,
+          "assigned": 99,
+          "enabled": 92
+        }
+      ]
+    },
+    "JP_KR67_X2": {
+      "globalTravelM": 1458.748,
+      "samples": [
+        {
+          "slot": 0,
+          "speedMps": 322.5218,
+          "radarAltitudeM": 3190.623,
+          "assigned": 120,
+          "enabled": 114
+        },
+        {
+          "slot": 1,
+          "speedMps": 325.6505,
+          "radarAltitudeM": 3184.23,
+          "assigned": 114,
+          "enabled": 108
+        },
+        {
+          "slot": 2,
+          "speedMps": 328.9394,
+          "radarAltitudeM": 3177.874,
+          "assigned": 114,
+          "enabled": 108
+        }
+      ]
+    }
+  },
   "steamTwoPCsTested": false
 }

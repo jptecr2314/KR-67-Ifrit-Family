@@ -109,7 +109,7 @@ namespace Japensou.NuclearOption.Kr67Family
 
         private static bool CanSeeSeat(Aircraft aircraft) =>
             aircraft && aircraft.definition &&
-            (aircraft.definition.jsonKey == "JP_KR67_B" || aircraft.definition.jsonKey == "JP_KRB67_B") &&
+            (aircraft.definition.jsonKey == "JP_KR67_B" || aircraft.definition.jsonKey == "JP_KRB67_B" || aircraft.definition.jsonKey == "JP_KR67_X2") &&
             !aircraft.disabled && aircraft.cockpit && !aircraft.cockpit.IsDetached() &&
             aircraft.pilots != null && aircraft.pilots.Length == 2 && aircraft.pilots[1] &&
             !aircraft.pilots[1].dead && !aircraft.pilots[1].ejected;

@@ -354,11 +354,12 @@ namespace Japensou.NuclearOption.Kr67Family
         internal static bool IsStockFinish(Material material) => material &&
             material.name.StartsWith("Multirole1_cockpit_interior", System.StringComparison.OrdinalIgnoreCase);
 
-        private static (Vector3[], Vector3[], Vector2[], int[]) ReadDonor(Mesh mesh, int subMesh)
+        internal static (Vector3[], Vector3[], Vector2[], int[]) ReadDonor(Mesh mesh, int subMesh, bool needUV = true)
         {
             if (mesh.isReadable) return (mesh.vertices, mesh.normals, mesh.uv, mesh.GetTriangles(subMesh));
             if (!SystemInfo.supportsAsyncGPUReadback) return default;
-            var attributes = new[] { VertexAttribute.Position, VertexAttribute.Normal, VertexAttribute.TexCoord0 };
+            var attributes = needUV ? new[] { VertexAttribute.Position, VertexAttribute.Normal, VertexAttribute.TexCoord0 }
+                : new[] { VertexAttribute.Position, VertexAttribute.Normal };
             if (attributes.Any(attribute => !mesh.HasVertexAttribute(attribute) ||
                 mesh.GetVertexAttributeFormat(attribute) != VertexAttributeFormat.Float32)) return default;
 
@@ -375,7 +376,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 var texels = new Vector2[mesh.vertexCount];
                 Read(VertexAttribute.Position, (i, offset, bytes) => positions[i] = Vector(bytes, offset));
                 Read(VertexAttribute.Normal, (i, offset, bytes) => normals[i] = Vector(bytes, offset));
-                Read(VertexAttribute.TexCoord0, (i, offset, bytes) => texels[i] = new Vector2(
+                if (needUV) Read(VertexAttribute.TexCoord0, (i, offset, bytes) => texels[i] = new Vector2(
                     System.BitConverter.ToSingle(bytes, offset), System.BitConverter.ToSingle(bytes, offset + 4)));
 
                 var section = mesh.GetSubMesh(subMesh);

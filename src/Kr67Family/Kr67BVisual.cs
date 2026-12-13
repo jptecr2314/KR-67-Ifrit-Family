@@ -142,6 +142,7 @@ namespace Japensou.NuclearOption.Kr67Family
                     interior.Add(renderer);
             }
             if (!authoredInnerGlass) FitLegacyInsideGlass(native["canopy_R"], insideGlass, resources);
+            if (newCabin) FitPilotTub(root, exteriorCockpit, resources);
             displacedFrame.enabled = false;
             if (tandemInnerFrame)
             {
@@ -213,6 +214,15 @@ namespace Japensou.NuclearOption.Kr67Family
             var fitted = points.ToArray();
             if (!deltaWing) Kr67BStores.Add(aircraft, fitted);
             interior.AddRange(Kr67WsoDisplay.InstallModel(aircraft, resources, moldedConsole, authoredCarrier));
+            if (newCabin && !deltaWing)
+            {
+                // The B retains the stock distance groups, unlike the delta and X2.
+                // Keep the parts visible through the glass together with the bow.
+                skinForLods.AddRange(interior);
+                if (tandemInnerFrame) skinForLods.Add(tandemInnerFrame);
+                skinForLods.AddRange(front.GetComponentsInChildren<Renderer>(true)
+                    .Where(r => r.name == "pilot" || r.name == "EjectionSeat"));
+            }
             ConfigureLods(root.GetComponent<LODGroup>(), skinForLods, interior, fitted.Select(p => p.Pylon));
             return fitted;
         }
@@ -349,83 +359,32 @@ namespace Japensou.NuclearOption.Kr67Family
             return material;
         }
 
-        // Cross sections of the tandem inner glass and lower rail, in aircraft space.
-        // Keep the reveal on the moving frame so it leaves with the canopy.
-        private static void FinishCanopySill(Matrix4x4 local, Material coating, Material rubber,
-            Dictionary<Material,int[]> groups, ref Vector3[] vertices, ref Vector3[] normals, ref Vector2[] uv)
+        private static void FitPilotTub(Transform root, Renderer exterior, List<Object> resources)
         {
-            var glass = new[] {
-                new Vector3(.3740f,1.1788f,4.2954f), new Vector3(.3918f,1.1126f,4.3324f),
-                new Vector3(.3990f,1.0838f,4.3494f), new Vector3(.3999f,1.0805f,4.3599f),
-                new Vector3(.4079f,1.0402f,4.5235f), new Vector3(.4144f,.9945f,4.7439f),
-                new Vector3(.4193f,.9444f,5.0242f), new Vector3(.4228f,.8902f,5.3620f),
-                new Vector3(.4246f,.8348f,5.7333f), new Vector3(.4254f,.7815f,6.1011f),
-                new Vector3(.4243f,.7401f,6.3678f), new Vector3(.4236f,.7211f,6.4761f),
-                new Vector3(.4223f,.6924f,6.6141f), new Vector3(.4223f,.6789f,6.6668f)
-            };
-            var rail = new[] {
-                new Vector3(.416f,1.018f,4.19f), new Vector3(.443f,.969f,4.41f),
-                new Vector3(.456f,.911f,4.73f), new Vector3(.462f,.866f,5.08f),
-                new Vector3(.462f,.804f,5.40f), new Vector3(.459f,.749f,5.71f),
-                new Vector3(.438f,.698f,6.01f), new Vector3(.393f,.662f,6.33f),
-                new Vector3(.390f,.622f,6.67f)
-            };
-            var points = vertices.ToList();
-            var shading = normals.ToList();
-            var coords = uv.ToList();
-            var edges = new List<int>();
-            var faces = new List<int>();
-            Vector3 At(Vector3[] curve,float z)
+            var filter = exterior.GetComponent<MeshFilter>();
+            var donor = filter.sharedMesh;
+            if (!donor || donor.subMeshCount != 1) return;
+            var (vertices, normals, uv, triangles) = Kr67WsoCockpitGeometry.ReadDonor(donor, 0, false);
+            if (vertices == null)
             {
-                int i=1;
-                while (i<curve.Length-1 && z>curve[i].z) i++;
-                return Vector3.Lerp(curve[i-1],curve[i],Mathf.InverseLerp(curve[i-1].z,curve[i].z,z));
+                Debug.LogWarning("KR-67 tandem: stock pilot tub unavailable, retaining native exterior.");
+                return;
             }
-            var stations = glass.Select(p=>p.z).Concat(rail.Select(p=>p.z)
-                .Where(z=>z>glass[0].z && z<glass[glass.Length-1].z)).OrderBy(z=>z).ToArray();
-            foreach (float side in new[]{-1f,1f})
+            var toRoot = root.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+            var toLocal = toRoot.inverse;
+            for (int i = 0; i < vertices.Length; i++)
             {
-                Vector3[] previous=null;
-                foreach (float z in stations)
-                {
-                    var lip=At(glass,z);
-                    var foot=At(rail,z);
-                    Vector3 P(float x,float y) => local.MultiplyPoint3x4(new Vector3(x*side,y,z));
-                    var section = new[] {
-                        P(lip.x+.010f,lip.y+.004f), P(lip.x-.003f,lip.y+.004f),
-                        P(lip.x-.007f,lip.y), P(lip.x-.005f,lip.y-.010f),
-                        P(lip.x+.001f,lip.y-.015f), P(foot.x-.017f,foot.y+.005f),
-                        P(foot.x-.014f,foot.y-.005f), P(foot.x,foot.y-.017f)
-                    };
-                    if (previous != null)
-                    {
-                        for (int i=0;i<section.Length-1;i++)
-                        {
-                            var tris=i<4 ? edges : faces;
-                            int start=points.Count;
-                            var a=previous[i]; var b=previous[i+1];
-                            var c=section[i+1]; var d=section[i];
-                            var n=Vector3.Cross(b-a,d-a).normalized*side;
-                            points.AddRange(new[]{a,b,c,d});
-                            shading.AddRange(new[]{n,n,n,n});
-                            coords.AddRange(new[]{Vector2.zero,Vector2.right,Vector2.one,Vector2.up});
-                            foreach (int offset in side>0 ? new[]{0,1,2,0,2,3} : new[]{0,2,1,0,3,2})
-                                tris.Add(start+offset);
-                        }
-                    }
-                    previous=section;
-                }
+                var p = toRoot.MultiplyPoint3x4(vertices[i]);
+                var q = Kr67TandemTrim.PilotTub(p);
+                if (q != p) vertices[i] = toLocal.MultiplyPoint3x4(q);
             }
-            void Append(Material finish,List<int> extra)
-            {
-                if (groups.TryGetValue(finish,out var prior)) extra.InsertRange(0,prior);
-                groups[finish]=extra.ToArray();
-            }
-            Append(coating,faces);
-            Append(rubber,edges);
-            vertices=points.ToArray(); normals=shading.ToArray(); uv=coords.ToArray();
+            var tub = new Mesh { name = "KR-67B pilot tub", vertices = vertices, triangles = triangles };
+            if (uv.Length == vertices.Length) tub.uv = uv;
+            tub.RecalculateNormals();
+            tub.RecalculateBounds();
+            resources.Add(tub);
+            filter.sharedMesh = tub;
         }
-
 
         private static Mesh ReadMesh(BinaryReader reader, string name, Matrix4x4 local, Material[] original,
             Func<string, Material> resolve, bool newCabin, out Material[] slots)
@@ -467,9 +426,31 @@ namespace Japensou.NuclearOption.Kr67Family
                     RecessRearFootwellRibs(vertices, groups[structure], local);
                 }
             }
-            if (newCabin && name == "canopyFrame_R_int_simple")
-                FinishCanopySill(local, resolve("Rear station | charcoal coating"), resolve("Rear station | padded edging"),
-                    groups, ref vertices, ref normals, ref uv);
+            bool fixedWall = name == "WSO new | floor and pressure shell";
+            if (newCabin && (fixedWall || name == "canopyFrame_R_int_simple" || name == "Canopy | centre bow"))
+            {
+                var trim = new Kr67TandemTrim();
+                if (fixedWall) trim.HeadrestReturn();
+                else
+                {
+                    // Replace the donor extrusion, including its outboard rubber strip.
+                    if (name == "Canopy | centre bow") trim.Bow();
+                    else trim.Sills();
+                    groups.Clear();
+                }
+                int offset = fixedWall ? vertices.Length : 0;
+                Array.Resize(ref vertices, offset + trim.Points.Count);
+                Array.Resize(ref normals, vertices.Length);
+                Array.Resize(ref uv, vertices.Length);
+                for (int i = 0; i < trim.Points.Count; i++)
+                {
+                    vertices[offset+i] = local.MultiplyPoint3x4(trim.Points[i]);
+                    normals[offset+i] = normalMatrix.MultiplyVector(trim.Normals[i]).normalized;
+                    uv[offset+i] = trim.UV[i];
+                }
+                groups.Add(resolve("Rear station | charcoal coating"), trim.Shell.Select(i => offset+i).ToArray());
+                groups.Add(resolve("Rear station | padded edging"), trim.Seal.Select(i => offset+i).ToArray());
+            }
             slots = original.Concat(groups.Keys.Where(material => !original.Contains(material))).ToArray();
             var mesh = new Mesh { name = "KR-67B " + name, indexFormat = vertices.Length > 65535 ?
                 UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };

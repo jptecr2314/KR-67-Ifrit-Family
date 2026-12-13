@@ -23,7 +23,8 @@ namespace Japensou.NuclearOption.Kr67Family
         private const float PurchasePrice = 145f;
         private const float MaxTakeoffMass = 36000f;
         private static Krb67aPlugin plugin;
-        private AircraftDefinition donor, variant, tandem;
+        private AircraftDefinition donor, variant, tandem, x2, ekt;
+        private Krb67aLiveries x2Paint, ektPaint;
         private Krb67aPaint paint;
         private MaterialPropertyBlock block;
         private static readonly AccessTools.FieldRef<Hangar, AircraftDefinition[]> Allowed =
@@ -36,6 +37,8 @@ namespace Japensou.NuclearOption.Kr67Family
             var harmony = new Harmony(Info.Metadata.GUID);
             Krb67aStores.Install(harmony);
             Krb67aWingActuator.Install(harmony);
+            Kr67X2.Install(harmony);
+            Kr67Ekt.Install(harmony);
             Kr67BStores.Install(harmony, TandemKey, patchNormalization: false);
             Krb67aDamageDisplay.Install(harmony);
             var registration = AccessTools.Method(AccessTools.TypeByName("Blueprinter.PatchRunner"), "ApplyAllOps");
@@ -66,18 +69,32 @@ namespace Japensou.NuclearOption.Kr67Family
                     plugin.tandem = plugin.RegisterVariant(__0, true);
             }
             catch (Exception error) { plugin.Logger.LogError(error); }
+            try
+            {
+                var path = Path.Combine(Path.GetDirectoryName(plugin.Info.Location), "X2", "x2.mesh");
+                if (!plugin.x2 && File.Exists(path))
+                    plugin.x2 = plugin.RegisterVariant(__0, true, true);
+            }
+            catch (Exception error) { plugin.Logger.LogError(error); }
+            try
+            {
+                var path = Path.Combine(Path.GetDirectoryName(plugin.Info.Location), "EKT", "ekt.mesh");
+                if (!plugin.ekt && File.Exists(path))
+                    plugin.ekt = plugin.RegisterVariant(__0, false, ektVersion: true);
+            }
+            catch (Exception error) { plugin.Logger.LogError(error); }
             foreach (var hangar in Resources.FindObjectsOfTypeAll<Hangar>()) AddToHangar(hangar);
         }
 
         internal static bool IsDelta(AircraftDefinition definition) => definition &&
             (definition.jsonKey == Key || definition.jsonKey == TandemKey);
 
-        private AircraftDefinition RegisterVariant(Encyclopedia catalog, bool twoSeats)
+        private AircraftDefinition RegisterVariant(Encyclopedia catalog, bool twoSeats, bool experimental = false, bool ektVersion = false)
         {
             donor = catalog.aircraft.Single(definition => definition && definition.jsonKey == DonorKey);
-            string key = twoSeats ? TandemKey : Key;
-            string code = twoSeats ? "KRB-67B" : "KRB-67A";
-            int prefabHash = twoSeats ? TandemPrefabHash : PrefabHash;
+            string key = ektVersion ? Kr67Ekt.Key : experimental ? Kr67X2.Key : twoSeats ? TandemKey : Key;
+            string code = ektVersion ? "KR-67EKT" : experimental ? "KR-67-X2" : twoSeats ? "KRB-67B" : "KRB-67A";
+            int prefabHash = ektVersion ? 0x67670103 : experimental ? 0x67670102 : twoSeats ? TandemPrefabHash : PrefabHash;
             if (Encyclopedia.Lookup.ContainsKey(key) || catalog.IndexLookup.OfType<UnitDefinition>().Any(definition =>
                 definition && definition.unitPrefab && definition.unitPrefab.TryGetComponent<NetworkIdentity>(out var id) && id.PrefabHash == prefabHash))
                 throw new InvalidOperationException(code + " key or identity is already registered.");
@@ -97,27 +114,37 @@ namespace Japensou.NuclearOption.Kr67Family
                 if (twoSeats)
                     using (var file = new BinaryReader(File.OpenRead(Path.Combine(directory, "tandem.mesh"))))
                         tandemPoints = Kr67BVisual.Assemble(aircraft, file, resources, directory, deltaWing: true);
-                Krb67aPaint activePaint;
-                using (var file = new BinaryReader(File.OpenRead(Path.Combine(directory, "krb67a.mesh"))))
-                    activePaint = Krb67aVisual.Assemble(aircraft, file, directory, resources, parameters.aircraftGLimit, twoSeats ? paint : null);
-                if (twoSeats) Kr67BStores.Add(aircraft, tandemPoints);
-                parameters.loadouts = parameters.loadouts.Select(original =>
+                Krb67aPaint activePaint = null;
+                if (ektVersion)
+                    ektPaint = Kr67Ekt.Assemble(aircraft,Path.Combine(directory,"EKT"),resources,parameters);
+                else if (experimental)
                 {
-                    var preset = new Loadout { weapons = new List<WeaponMount>(original.weapons) };
-                    Krb67aStores.Normalize(aircraft.weaponManager, preset);
-                    return preset;
-                }).ToList();
+                    foreach (var point in tandemPoints) if (point.Pylon) Destroy(point.Pylon.gameObject);
+                    x2Paint = Kr67X2.Assemble(aircraft,Path.Combine(directory,"X2"),resources,parameters);
+                }
+                else
+                {
+                    using (var file = new BinaryReader(File.OpenRead(Path.Combine(directory, "krb67a.mesh"))))
+                        activePaint = Krb67aVisual.Assemble(aircraft, file, directory, resources, parameters.aircraftGLimit, twoSeats ? paint : null);
+                    if (twoSeats) Kr67BStores.Add(aircraft, tandemPoints);
+                    parameters.loadouts = parameters.loadouts.Select(original =>
+                    {
+                        var preset = new Loadout { weapons = new List<WeaponMount>(original.weapons) };
+                        Krb67aStores.Normalize(aircraft.weaponManager, preset);
+                        return preset;
+                    }).ToList();
+                }
                 copy.name = copy.jsonKey = prefab.name = key;
                 copy.code = copy.unitName = code;
-                copy.description = twoSeats ? "Tandem-seat delta-wing Ifrit with extra intake and ventral stations, and interlocked side bays." :
+                copy.description = ektVersion ? "Forward-swept single-seat Ifrit with active canards at the cockpit chine." : experimental ? "Tandem experimental Ifrit with retracting outer wings, active foreplanes and a rear crew station." : twoSeats ? "Tandem-seat delta-wing Ifrit with extra intake and ventral stations, and interlocked side bays." :
                     "Single-seat Ifrit with a new delta wing, split control surfaces and additional wing stations.";
-                copy.value = twoSeats ? PurchasePrice + 5f : PurchasePrice;
+                copy.value = ektVersion ? donor.value : twoSeats ? PurchasePrice + 5f : PurchasePrice;
                 copy.mass = aircraft.GetComponentsInChildren<UnitPart>(true).Sum(part=>part.GetMass());
                 var nativeInfo = donor.aircraftInfo;
                 copy.aircraftInfo = new AircraftInfo
                 {
                     emptyWeight = copy.mass,
-                    maxWeight = MaxTakeoffMass,
+                    maxWeight = experimental || ektVersion ? nativeInfo.maxWeight : MaxTakeoffMass,
                     maxSpeed = nativeInfo.maxSpeed,
                     stallSpeed = nativeInfo.stallSpeed,
                     maneuverability = nativeInfo.maneuverability
@@ -126,16 +153,24 @@ namespace Japensou.NuclearOption.Kr67Family
                 parameters.aircraftName = copy.unitName;
                 copy.unitPrefab = prefab;
                 ((Unit)aircraft).definition = copy;
-                Krb67aDamageDisplay.Bind(aircraft, code, resources);
-                if (twoSeats) parameters.liveries = variant.aircraftParameters.liveries.ToList();
-                else activePaint.Liveries.Configure(parameters);
+                if (!experimental && !ektVersion)
+                {
+                    // Match the delta's slower pitch response with the native
+                    // controller. Retain the donor's limits and assist switch.
+                    var fbw = aircraft.GetControlsFilter().GetFlyByWire();
+                    var gain = AccessTools.Field(typeof(ControlsFilter.FlyByWire), "pFactorFast");
+                    gain.SetValue(fbw, (float)gain.GetValue(fbw) * 2f);
+                    Krb67aDamageDisplay.Bind(aircraft, code, resources);
+                    if (twoSeats) parameters.liveries = variant.aircraftParameters.liveries.ToList();
+                    else activePaint.Liveries.Configure(parameters);
+                }
                 prefab.GetComponent<NetworkIdentity>().PrefabHash = prefabHash;
                 prefab.SetActive(true);
                 ((INetworkDefinition)copy).LookupIndex = catalog.IndexLookup.Count;
                 catalog.IndexLookup.Add(copy);
                 Encyclopedia.Lookup.Add(key, copy);
                 catalog.aircraft.Add(copy);
-                if (!twoSeats) paint = activePaint;
+                if (!twoSeats && !ektVersion) paint = activePaint;
             }
             catch
             {
@@ -156,7 +191,7 @@ namespace Japensou.NuclearOption.Kr67Family
         {
             var allowed = Allowed(__instance);
             if (allowed == null || !allowed.Contains(plugin.donor)) return;
-            foreach (var definition in new[] { plugin.variant, plugin.tandem })
+            foreach (var definition in new[] { plugin.variant, plugin.tandem, plugin.x2, plugin.ekt })
                 if (definition && !allowed.Contains(definition)) allowed = allowed.Append(definition).ToArray();
             Allowed(__instance) = allowed;
         }
@@ -169,7 +204,17 @@ namespace Japensou.NuclearOption.Kr67Family
 
         private static void SetLivery(Aircraft ___aircraft, LiveryData __0)
         {
-            if (!__0 || plugin.paint == null || !___aircraft || !IsDelta(___aircraft.definition)) return;
+            if (!__0 || !___aircraft) return;
+            var schemes = plugin.x2 && ___aircraft.definition == plugin.x2 ? plugin.x2Paint :
+                plugin.ekt && ___aircraft.definition == plugin.ekt ? plugin.ektPaint : null;
+            if (schemes != null)
+            {
+                if (schemes.TryGetWing(__0.Texture, out var atlas))
+                    foreach (var slot in Krb67aVisual.PaintSlots(___aircraft))
+                        slot.Paint(atlas, __0.Glossiness, plugin.block);
+                return;
+            }
+            if (plugin.paint == null || !IsDelta(___aircraft.definition)) return;
             try
             {
                 var texture = plugin.paint.Select(__0, ___aircraft.NetworkLiveryKey.Id);

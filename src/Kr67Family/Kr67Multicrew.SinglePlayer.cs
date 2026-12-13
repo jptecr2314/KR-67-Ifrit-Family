@@ -107,7 +107,7 @@ namespace Japensou.NuclearOption.Kr67Family
         }
 
         private static bool TandemDefinition(AircraftDefinition definition) => definition &&
-            (definition.jsonKey == "JP_KR67_B" || definition.jsonKey == "JP_KRB67_B");
+            (definition.jsonKey == "JP_KR67_B" || definition.jsonKey == "JP_KRB67_B" || definition.jsonKey == "JP_KR67_X2");
 
         private static void BeforeSinglePlayerSpawn(ref Player player, GameObject prefab, Hangar spawningHangar,
             out SinglePlayerSortie __state)

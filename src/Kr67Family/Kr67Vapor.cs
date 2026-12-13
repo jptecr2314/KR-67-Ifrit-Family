@@ -30,7 +30,7 @@ namespace Japensou.NuclearOption.Kr67Family
         {
             switch (__instance.definition?.jsonKey)
             {
-                case "JP_KR67_B": case "JP_KR67_U": case "JP_KRB67_A": case "JP_KRB67_B": case Kr67NgadPlugin.Key:
+                case "JP_KR67_Z": case "JP_KR67_EKT": case "JP_KR67_X2": case "JP_KR67_B": case "JP_KR67_U": case "JP_KRB67_A": case "JP_KRB67_B": case Kr67NgadPlugin.Key:
                     if (!__instance.TryGetComponent<Kr67Vapor>(out _))
                         __instance.gameObject.AddComponent<Kr67Vapor>().plane = __instance;
                     break;
@@ -55,6 +55,11 @@ namespace Japensou.NuclearOption.Kr67Family
         private static bool Attached(UnitPart part) => part && !part.IsDetached() && !Fragmented(part);
         private static bool Skin(string name, string side)
         {
+            // Mist follows the fixed X2 shell. The separate vortex emitter
+            // is parented to the retracting tip, so never bake it into the mask.
+            if (name.StartsWith("EKT " + side + " ", StringComparison.Ordinal) &&
+                (name.Contains("wing") || name.Contains("flap") || name.Contains("aileron"))) return true;
+            if (name=="X2 "+side+" fixedwing1_"+side || name=="X2 "+side+" fixedwing2_"+side) return true;
             if (name == "wingRoot_"+side || name == "wing1_"+side || name == "wing2_"+side ||
                 name == "wingtip_"+side || name == "wing1_F"+side || name == "wing2_F"+side ||
                 name == "aileron_"+side+"_visible" || name == "flap_upper_"+side+"_visible") return true;

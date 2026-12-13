@@ -59,7 +59,7 @@ namespace Japensou.NuclearOption.Kr67Family
             return retained;
         }
 
-        private static Renderer FitLamp(Array lamps, string side, AeroPart owner, Vector3 tip, Vector3 up)
+        internal static Renderer FitLamp(Array lamps, string side, AeroPart owner, Vector3 tip, Vector3 up, Transform carrier = null)
         {
             for (int i = 0; i < lamps.Length; i++)
             {
@@ -81,10 +81,10 @@ namespace Japensou.NuclearOption.Kr67Family
                     .Where(effect => effect && !effect.transform.IsChildOf(renderer.transform)).Select(effect => effect.transform).ToArray();
                 foreach (var effect in effects.Where(effect => !effects.Any(parent => parent != effect && effect.IsChildOf(parent))))
                 {
-                    effect.SetParent(owner.transform, true);
+                    effect.SetParent(carrier ? carrier : owner.transform, true);
                     effect.position += shift;
                 }
-                renderer.transform.SetParent(owner.transform, true);
+                renderer.transform.SetParent(carrier ? carrier : owner.transform, true);
                 renderer.transform.position += shift;
                 AccessTools.Field(type, "part").SetValue(entry, owner);
                 lamps.SetValue(entry, i);

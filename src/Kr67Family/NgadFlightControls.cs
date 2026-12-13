@@ -165,6 +165,14 @@ namespace Japensou.NuclearOption.Kr67Family
             float fast = Blend(145f, 305f, eas);
             float pitch = raw.x * Mathf.Lerp(Mathf.Lerp(.76f, .52f, fast), 1f, Blend(0f, .75f, Mathf.Abs(raw.x)));
             float roll = Shape(raw.z, Mathf.Lerp(.72f, .46f, fast));
+            float assistedRoll = roll;
+#if !FS32SV_RUNTIME
+            // Preserve fine corrections and full stick. Quicken bank reversals
+            // in the mid-stick range where the native speed remap softens roll.
+            float rollBlend = Blend(135f, 220f, eas) * Blend(.035f, .20f, Mathf.Abs(raw.z)) *
+                (1f - Blend(14f, 26f, Mathf.Abs(alpha)));
+            assistedRoll = Mathf.Lerp(roll, raw.z, rollBlend);
+#endif
             float yaw = Shape(raw.y, .65f);
             float gravityLoad = -gravity.y / Gravity;
 
@@ -253,7 +261,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 Mathf.Clamp(manualRoll, -1f, 1f));
 
             input.pitch = Mathf.Clamp(pitch - pitchNeutral * holdPitchRate / Mathf.Max(.08f, fullRate), -1f, 1f);
-            input.roll = Mathf.Clamp(roll + rollNeutral * holdRollRate / (NativeRollRate * .5f), -1f, 1f);
+            input.roll = Mathf.Clamp(assistedRoll + rollNeutral * holdRollRate / (NativeRollRate * .5f), -1f, 1f);
             input.yaw = .72f * yaw * pedalScale;
         }
 
@@ -262,6 +270,13 @@ namespace Japensou.NuclearOption.Kr67Family
             float weight = Blend(8_000f, 13_000f, pressure);
             float sign = Mathf.Sign(demand);
             float pressureScale = Mathf.Min(1f, ManualPitchReferencePressure / Mathf.Max(1f, pressure));
+#if !FS32SV_RUNTIME
+            // Recover pitch travel in fast assisted pulls before applying the
+            // existing predictive load reserve. Keep manual and push limits.
+            if (sign < 0f)
+                pressureScale *= 1f + assistWeight * Blend(20000f, 36000f, pressure) *
+                    Mathf.Lerp(.32f, .14f, Blend(48000f, 85000f, pressure));
+#endif
             float authority = Mathf.Abs(demand) * pressureScale;
             float predictedLoad = load + Mathf.Clamp(governor.LoadRate * .16f, -3f, 3f);
             float limit = sign < 0f ? budget : budget * NegativeGBudgetRatio;

@@ -126,8 +126,22 @@ namespace Japensou.NuclearOption.Kr67Family.Unmanned
             aircraft.pilots[0].SwitchState(null);
             if (overlay) overlay.transform.parent.gameObject.SetActive(false);
             player.RemoveAircraft(aircraft);
+            // Returning a parked U to inventory destroys its cockpit shortly
+            // afterwards. Release the native camera pivot before that happens.
+            // A live handoff to AI keeps its aircraft and current view.
+            var view = CameraStateManager.i;
+            if (aircraft.disabled && view && ViewedUnit(view) == aircraft)
+                view.SetFollowingUnit(null);
             if (CombatHUD.i) CombatHUD.i.RemoveAircraft();
-            if (DamageDisplay(aircraft)) Destroy(DamageDisplay(aircraft).gameObject);
+            var display = DamageDisplay(aircraft);
+            if (!aircraft.disabled && display)
+            {
+                // The AI keeps the unit alive. StatusDisplay.OnDestroy removes
+                // damage subscriptions but leaves the unit-disable callback.
+                var onDisable = AccessTools.Method(typeof(StatusDisplay), "StatusDisplay_OnDisable");
+                aircraft.onDisableUnit -= AccessTools.MethodDelegate<Action<Unit>>(onDisable, display);
+                Destroy(display.gameObject);
+            }
             player.ShowMap(0f);
             return true;
         }

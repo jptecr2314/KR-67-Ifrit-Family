@@ -21,13 +21,26 @@ namespace Japensou.NuclearOption.Kr67Family
         private readonly string insigniaPath;
         internal Texture2D DefaultWing { get; }
 
-        internal Krb67aLiveries(string directory, Func<string, bool, bool, Texture2D> load, List<Object> resources)
+        internal Krb67aLiveries(string directory, Func<string, bool, bool, Texture2D> load, List<Object> resources, bool x2 = false, string model = null)
         {
             insigniaPath = Path.Combine(directory, "liveries", "insignia.bin");
-            Add("bdf-quebra-mar", "BDF | Quebra-Mar", "Boscali", "a92ac6aba9f345718b68a41067aabc01", .44f, new Color32(149, 156, 161, 255));
-            Add("pala-brasa-fria", "PALA | Brasa Fria", "Primeva", "a92ac6aba9f345718b68a41067aabc02", .33f, new Color32(49, 48, 51, 255));
-            Add("bdf-vigia", "BDF | Vigia", "Boscali", "a92ac6aba9f345718b68a41067aabc03", .44f, new Color32(166, 177, 181, 255));
-            Add("pala-estepe", "PALA | Estepe", "Primeva", "a92ac6aba9f345718b68a41067aabc04", .35f, new Color32(105, 112, 78, 255));
+            if (model == "EKT")
+            {
+                Add("bdf-fjord", "BDF | Fjord", "Boscali", "b1dc4de8cd1941ce814e674feec13003", .39f, new Color32(106,139,160,255));
+                Add("pala-corvo", "PALA | Corvo", "Primeva", "b1dc4de8cd1941ce814e674feec13004", .35f, new Color32(39,45,55,255));
+            }
+            else if (x2)
+            {
+                Add("bdf-maralto", "BDF | Mar Alto", "Boscali", "8e4c1e9f75f24624a923fc66f9a2bb01", .39f, new Color32(153,177,191,255));
+                Add("pala-eclipse", "PALA | Eclipse", "Primeva", "8e4c1e9f75f24624a923fc66f9a2bb02", .33f, new Color32(54,55,64,255));
+            }
+            else
+            {
+                Add("bdf-quebra-mar", "BDF | Quebra-Mar", "Boscali", "a92ac6aba9f345718b68a41067aabc01", .44f, new Color32(149, 156, 161, 255));
+                Add("pala-brasa-fria", "PALA | Brasa Fria", "Primeva", "a92ac6aba9f345718b68a41067aabc02", .33f, new Color32(49, 48, 51, 255));
+                Add("bdf-vigia", "BDF | Vigia", "Boscali", "a92ac6aba9f345718b68a41067aabc03", .44f, new Color32(166, 177, 181, 255));
+                Add("pala-estepe", "PALA | Estepe", "Primeva", "a92ac6aba9f345718b68a41067aabc04", .35f, new Color32(105, 112, 78, 255));
+            }
             DefaultWing = schemes[0].wing;
 
             void Add(string key, string label, string coalition, string guid, float glossiness, Color32 color)
@@ -38,7 +51,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 resources.Add(wing);
                 var livery = ScriptableObject.CreateInstance<LiveryData>();
                 resources.Add(livery);
-                livery.name = "KRB-67A | " + label;
+                livery.name = (model != null ? "KR-67" + model + " | " : x2 ? "KR-67-X2 | " : "KRB-67A | ") + label;
                 livery.Texture = body;
                 livery.Glossiness = glossiness;
                 livery.Colors = new[] { new LiveryData.TextureColor { Color = color, Count = 1 } };

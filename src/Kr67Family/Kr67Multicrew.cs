@@ -165,7 +165,7 @@ namespace Japensou.NuclearOption.Kr67Family
         }
 
         private static bool Tandem(Aircraft plane) => plane && plane.definition &&
-            (plane.definition.jsonKey == "JP_KR67_B" || plane.definition.jsonKey == "JP_KRB67_B");
+            (plane.definition.jsonKey == "JP_KR67_B" || plane.definition.jsonKey == "JP_KRB67_B" || plane.definition.jsonKey == "JP_KR67_X2");
 
         private static bool LiveSeat(Aircraft plane) =>
             Tandem(plane) && plane.Identity.IsSpawned && !plane.disabled && plane.cockpit && !plane.cockpit.IsDetached() && plane.pilots != null &&

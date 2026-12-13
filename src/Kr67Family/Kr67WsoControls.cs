@@ -39,7 +39,7 @@ namespace Japensou.NuclearOption.Kr67Family
             return aircraft && aircraft.Identity.IsSpawned && aircraft.LocalSim && aircraft.definition &&
                 (aircraft.HasAuthority && aircraft.Player && aircraft.Player.IsLocalPlayer ||
                  aircraft.IsServer && Kr67Multicrew.IsSinglePlayerWso(aircraft)) &&
-                (aircraft.definition.jsonKey == "JP_KR67_B" || aircraft.definition.jsonKey == "JP_KRB67_B");
+                (aircraft.definition.jsonKey == "JP_KR67_B" || aircraft.definition.jsonKey == "JP_KRB67_B" || aircraft.definition.jsonKey == "JP_KR67_X2");
         }
 
         internal static bool CanSelectTarget(Aircraft aircraft, Unit target)
