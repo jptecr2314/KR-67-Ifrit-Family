@@ -12,17 +12,43 @@ namespace Japensou.NuclearOption.Kr67Family
     // intact through registration and change only the native attachment.
     public sealed class Kr67WingDamage : MonoBehaviour
     {
+        [SerializeField] bool alignX2Joint;
         [SerializeField] AeroPart support;
         [SerializeField] Renderer[] skins;
+        [SerializeField] byte[] slots;
+        internal void BindRoot(DamageMaterial damage)
+        {
+            skins=damage.renderers.ToArray();
+            slots=damage.indices;
+        }
         static readonly AccessTools.FieldRef<AeroPart,PartJoint[]> Links =
             AccessTools.FieldRefAccess<AeroPart,PartJoint[]>("joints");
 
         internal static void Install(Harmony h)
         {
+            h.Patch(AccessTools.Method(typeof(AeroPart),"CreateJoints"),
+                postfix:new HarmonyMethod(typeof(Kr67WingDamage),nameof(AlignJoints)));
             h.Patch(AccessTools.Method(typeof(UnitPart),"CreateAttachInfo"),
                 prefix:new HarmonyMethod(typeof(Kr67WingDamage),nameof(Resolve)));
             h.Patch(AccessTools.Method(typeof(AeroPart),nameof(AeroPart.Repair)),
                 postfix:new HarmonyMethod(typeof(Kr67WingDamage),nameof(RestoreSkin)));
+        }
+
+        // Match both ends to the authored X2 seam after the game creates the
+        // physical joint. Repeat on a physics rebuild, leaving break limits intact.
+        static void AlignJoints(AeroPart __instance)
+        {
+            if(!__instance.TryGetComponent<Kr67WingDamage>(out var link) || !link.alignX2Joint ||
+                !__instance.rb || __instance.rb.transform!=__instance.transform) return;
+            foreach(var entry in __instance.Joints)
+            {
+                if(entry==null || !entry.joint || !entry.anchor || !entry.joint.connectedBody) continue;
+                var world=entry.anchor.position;
+                var joint=entry.joint;
+                joint.autoConfigureConnectedAnchor=false;
+                joint.anchor=joint.transform.InverseTransformPoint(world);
+                joint.connectedAnchor=joint.connectedBody.transform.InverseTransformPoint(world);
+            }
         }
 
         static void Resolve(UnitPart __instance,ref UnitPart __0)
@@ -37,12 +63,17 @@ namespace Japensou.NuclearOption.Kr67Family
         {
             if(!__instance.TryGetComponent<Kr67WingDamage>(out var link))return;
             if(__instance.TryGetComponent<X2Fracture>(out var tear))tear.Restore();
-            foreach(var skin in link.skins)
-                if(skin && skin.sharedMaterial && skin.sharedMaterial.HasProperty("_HitPoints") &&
-                    skin.sharedMaterial.GetFloat("_HitPoints")!=__instance.hitPoints)
-                    skin.material.SetFloat("_HitPoints",__instance.hitPoints);
+            for(int i=0;i<link.skins.Length;i++)
+            {
+                var skin=link.skins[i];
+                if(!skin) continue;
+                int slot=link.slots!=null && i<link.slots.Length ? link.slots[i] : 0;
+                var shared=skin.sharedMaterials;
+                if(slot>=shared.Length || !shared[slot] || !shared[slot].HasProperty("_HitPoints") ||
+                    shared[slot].GetFloat("_HitPoints")==__instance.hitPoints) continue;
+                skin.materials[slot].SetFloat("_HitPoints",__instance.hitPoints);
+            }
         }
-
         void Start()
         {
             // A full physics spawn already separated the rigidbodies. A
@@ -103,6 +134,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 void Mount(AeroPart part,AeroPart parent,float x,float z)
                 {
                     var original=Links(part);
+                    if(x2) part.GetComponent<Kr67WingDamage>().alignX2Joint=true;
                     if(part.transform.parent!=parent.transform)
                         part.GetComponent<Kr67WingDamage>().support=parent;
                     var anchor=new GameObject("KR67 joint "+part.name).transform;
@@ -123,6 +155,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 var jointAnchor=new GameObject("KR67 wing seam "+side).transform;
                 jointAnchor.SetParent(outer.transform,false);
                 jointAnchor.position=root.TransformPoint(new Vector3(sign*(x2?3.76f:5.555f),0,x2?-2.1f:-.54f));
+                if(x2) outer.GetComponent<Kr67WingDamage>().alignX2Joint=true;
                 Links(outer)=Links(outer).Select(j=>new PartJoint{connectedPart=j.connectedPart,
                     anchor=jointAnchor,tensor=j.tensor,solverIterations=j.solverIterations,
                     breakForce=j.breakForce,breakTorque=j.breakTorque,breakSound=j.breakSound}).ToArray();

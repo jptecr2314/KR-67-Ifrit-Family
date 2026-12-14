@@ -1,25 +1,26 @@
-# KR-67 Ifrit Family v0.1.5 · Test notes
+# KR-67 Ifrit Family v0.1.6 · X2 hotfix test notes
 
-The tests used Nuclear Option 0.34.6, BepInEx 5 and Blueprinter 2.1.2 in an isolated installation. All four family plugins were loaded together. [Measurements and SHA-256 hashes](qa.json) identify the package and the individual DLLs.
+Tests ran in an isolated installation of Nuclear Option 0.34.6 with BepInEx 5, Blueprinter 2.1.2 and all four family plugins. [Measurements and SHA-256 hashes](qa.json) identify the tested package.
 
-## Pilot and WSO
+## X2 braking
 
-| Aircraft | Two local instances over UDP | Offline with an AI pilot |
-| --- | ---: | ---: |
-| KR-67B | 341 checks | 77 checks |
-| KRB-67B | 224 checks | 77 checks |
-| KR-67-X2 | 286 checks | 91 checks |
+In v0.1.5, two high-speed braking runs caused both inner flaps to detach. The corrected build completed six unloaded runs and four loaded runs without losing parts. The unloaded runs used the same plugin binaries as the release.
 
-Each session checked mapped display input and three map cycles, including a camera jump request. The WSO kept the same seat, view and focus, and recovered the rear view after a forced camera change. Each UDP session also covered 25 pointer hits and cursor restoration. In all three offline sessions the aircraft became airborne with an AI pilot and a human in the WSO seat. The selector showed the original Ifrit and all eight variants.
+The four loaded flights started at 25,563 kg with full fuel and five occupied stations. All four ended with the brake panels retracted.
 
-## Flight checks
+| Loaded case | Speed when braking began | Peak acceleration | Brake travel |
+| --- | ---: | ---: | ---: |
+| Wings open, half manual input under power | 279.99 m/s | 0.67 g | 12.5° |
+| Wings in transition, throttle idle | 433.11 m/s | 4.35 g | 25° |
+| Wings folded, braking in a turn | 519.46 m/s | 8.94 g | 25° |
+| Wings folded, braking in straight flight | 575.60 m/s | 7.82 g | 25° |
 
-Each aircraft started separately over Heartland at 3,200 m and 326 m/s with 55% fuel and empty stations. After a short settling period, the test requested each of the three LOD slots for 1.5 seconds, checked that the local player kept the aircraft, sampled speed and radar altitude, and measured travel in global coordinates.
+Three separate damage tests exercised four stages of deliberate part loss and repair on the X2 with wings open and folded, and on the EKT.
 
-The stock Ifrit, U and Z have two populated levels and an empty last slot in the main LOD group. The test compares that slot against the stock prefab. Renderer counts describe the model data, not the final image on screen.
+## X2 rear seat
 
-## Paint and package
+Two local instances completed 286 checks over UDP, including 25 pointer hits and cursor restoration. A separate offline session with an AI pilot completed 91 checks and reached airborne flight. Both sessions verified the nine aircraft in the selector, mapped display controls, three map cycles, seat retention and recovery after a forced camera change.
 
-The X2 and EKT paint checks used the same eight body and wing color maps and the same Krb67a.dll as this release. Earlier visual checks cycled BDF to PALA and back at all three levels of detail. The release ZIP was checked against the test profiles, and the four DLLs were rebuilt from the exported sources for comparison.
+## Scope
 
-These short flights do not establish performance across the full flight envelope. Online flight with two PCs over Steam, internet latency, campaign progression and carrier operations remain unverified for this build.
+Only Krb67a.dll, README.md and meta.json changed in the installable ZIP since v0.1.5. The four rebuilt DLLs matched the tested binaries. The short flights cover the reported scenarios. Other loadouts, the full flight envelope and online flight between two PCs over Steam remain unverified for this build.

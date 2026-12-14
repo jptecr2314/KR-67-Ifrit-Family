@@ -102,6 +102,13 @@ namespace Japensou.NuclearOption.Kr67Family
             fields.pitchRange=-limit;
             fields.rollRange=fields.yawRange=fields.brakeRange=0;
             input.pitch=Mathf.Clamp(common/limit,-1,1);
+            if(link.inner)
+            {
+                // Only the local split channel reads yaw here. Keep the game's
+                // automatic idle brake and allow proportional braking under power.
+                fields.yawSplitFactor=1f;
+                input.yaw=___aircraft.radarAlt>3f ? Mathf.Clamp01(input.brake) : 0f;
+            }
         }
 
         float Exposed=>Mathf.Clamp01(1-12f*Sweep);
@@ -412,6 +419,9 @@ namespace Japensou.NuclearOption.Kr67Family
                 if(painted.TryGetValue(p,out var members))
                 {keep.AddRange(members);slots.AddRange(new byte[members.Count]);}
                 Damage(p)=new DamageMaterial{renderers=keep,indices=slots.ToArray(),threshold=src?.threshold??0};
+                // The stock root now shares damage with the painted shoulder.
+                if((p.name=="wingRoot_L" || p.name=="wingRoot_R") && p.TryGetComponent<Kr67WingDamage>(out var repair))
+                    repair.BindRoot(Damage(p));
             }
             // The stock external racks are outside the new skin. Keep the
             // existing slot indices for saved presets and multiplayer.

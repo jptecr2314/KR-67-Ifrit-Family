@@ -2,15 +2,19 @@
 
 **Fly the Ifrit with a friend, or take the back seat and let the AI fly.** The KR-67B, KRB-67B and KR-67-X2 bring two-player crews to Nuclear Option. The pilot flies the aircraft while the **Weapon Systems Officer (WSO)** works from a dedicated rear cockpit. Both players share the same aircraft, sensor tracks and loadout.
 
-**v0.1.5 pre-release** · Nuclear Option 0.34.6 · BepInEx 5 · Blueprinter 2.1.2
+**v0.1.6 pre-release** · Nuclear Option 0.34.6 · BepInEx 5 · Blueprinter 2.1.2
 
-**[Download KR-67-Ifrit-Family.zip](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.5/KR-67-Ifrit-Family.zip)** All eight variants are included.
+**[Download KR-67-Ifrit-Family.zip](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.6/KR-67-Ifrit-Family.zip)** All eight variants are included.
 
 ![The KRB-67B rear cockpit in flight, with the tactical display above the stores page and aircraft status at the top](images/krb-67b-wso.png)
 
 *The WSO’s view aboard the KRB-67B. The upper MFD shows the tactical picture, the lower MFD shows the loadout, and the narrow screen keeps aircraft status in sight.*
 
-## New in v0.1.5
+## X2 hotfix in v0.1.6
+
+The KR-67-X2 now keeps its inner flaps attached during high-speed braking. Manual braking under power is proportional, and closing the throttle still deploys the airbrakes. Repairs also clear residual damage marks on the wing roots of the X2 and EKT.
+
+## Aircraft and liveries added in the previous release
 
 - **KR-67-X2** brings a third two-seat cockpit to the family. The pilot can watch the outer wings tuck in as speed builds, while the WSO keeps the map and cockpit displays in view. The X2 has moving canards, leading-edge extensions and its own wing damage model.
 - **KR-67EKT** pairs forward-swept wings with a single-seat cockpit. Its wings and canards can break away in sections.
@@ -80,6 +84,6 @@ When interference interrupts the control link, the camera feed breaks up and the
 1. Close Nuclear Option. Install **BepInEx 5** and **Blueprinter 2.1.2** separately.
 2. When upgrading, move older manual copies of `Kr67B`, `Krb67a`, `Kr67Ngad` and `Kr67U` outside the active plugins folder. Remove any standalone `Kr67Multicrew.dll` from that folder. Crew support is built in.
 3. Replace the older family package in NOMM if present. Import **KR-67-Ifrit-Family.zip** in NOMM and enable it once, or extract its **BepInEx** folder into the game directory for a manual install.
-4. Start the game and open the **KR-67A** tile. You should see nine choices. NOMM lists the package as **0.1.5**.
+4. Start the game and open the **KR-67A** tile. You should see nine choices. NOMM lists the package as **0.1.6**.
 
 This community mod adapts Nuclear Option assets and was developed with AI assistance. See [credits and asset notices](NOTICES.md) for details.
