@@ -93,18 +93,18 @@ namespace Japensou.NuclearOption.Kr67Family
 
         internal static void Normalize(WeaponManager manager, Loadout loadout)
         {
-            if (!manager || loadout?.weapons == null) return;
+            if (!manager || loadout?.mounts == null) return;
             var sets = manager.hardpointSets;
             int start = FirstStation(sets);
             if (start < 0) return;
-            while (loadout.weapons.Count < sets.Length) loadout.weapons.Add(null);
-            if (loadout.weapons.Count > sets.Length)
-                loadout.weapons.RemoveRange(sets.Length, loadout.weapons.Count - sets.Length);
+            while (loadout.mounts.Count < sets.Length) loadout.mounts.Add(Loadout.Mount.Empty);
+            if (loadout.mounts.Count > sets.Length)
+                loadout.mounts.RemoveRange(sets.Length, loadout.mounts.Count - sets.Length);
             for (int i = start; i < sets.Length; i++)
-                if (!sets[i].weaponOptions.Contains(loadout.weapons[i])) loadout.weapons[i] = null;
+                if (!sets[i].weaponOptions.Contains(loadout.mounts[i].WeaponMount)) loadout.mounts[i] = Loadout.Mount.Empty;
             int side = Array.FindIndex(sets, set => set.name == SideBays);
             if (sets[side].BlockedByOtherHardpoint(loadout))
-                loadout.weapons[side] = null;
+                loadout.mounts[side] = Loadout.Mount.Empty;
         }
 
         internal static int FirstStation(HardpointSet[] sets)

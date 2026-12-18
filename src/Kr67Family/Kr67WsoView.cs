@@ -147,6 +147,9 @@ namespace Japensou.NuclearOption.Kr67Family
                 cockpitOrientation = Quaternion.Inverse(cockpit.rotation) * aircraft.transform.rotation;
             }
 
+            // The crew service owns seat changes, including map recovery.
+            public override void ChangeState(CameraStateManager manager) { }
+
             public override void EnterState(CameraStateManager manager)
             {
                 entered = true;

@@ -319,7 +319,7 @@ namespace Japensou.NuclearOption.Kr67Family
             Vector3 position = aircraft.transform.TransformPoint(new Vector3(0f, .72f, 5.54f));
             panel.name = "KR-67 | Jettisoned WSO displays";
             panel.transform.SetParent(null, true);
-            var group = aircraft.GetComponent<LODGroup>();
+            var group = aircraft.cockpit ? aircraft.cockpit.GetComponent<LODGroup>() : null;
             if (group)
             {
                 var levels = group.GetLODs();
@@ -651,7 +651,7 @@ namespace Japensou.NuclearOption.Kr67Family
         // Keep page coordinates and hit regions stable. Pack the three apertures
         // at their Blender glass aspects (638:213, 686:319, 428:83).
         private const int Width = 600, Height = 640, PageHeight = 330,
-            LowerTop = 220, StatusTop = 515, StatusHeight = 144, Layer = 30;
+            LowerTop = 220, StatusTop = 515, StatusHeight = 144, Layer = 5; // Unity UI. Cold Front URP excludes layer 30, even for camera.Render().
         private const float UpperHeight = 641 / 3.2f, LowerHeight = 893 / 3.2f, RepeaterHeight = 372 / 3.2f;
         internal float UnitX { get; private set; }
         internal static readonly Color32 Black = new Color32(2, 7, 4, 255);
@@ -962,3 +962,4 @@ namespace Japensou.NuclearOption.Kr67Family
         }
     }
 }
+

@@ -404,7 +404,12 @@ namespace Japensou.NuclearOption.Kr67Family
             if (++nextLease == 0) ++nextLease;
             seat.Lease = nextLease;
             Reply(seat.Pilot, Message(Kr67CrewOp.PilotSeat, aircraftId, seat.Lease));
-            Reply(guest, Message(Kr67CrewOp.GuestSeat, aircraftId, seat.Lease, target: queueRequest));
+            // Cold Front only sends radar toggles to current observers. Give a
+            // newly seated WSO the server state without issuing a pilot command.
+            // GuestSeat's unused action byte stays zero for older hosts/no radar.
+            byte radarState = seat.Aircraft && seat.Aircraft.radar
+                ? (byte)(seat.Aircraft.radar.activated ? 2 : 1) : (byte)0;
+            Reply(guest, Message(Kr67CrewOp.GuestSeat, aircraftId, seat.Lease, radarState, queueRequest));
         }
 
         private void OnClientMessage(INetworkPlayer sender, Kr67CrewMessage msg)
@@ -446,7 +451,7 @@ namespace Japensou.NuclearOption.Kr67Family
                         guestBoarding = true;
                         available.Clear();
                         waitingUntil = 0;
-                        StartCoroutine(BoardRearSeat(msg.Aircraft, msg.Lease));
+                        StartCoroutine(BoardRearSeat(msg.Aircraft, msg.Lease, msg.Action));
                     }
                     break;
                 case Kr67CrewOp.QueueState:
@@ -493,18 +498,21 @@ namespace Japensou.NuclearOption.Kr67Family
             }
         }
 
-        private IEnumerator BoardRearSeat(uint aircraftId, uint lease)
+        private IEnumerator BoardRearSeat(uint aircraftId, uint lease, byte radarState)
         {
             float deadline = Time.unscaledTime + 3f;
             while (guestAircraft == aircraftId && guestLease == lease && !ClientAircraft(aircraftId) &&
                 Time.unscaledTime < deadline) yield return null;
             if (guestAircraft != aircraftId || guestLease != lease) yield break;
-            if (!LiveSeat(ClientAircraft(aircraftId)))
+            var replica = ClientAircraft(aircraftId);
+            if (!LiveSeat(replica))
             {
                 Leave();
                 notice = "The aircraft is no longer available.";
                 yield break;
             }
+            if (!replica.LocalSim && !replica.IsServer && replica.radar && (radarState == 1 || radarState == 2))
+                replica.radar.activated = radarState == 2;
             // The stock selector destroys its preview and restores camera settings at frame end.
             Airbase returnBase = Kr67CrewSelector.HideForBoarding();
             if (returnBase) yield return null;
@@ -538,6 +546,7 @@ namespace Japensou.NuclearOption.Kr67Family
 
         private void Update()
         {
+            if (!NetworkManagerNuclearOption.IsLoaded) return;
             var manager = NetworkManagerNuclearOption.i;
             var server = manager ? manager.Server : null;
             var client = manager ? manager.Client : null;

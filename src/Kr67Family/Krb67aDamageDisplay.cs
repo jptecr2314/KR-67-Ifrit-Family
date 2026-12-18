@@ -25,7 +25,7 @@ namespace Japensou.NuclearOption.Kr67Family
         {
             var root = aircraft.transform;
             var surfaces = new List<(UnitPart owner, Vector3[] points, int[] triangles, bool canopy)>();
-            foreach (var renderer in aircraft.GetComponent<LODGroup>().GetLODs()[0].renderers)
+            foreach (var renderer in aircraft.GetComponentInChildren<LODGroup>(true).GetLODs()[0].renderers)
             {
                 if (!renderer || !renderer.enabled || !IsOuterSkin(renderer)) continue;
                 var owner = renderer.GetComponentInParent<UnitPart>(true);

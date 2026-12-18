@@ -14,7 +14,7 @@ $references = @('mscorlib','netstandard','System','System.Core','Assembly-CSharp
     ForEach-Object { "/reference:$managed/$_.dll" }
 $references += @("/reference:$core/BepInEx.dll", "/reference:$core/0Harmony.dll")
 New-Item -ItemType Directory -Force -Path $plugin | Out-Null
-$sources = @('Kr67Vapor.cs','Kr67VaporVolume.cs','Kr67NgadPlugin.cs','NgadFlightModel.cs','NgadFlightControls.cs','Kr67VariantMenu.cs','NgadMiddleStations.cs','NgadPylonIndicator.cs') |
+$sources = @('Kr67Loadouts.cs','Kr67Vapor.cs','Kr67VaporVolume.cs','Kr67NgadPlugin.cs','NgadFlightModel.cs','NgadFlightControls.cs','Kr67VariantMenu.cs','NgadMiddleStations.cs','NgadPylonIndicator.cs') |
     ForEach-Object { "$repo/src/Kr67Family/$_" }
 $sources += @("$repo/src/Fs20VariantOverlayLayout.cs", "$repo/src/Fs20FlightEnvelope.cs", "$repo/src/Fs20TVaporEnvelope.cs")
 $ExperimentZ = $true

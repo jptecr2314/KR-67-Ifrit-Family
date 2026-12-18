@@ -162,7 +162,7 @@ namespace Japensou.NuclearOption.Kr67Family
             cockpit = (UnitPart)Cockpit.GetValue(plane);
             var emitters = (VaporEmitter[])Emitters.GetValue(native);
             var template = plane.definition.unitPrefab.transform;
-            var lod = template.GetComponent<LODGroup>().GetLODs()[0].renderers;
+            var lod = template.GetComponentInChildren<LODGroup>(true).GetLODs()[0].renderers;
             var parts = plane.GetAllParts().OfType<AeroPart>().ToArray();
             foreach (string side in new[]{"L","R"})
             {

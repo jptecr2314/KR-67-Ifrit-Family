@@ -204,7 +204,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 !(countermeasure is RadarJammer) && (types.Contains("ARH") || types.Contains("SARH"));
         }
 
-        private static bool KeepWsoCountermeasure(Aircraft __instance, bool __0, byte __1)
+        private static bool KeepWsoCountermeasure(Aircraft __instance, bool __0, byte? __1)
         {
             if (!__instance.TryGetComponent<Kr67WsoCountermeasurePulse>(out var pulse) || !pulse.enabled || pulse.Writing)
                 return true;

@@ -108,8 +108,43 @@ namespace Japensou.NuclearOption.Kr67Family
             Sweep(rounded,3,6);
         }
 
+        private void FrontSeal()
+        {
+            // The replacement sills also replace the donor's forward lining.
+            // Follow the leading ring of canopy_R_int up to the fixed windscreen.
+            var rim = new (float x,float y,float z)[] {
+                (0,1.28405f,6.85836f),(.04674f,1.28121f,6.85733f),
+                (.09268f,1.27259f,6.85478f),(.13687f,1.25840f,6.85076f),
+                (.17897f,1.23887f,6.84487f),(.21833f,1.21409f,6.83729f),
+                (.25369f,1.18489f,6.82805f),(.28429f,1.15206f,6.81752f),
+                (.31011f,1.11576f,6.80598f),(.32927f,1.07629f,6.79327f),
+                (.34632f,1.02467f,6.77680f),(.35731f,.98208f,6.76326f),
+                (.37132f,.91712f,6.74292f),(.38401f,.85829f,6.72467f),
+                (.39673f,.79931f,6.70657f),(.42233f,.67888f,6.66680f)
+            };
+            var path = new List<Vector3[]>();
+            for (int i = 1-rim.Length; i < rim.Length; i++)
+            {
+                int k = Math.Abs(i);
+                var s = rim[k];
+                var lo = rim[Math.Max(0,k-1)];
+                var hi = rim[Math.Min(rim.Length-1,k+1)];
+                var p = new Vector3(Math.Sign(i)*s.x,s.y,s.z);
+                var n = new Vector3(Math.Sign(i)*(lo.y-hi.y),hi.x-lo.x,0).normalized;
+                var t = new Vector3(0,-.33f*n.y,1);
+                path.Add(new[] {
+                    p+n*.009f-t*.002f, p+n*.009f+t*.054f,
+                    p+t*.058f, p-n*.008f+t*.053f,
+                    p-n*.008f+t*.004f, p-n*.004f-t*.003f,
+                    p-t*.004f
+                });
+            }
+            Sweep(path,3,6);
+        }
+
         internal void Sills()
         {
+            FrontSeal();
             // Inner pane edge and base of the lining. Keep the old rubber
             // extrusion out of the painted exterior, including at the bow.
             var edge = new (float x,float y,float z,float footX,float footY)[] {

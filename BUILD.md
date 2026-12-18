@@ -1,6 +1,6 @@
-# Building the v0.1.6 plugins
+# Building the v0.1.8 plugins
 
-Use PowerShell 7 on Windows, Nuclear Option 0.34.6 with BepInEx 5, and csc.exe from Microsoft.Net.Compilers.Toolset 4.8.0 (net472). Set $game to the game directory, $csc to the compiler executable and $out to an empty folder outside the game. Run the following from the source root.
+Use PowerShell 7 on Windows, Nuclear Option 0.35 with BepInEx 5, and csc.exe from Microsoft.Net.Compilers.Toolset 4.8.0 (net472). Set $game to the game directory, $csc to the compiler executable and $out to an empty folder outside the game. Run the following from the source root.
 
 ~~~powershell
 foreach ($part in 'kr67b','krb67a','ngad','kr67u') {

@@ -94,7 +94,7 @@ namespace Japensou.NuclearOption.Kr67Family
                     !aircraft.pilots[index].dead && !aircraft.pilots[index].ejected)
                 {
                     dispatchingSeat = index;
-                    try { aircraft.SpawnEjectingPilot(index); }
+                    try { aircraft.SpawnEjectingPilot(new PilotIndex(index)); }
                     finally { dispatchingSeat = -1; }
                 }
             }

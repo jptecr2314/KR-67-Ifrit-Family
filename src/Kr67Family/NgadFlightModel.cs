@@ -12,7 +12,9 @@ namespace Japensou.NuclearOption.Kr67Family
     internal static class NgadFlightModel
     {
         private const float DryThrustNewtons = 115_000f;
-        private const int WingJointSolverIterations = 24;
+        // Cold Front AeroPart.CreateJoints selects a spring hinge at 20 and above.
+        // These are rigid load paths. The split leaves already have their own servo.
+        private const int WingJointSolverIterations = 18;
         private static readonly AccessTools.FieldRef<AeroPart, Vector3> Center = AccessTools.FieldRefAccess<AeroPart, Vector3>("centerOfLift");
         private static readonly AccessTools.FieldRef<AeroPart, float> Drag = AccessTools.FieldRefAccess<AeroPart, float>("dragArea");
         private static readonly AccessTools.FieldRef<AeroPart, Transform> LiftNormal = AccessTools.FieldRefAccess<AeroPart, Transform>("liftNormal");
@@ -57,7 +59,7 @@ namespace Japensou.NuclearOption.Kr67Family
                     // The stock joints accumulate visible error along the longer NGAD wing.
                     // Solve the existing constraints more tightly while retaining their break loads.
                     foreach (var joint in part.Joints)
-                        joint.solverIterations = Mathf.Max(joint.solverIterations, WingJointSolverIterations);
+                        if (joint.solverIterations < 20) joint.solverIterations = Mathf.Max(joint.solverIterations, WingJointSolverIterations);
                     var values = surfaces[name];
                     float delta = part == upperWing ? -innerTransfer : part == outerWing ? -outerTransfer :
                         part == innerControl ? innerTransfer : part == outerControl ? outerTransfer : 0;
@@ -149,7 +151,7 @@ namespace Japensou.NuclearOption.Kr67Family
             float eas = ___aircraft.speed * Mathf.Sqrt(Mathf.Max(0f, ___aircraft.airDensity) / 1.225f);
             float droop = ___aircraft.gearDeployed ? (panel.outer ? 5f : 8f) * (1f - Blend(110f, 175f, eas)) : 0f;
             float pitch = (panel.outer ? 13f : 20f) * inputs.pitch + droop;
-            float roll = -panel.side * (panel.outer ? 22f : 9f) * inputs.roll;
+            float roll = -panel.side * (panel.outer ? 25f : 18f) * inputs.roll;
             float first = Mathf.Clamp(panel.outer ? roll : pitch, -MaxCommon, MaxCommon);
             float remaining = panel.outer ? pitch : roll;
             float common = first + Mathf.Clamp(remaining, -MaxCommon - first, MaxCommon - first);

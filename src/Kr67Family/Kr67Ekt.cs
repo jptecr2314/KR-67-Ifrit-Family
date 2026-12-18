@@ -47,7 +47,7 @@ namespace Japensou.NuclearOption.Kr67Family
             ref var fields=ref ___JobFields.Ref();
             fields.wingArea*=1+.12f*link.rig.Slats*link.fraction;
         }
-        // Keep the stock filters, servo speed, damage and power loss.
+        // Keep the stock filters, damage and power loss.
         static void Mix(ControlSurface __instance,Aircraft ___aircraft,ref PtrAllocation<ControlSurfaceFields> ___JobFields)
         {
             if (!___aircraft || !___aircraft.definition || ___aircraft.definition.jsonKey!=Key ||
@@ -57,10 +57,13 @@ namespace Japensou.NuclearOption.Kr67Family
             ref var input=ref fields.controlInputs;
             float roll=Mathf.Clamp(input.roll,-1,1)*rig.sign;
             rig.pitch=Mathf.Clamp(input.pitch,-1,1);
-            float command=link.inner ? 18*rig.flap-5*roll : -17*roll;
-            fields.pitchRange=-18;
+            // Keep both flaps at the requested mean angle even at full stick.
+            float limit=link.inner ? 26f : 30f;
+            float droop=18f*rig.flap;
+            float command=link.inner ? droop-Mathf.Min(21f,limit-droop)*roll : -limit*roll;
+            fields.pitchRange=-limit;
             fields.rollRange=fields.yawRange=fields.brakeRange=0;
-            input.pitch=Mathf.Clamp(command/18,-1,1);
+            input.pitch=Mathf.Clamp(command/limit,-1,1);
         }
 
         void FixedUpdate()
@@ -160,6 +163,7 @@ namespace Japensou.NuclearOption.Kr67Family
                     var neutral=Anchor(part.transform,"neutral",Vector3.zero);
                     var servo=Anchor(neutral,"servo",Vector3.zero);
                     var ctrl=part.GetComponent<ControlSurface>();
+                    AccessTools.Field(typeof(ControlSurface),"servoSpeed").SetValue(ctrl,105f);
                     AccessTools.Field(typeof(ControlSurface),"visibleMesh").SetValue(ctrl,servo.gameObject);
                     Normal(part)=servo;
                     return servo;

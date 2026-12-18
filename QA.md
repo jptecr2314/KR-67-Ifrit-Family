@@ -1,26 +1,30 @@
-# KR-67 Ifrit Family v0.1.6 · X2 hotfix test notes
+# Cold Front test coverage
 
-Tests ran in an isolated installation of Nuclear Option 0.34.6 with BepInEx 5, Blueprinter 2.1.2 and all four family plugins. [Measurements and SHA-256 hashes](qa.json) identify the tested package.
+Nuclear Option 0.35, build 27462665. The checks below were run in isolated game profiles. The [package hashes](qa.json) identify the distributed build.
 
-## X2 braking
+## Hotfix 27504219
 
-In v0.1.5, two high-speed braking runs caused both inner flaps to detach. The corrected build completed six unloaded runs and four loaded runs without losing parts. The unloaded runs used the same plugin binaries as the release.
+The four distributed DLLs were checked against the updated game assemblies. All direct game and Unity references resolved. A comparison of removed and changed member signatures found no matching names among the plugins’ string literals. The family has no game assembly hash lock. This is a static compatibility check. The in-game results below were recorded on build 27462665.
 
-The four loaded flights started at 25,563 kg with full fuel and five occupied stations. All four ended with the brake panels retracted.
+## WSO and displays
 
-| Loaded case | Speed when braking began | Peak acceleration | Brake travel |
+Local UDP tests on Cold Front used a pilot and successive client processes on the same host. After the first WSO disconnected, a new operator joined the same aircraft and received the correct radar state. The pilot retained control. The X2 test also covered joining with the wings folded. These checks preceded the roll and startup title updates. Steam sessions across two machines remain unverified.
+
+The final MFD update changed only Kr67Ngad.dll among the plugin files. The native game startup check confirmed JPTSA_OS and .jprfl on all eight variants. The base Ifrit retained KRMKA_OS and .kprfl.
+
+## Hyperion
+
+The X2 spawned folded in all three available carrier bays. The moving colliders stayed folded until taxi clearance. Opening began 13.21â€“13.26 m from the starting point. All three runs ended stopped on the deck with all wheels supported and no monitored parts lost. These checks covered spawn and taxi only.
+
+## Roll
+
+Free Flight, Heartland, flight assist enabled, clean airframe, 55% fuel. Each run used one second of right input, one second neutral, one second left and another second neutral. Numbers are mean absolute rotation in degrees during each full-stick interval, measured around the aircraftâ€™s longitudinal axis. Speeds are approximate.
+
+| Aircraft | 570 km/h | 820 km/h | 1,320 km/h |
 | --- | ---: | ---: | ---: |
-| Wings open, half manual input under power | 279.99 m/s | 0.67 g | 12.5° |
-| Wings in transition, throttle idle | 433.11 m/s | 4.35 g | 25° |
-| Wings folded, braking in a turn | 519.46 m/s | 8.94 g | 25° |
-| Wings folded, braking in straight flight | 575.60 m/s | 7.82 g | 25° |
+| Stock KR-67A | 71 | 113 | 200 |
+| KR-67-X2 | 54 | 91 | 203 |
+| KR-67EKT | 46 | 77 | 128 |
+| KR-67NG | 63 | 94 | 154 |
 
-Three separate damage tests exercised four stages of deliberate part loss and repair on the X2 with wings open and folded, and on the EKT.
-
-## X2 rear seat
-
-Two local instances completed 286 checks over UDP, including 25 pointer hits and cursor restoration. A separate offline session with an AI pilot completed 91 checks and reached airborne flight. Both sessions verified the nine aircraft in the selector, mapped display controls, three map cycles, seat retention and recovery after a forced camera change.
-
-## Scope
-
-Only Krb67a.dll, README.md and meta.json changed in the installable ZIP since v0.1.5. The four rebuilt DLLs matched the tested binaries. The short flights cover the reported scenarios. Other loadouts, the full flight envelope and online flight between two PCs over Steam remain unverified for this build.
+The X2 was folded in the fastest case and open in the other two. The NG showed up to 18Â°/s of corrective motion one second after centering at the lowest test speed. Loaded handling and catapult launches were outside these checks.

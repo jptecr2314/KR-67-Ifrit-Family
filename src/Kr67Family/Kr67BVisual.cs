@@ -223,7 +223,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 skinForLods.AddRange(front.GetComponentsInChildren<Renderer>(true)
                     .Where(r => r.name == "pilot" || r.name == "EjectionSeat"));
             }
-            ConfigureLods(root.GetComponent<LODGroup>(), skinForLods, interior, fitted.Select(p => p.Pylon));
+            ConfigureLods(root.GetComponentInChildren<LODGroup>(true), skinForLods, interior, fitted.Select(p => p.Pylon));
             return fitted;
         }
 

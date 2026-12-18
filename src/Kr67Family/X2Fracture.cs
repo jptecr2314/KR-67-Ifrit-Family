@@ -24,10 +24,10 @@ namespace Japensou.NuclearOption.Kr67Family
         bool missingBlade;
         bool separated, shortened;
 
-        void Awake() => section.onPartDetached+=Separate;
+        void Awake() => section.OnDetach+=Separate;
         void OnDestroy()
         {
-            if(section) section.onPartDetached-=Separate;
+            if(section) section.OnDetach-=Separate;
         }
 
         void Separate(UnitPart part)
@@ -329,3 +329,4 @@ namespace Japensou.NuclearOption.Kr67Family
         }
     }
 }
+

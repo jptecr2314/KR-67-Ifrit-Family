@@ -1,140 +1,20 @@
 {
-  "tag": "v0.1.6",
-  "game": "0.34.6",
-  "packageSha256": "02f09702d72215efe28e80340cf764eeda9af516515f3088bde44ed194dd6f0e",
+  "tag": "v0.1.8",
+  "game": "0.35",
+  "build": 27462665,
+  "packageSha256": "0fc917bcd4f9e3ceae1fc055d148a7ee2b01edb664b7cb69026b31e46c6a056d",
   "dllSha256": {
-    "Kr67B": "248f1e32156b8b8213511f31d49860574ed3ba0cad2b15ae465c55a4b1ff2210",
-    "Krb67a": "dfa6c49cbcf83f0d07609106f5cf65cad11601f63922df041904af56bf793d3a",
-    "Kr67Ngad": "4a1b3c493240013e24aaced0b1fd6472362a6c754038b6f300e437bf64fa98d4",
-    "Kr67U": "d54294dd038dec76f11a810815432a488a19f9513a5efb6801e41ea113c90103"
+    "Kr67B": "797383b66d5111a9ed512c7d96c67c7df35d61811ac759e9f49c9373f2ba8f6b",
+    "Kr67Ngad": "0695d6cab9047dd165a6cdaebfcaf5a0335c7697dc2596c6a7b8e5c59cea17fa",
+    "Kr67U": "33d7b30aaa01b854491b5b0b7b98e51482c2717bb18a41d0539f5bcc42685fc8",
+    "Krb67a": "57f3421fdfc7b9285f56197e97684b5b50bcf92c303d962a223f89fdff4c9c5d"
   },
-  "crew": {
-    "JP_KR67_X2": {
-      "udp": {
-        "checks": 286,
-        "mapCycles": 3,
-        "viewRecovered": true,
-        "mappedInput": true,
-        "pointerHits": 25
-      },
-      "solo": {
-        "checks": 91,
-        "mapCycles": 3,
-        "viewRecovered": true,
-        "mappedInput": true,
-        "aiAirborne": true
-      }
-    }
-  },
-  "loadedFlights": {
-    "max-full-turn": {
-      "massKg": 25563.0,
-      "occupied": 5,
-      "fuelFraction": 1,
-      "speedMpsAtInput": 519.46,
-      "peakG": 8.937547,
-      "splitPeak": 25.0,
-      "sweepAtInput": 1.0,
-      "peakTorqueRatio": 0.2821696,
-      "detached": []
-    },
-    "peak-full": {
-      "massKg": 25563.0,
-      "occupied": 5,
-      "fuelFraction": 1,
-      "speedMpsAtInput": 575.6,
-      "peakG": 7.824704,
-      "splitPeak": 25.0,
-      "sweepAtInput": 1.0,
-      "peakTorqueRatio": 0.3371527,
-      "detached": []
-    },
-    "open-manual-half": {
-      "massKg": 25563.0,
-      "occupied": 5,
-      "fuelFraction": 1,
-      "speedMpsAtInput": 279.99,
-      "peakG": 0.6685404,
-      "splitPeak": 12.5,
-      "sweepAtInput": 0.0,
-      "peakTorqueRatio": 0.04136328,
-      "detached": []
-    },
-    "fast-mid-idle": {
-      "massKg": 25563.0,
-      "occupied": 5,
-      "fuelFraction": 1,
-      "speedMpsAtInput": 433.11,
-      "peakG": 4.353542,
-      "splitPeak": 25.0,
-      "sweepAtInput": 0.603,
-      "peakTorqueRatio": 0.1907449,
-      "detached": []
-    }
-  },
-  "emptyFlights": {
-    "r3-x2-max-full-turn": {
-      "speedMpsAtInput": 515.21,
-      "peakG": 9.813888,
-      "splitPeak": 25.0,
-      "sweepAtInput": 1.0,
-      "peakTorqueRatio": 0.2723227,
-      "detached": []
-    },
-    "r3-x2-peak-full": {
-      "speedMpsAtInput": 567.85,
-      "peakG": 9.338172,
-      "splitPeak": 25.0,
-      "sweepAtInput": 1.0,
-      "peakTorqueRatio": 0.3263853,
-      "detached": []
-    },
-    "r3-x2-peak-full-turn": {
-      "speedMpsAtInput": 566.56,
-      "peakG": 9.753049,
-      "splitPeak": 25.0,
-      "sweepAtInput": 1.0,
-      "peakTorqueRatio": 0.3266207,
-      "detached": []
-    },
-    "r3-x2-fast-mid-idle": {
-      "speedMpsAtInput": 430.44,
-      "peakG": 5.299316,
-      "splitPeak": 25.0,
-      "sweepAtInput": 0.608,
-      "peakTorqueRatio": 0.187533,
-      "detached": []
-    },
-    "r3-x2-open-manual": {
-      "speedMpsAtInput": 279.36,
-      "peakG": 1.852652,
-      "splitPeak": 25.0,
-      "sweepAtInput": 0.0,
-      "peakTorqueRatio": 0.0800557,
-      "detached": []
-    },
-    "r3-x2-open-manual-half": {
-      "speedMpsAtInput": 279.27,
-      "peakG": 0.8012099,
-      "splitPeak": 12.5,
-      "sweepAtInput": 0.0,
-      "peakTorqueRatio": 0.04103918,
-      "detached": []
-    }
-  },
-  "damage": {
-    "r3tear-x2-fast-native": {
-      "anchors": 16,
-      "lossStages": 4
-    },
-    "r3tear-x2-left-slow": {
-      "anchors": 16,
-      "lossStages": 4
-    },
-    "r3tear-ekt-slow": {
-      "anchors": 0,
-      "lossStages": 4
-    }
-  },
-  "steamTwoPCsTested": false
+  "downloadUrl": "https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.8/KR-67-Ifrit-Family.zip",
+  "coverage": "QA.md",
+  "hotfix": {
+    "build": 27504219,
+    "gameAssemblySha256": "0ecddbfa09f8a1ace644705e52190cb01d5449ea19173c4f192edb8b2ce3c001",
+    "unresolvedGameReferences": 0,
+    "inGameRetest": false
+  }
 }

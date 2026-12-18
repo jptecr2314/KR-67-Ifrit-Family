@@ -43,7 +43,7 @@ namespace Japensou.NuclearOption.Kr67Family
         [SerializeField] Transform innerServo,outerServo;
         [SerializeField] Vector3 tipCenter,aileronCenter,foldAxis,foldCenter;
 
-        public float Sweep {get; private set;}
+        public float Sweep {get; private set;} = 1f;
         public float Slats {get; private set;}
         public float Levcon {get; private set;}
         [SerializeField] bool hasLevcon;
@@ -53,7 +53,27 @@ namespace Japensou.NuclearOption.Kr67Family
         public float Outboard {get; private set;}
         float pitch,roll,flap;
         float priorSweep=-1f;
-        bool closing;
+        bool closing=true;
+        bool clearOfSpawn;
+        Transform launchPad;
+
+        // The Hyperion's moving bays do not set Hangar.elevator. Use the actual
+        // pad frame, so a moving ship or vertical travel cannot release a wing.
+        bool HoldForLaunch()
+        {
+            if(clearOfSpawn) return false;
+            if(!launchPad && plane.NetworkspawningHangar)
+                launchPad=plane.NetworkspawningHangar.GetSpawnTransform();
+            if(launchPad)
+            {
+                var delta=plane.transform.position-launchPad.position;
+                if(Vector3.ProjectOnPlane(delta,launchPad.up).sqrMagnitude<13f*13f) return true;
+            }
+            else if(plane.gearDeployed && plane.speed<12f) return true;
+            clearOfSpawn=true;
+            launchPad=null;
+            return false;
+        }
 
         internal static void Install(Harmony h)
         {
@@ -72,10 +92,18 @@ namespace Japensou.NuclearOption.Kr67Family
             ref var fields=ref ___JobFields.Ref();
             ref var input=ref fields.controlInputs;
             float p=Mathf.Clamp(input.pitch,-1,1), r=Mathf.Clamp(input.roll,-1,1);
+            if (link.tail)
+            {
+                // The fins become nearly flat as the tips retract. Use spare
+                // stabilator travel while leaving native pitch and yaw intact.
+                float spare=Mathf.Max(0f,35f-Mathf.Abs(fields.pitchRange*p)-Mathf.Abs(fields.yawRange*input.yaw));
+                fields.rollRange=rig.sign*Mathf.Min(spare,7.5f*Mathf.SmoothStep(0f,1f,rig.Sweep));
+                return;
+            }
             if (link.inner) { rig.pitch=p; rig.roll=r; }
             // The outer servo parks before sweep starts. Transfer roll when
             // it parks, then hand it back only as the outer panel reappears.
-            float limit=link.inner?13f:21f;
+            float limit=link.inner?26f:30f;
             float outerAuthority=rig.closing ? 0f : rig.Exposed;
             // Use more of the existing inner travel for small and intermediate
             // inputs once the long outboard lever is parked. Full stick is unchanged.
@@ -96,8 +124,11 @@ namespace Japensou.NuclearOption.Kr67Family
                     innerRoll+=arrest*Mathf.Clamp(26f*r,-.60f,.60f)*(1f-Mathf.Abs(innerRoll));
                 }
             }
-            float differential=Mathf.Lerp(11f*innerRoll,4f*r,outerAuthority);
-            float common=link.inner ? p*7f+rig.flap*6f-rig.sign*differential
+            float differential=Mathf.Lerp(24f*innerRoll,16f*r,outerAuthority);
+            // Reserve symmetric travel for pitch and flaps before mixing roll.
+            float collective=p*7f+rig.flap*6f;
+            float room=limit-Mathf.Abs(collective);
+            float common=link.inner ? collective-rig.sign*Mathf.Clamp(differential,-room,room)
                 : -rig.sign*r*limit*outerAuthority;
             fields.pitchRange=-limit;
             fields.rollRange=fields.yawRange=fields.brakeRange=0;
@@ -116,7 +147,7 @@ namespace Japensou.NuclearOption.Kr67Family
         {
             if (!__instance.TryGetComponent<X2Surface>(out var link) || !link.rig || !___JobFields.IsCreated || __instance.IsDetached()) return;
             var rig=link.rig;
-            if (link.inner) return;
+            if (link.inner || link.tail) return;
             ref var f=ref ___JobFields.Ref();
             if(link.root)
             {
@@ -143,7 +174,8 @@ namespace Japensou.NuclearOption.Kr67Family
             float speed=plane.speed;
             if (float.IsNaN(speed)||float.IsInfinity(speed)) return;
             float eas=speed*Mathf.Sqrt(Mathf.Max(0,plane.airDensity)/1.225f);
-            if(plane.gearDeployed || speed<300) closing=false;
+            if(HoldForLaunch()) closing=true;
+            else if(plane.gearDeployed || speed<300) closing=false;
             else if(speed>330) closing=true;
             // Complete every transition. Slats must be seated before the
             // leading edge enters the fairing, including on a rapid reversal.
@@ -181,6 +213,11 @@ namespace Japensou.NuclearOption.Kr67Family
             Foreplane=Mathf.MoveTowards(Foreplane,-pitch*10+flap*4,dt*60);
             Inboard=innerServo ? -Mathf.DeltaAngle(0,innerServo.localEulerAngles.x):0;
             Outboard=outerServo ? -Mathf.DeltaAngle(0,outerServo.localEulerAngles.x):0;
+            ApplyPose();
+        }
+
+        void ApplyPose()
+        {
             bool moved=Sweep!=priorSweep;
             if(moved)
                 foreach (var hull in hulls)
@@ -380,7 +417,7 @@ namespace Japensou.NuclearOption.Kr67Family
             var root=aircraft.transform;
             Kr67WingDamage.Configure(root,code=="KR-67-X2",parts,painted,added,resources);
             X2Contacts.Bind(root);
-            var lod=root.GetComponent<LODGroup>();
+            var lod=root.GetComponentInChildren<LODGroup>(true);
             var levels=lod.GetLODs();
             var previous=levels.SelectMany(l=>l.renderers).Where(r=>r).Distinct().ToArray();
             var close=levels[0].renderers.Where(r=>r && !removed.Contains(r)).ToArray();
@@ -428,8 +465,11 @@ namespace Japensou.NuclearOption.Kr67Family
             var sets=aircraft.weaponManager.hardpointSets;
             var stockWing=sets.Select(z=>z.name=="Inner Wing Pylons"||z.name=="Outer Wing Pylons").ToArray();
             for(int j=0;j<sets.Length;j++)if(stockWing[j])sets[j].weaponOptions=new List<WeaponMount>{null};
-            config.loadouts=config.loadouts.Select(l=>new Loadout{weapons=l.weapons.Select((m,i)=>
-                i<stockWing.Length&&stockWing[i]?null:m).ToList()}).ToList();
+            Kr67Loadouts.Adapt(config, loadout =>
+            {
+                for (int i=0; i<stockWing.Length && i<loadout.mounts.Count; ++i)
+                    if (stockWing[i]) loadout.mounts[i] = Loadout.Mount.Empty;
+            });
             Krb67aDamageDisplay.Bind(aircraft,code,resources);
         }
 
@@ -513,13 +553,16 @@ namespace Japensou.NuclearOption.Kr67Family
                     var frame=Anchor(part.transform,"pivot",pivot);
                     swept.Add(part,frame);Bind(frame,"sweep",Vector3.up);
                     var link=part.gameObject.AddComponent<X2Surface>();link.rig=rig;
-                    foreach(var joint in part.Joints)joint.solverIterations=Mathf.Max(joint.solverIterations,24);
+                    // Sweep is driven by the rig. At 20+ Cold Front creates an extra spring hinge.
+                    foreach(var joint in part.Joints)
+                        if(joint.solverIterations<20) joint.solverIterations=Mathf.Max(joint.solverIterations,18);
                 }
                 var inner=flap.gameObject.AddComponent<X2Surface>();
                 inner.rig=rig;inner.inner=true;
                 // The inboard servo must cross neutral promptly when it carries
                 // both axes. Set its rate on the clone before the native job starts.
                 AccessTools.Field(typeof(ControlSurface),"servoSpeed").SetValue(flap.GetComponent<ControlSurface>(),190f);
+                AccessTools.Field(typeof(ControlSurface),"servoSpeed").SetValue(ail.GetComponent<ControlSurface>(),105f);
                 Transform Servo(AeroPart part)
                 {
                     var neutral=Anchor(part.transform,"neutral",Vector3.zero);
@@ -644,6 +687,8 @@ namespace Japensou.NuclearOption.Kr67Family
                     Panel(ail,root,resources,Surface(ail),pivot,-Travel*sign,.031f)
                 };
                 var tail=parts["elevator_"+side];
+                var stabilator=tail.gameObject.AddComponent<X2Surface>();
+                stabilator.rig=rig;stabilator.tail=true;
                 // The retail collider cannot be read at runtime. Reuse
                 // the outline sampled from the neutral Ifrit fin in Blender.
                 var finOutline=new[]{
@@ -688,6 +733,9 @@ namespace Japensou.NuclearOption.Kr67Family
                 rig.outerOffset=rig.aileronCenter-rig.outerPivot;
             }
             CompleteWing(aircraft,"KR-67-X2",resources,config,parts,painted,removed,added);
+            // Bake the closed pose into the inactive template before any clone
+            // can enter physics. Compute LOD bounds and damage meshes open first.
+            foreach(string side in new[]{"R","L"}) parts["wing1_"+side].GetComponent<Kr67X2>().ApplyPose();
             schemes.Configure(config);
             return schemes;
         }
@@ -775,7 +823,7 @@ namespace Japensou.NuclearOption.Kr67Family
     public sealed class X2Surface:MonoBehaviour
     {
         public Kr67X2 rig;
-        public bool inner;
+        public bool inner,tail;
         public bool root;
     }
 }

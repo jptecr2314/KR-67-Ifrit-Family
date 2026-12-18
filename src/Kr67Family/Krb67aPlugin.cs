@@ -127,12 +127,7 @@ namespace Japensou.NuclearOption.Kr67Family
                     using (var file = new BinaryReader(File.OpenRead(Path.Combine(directory, "krb67a.mesh"))))
                         activePaint = Krb67aVisual.Assemble(aircraft, file, directory, resources, parameters.aircraftGLimit, twoSeats ? paint : null);
                     if (twoSeats) Kr67BStores.Add(aircraft, tandemPoints);
-                    parameters.loadouts = parameters.loadouts.Select(original =>
-                    {
-                        var preset = new Loadout { weapons = new List<WeaponMount>(original.weapons) };
-                        Krb67aStores.Normalize(aircraft.weaponManager, preset);
-                        return preset;
-                    }).ToList();
+                    Kr67Loadouts.Adapt(parameters, preset => Krb67aStores.Normalize(aircraft.weaponManager, preset));
                 }
                 copy.name = copy.jsonKey = prefab.name = key;
                 copy.code = copy.unitName = code;

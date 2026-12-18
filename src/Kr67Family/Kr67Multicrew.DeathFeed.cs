@@ -26,7 +26,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 AccessTools.Method(typeof(MessageManager), "ColorFromFaction"));
             harmony.Patch(AccessTools.Method(typeof(MessageManager), nameof(MessageManager.RpcKillMessage)),
                 prefix: new HarmonyMethod(typeof(Kr67Multicrew), nameof(AnnounceCrewLoss)));
-            harmony.Patch(AccessTools.Method(typeof(MessageManager), nameof(MessageManager.UserCode_RpcKillMessage_635947223)),
+            harmony.Patch(AccessTools.GetDeclaredMethods(typeof(MessageManager)).Find(m => m.Name.StartsWith("UserCode_RpcKillMessage_", StringComparison.Ordinal)),
                 prefix: new HarmonyMethod(typeof(Kr67Multicrew), nameof(SetCrewKillLabel)),
                 finalizer: new HarmonyMethod(typeof(Kr67Multicrew), nameof(RestoreCrewKillLabel)));
         }
@@ -145,3 +145,4 @@ namespace Japensou.NuclearOption.Kr67Family
         }
     }
 }
+

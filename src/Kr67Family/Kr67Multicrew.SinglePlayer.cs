@@ -63,8 +63,12 @@ namespace Japensou.NuclearOption.Kr67Family
 
         private void InstallSinglePlayerWso(Harmony harmony)
         {
+            // BOTE creates the aircraft in its prefix and skips the original spawn.
+            // Reserve the AI pilot before it reads the player argument, in either load order.
+            var boarding = SoloPatch(nameof(BeforeSinglePlayerSpawn));
+            boarding.before = new[] { "com.minec.bote" };
             harmony.Patch(AccessTools.Method(typeof(Spawner), nameof(Spawner.SpawnAircraft)),
-                prefix: SoloPatch(nameof(BeforeSinglePlayerSpawn)), postfix: SoloPatch(nameof(AfterSinglePlayerSpawn)));
+                prefix: boarding, postfix: SoloPatch(nameof(AfterSinglePlayerSpawn)));
             harmony.Patch(AccessTools.Method(typeof(Spawner), nameof(Spawner.RequestSpawnAtAirbase)),
                 postfix: SoloPatch(nameof(TrackSinglePlayerSpawnRequest)));
             harmony.Patch(AccessTools.Method(typeof(Aircraft), nameof(Aircraft.ReturnToInventory)),

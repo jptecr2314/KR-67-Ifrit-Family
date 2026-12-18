@@ -100,21 +100,24 @@ namespace Japensou.NuclearOption.Kr67Family
                 }
                 else yield return new WaitForSeconds(1f);
                 // If the pilot has started tandem ejection, its native sequence fires both seats.
-                if (LiveSeat(aircraft) && !aircraft.HasEjected()) aircraft.SpawnEjectingPilot(1);
+                if (LiveSeat(aircraft) && !aircraft.HasEjected()) aircraft.SpawnEjectingPilot(new PilotIndex(1));
             }
             finally { rearEjections.Remove(aircraft); }
         }
 
-        private static bool BeforeSeatSpawn(Aircraft __instance, int __0, out Player __state)
+        private static bool BeforeSeatSpawn(Aircraft __instance, PilotIndex __0, out Player __state)
         {
+            int index = __0.Index;
             __state = null;
             var service = Instance;
+            if (!__instance) return false; // A delayed second seat can outlive its despawned airframe.
             if (!service || !Tandem(__instance) || !__instance.IsServer) return true;
-            if (__0 < 0 || __0 > 1 || __instance.pilots.Length != 2 || !__instance.pilots[__0]) return true;
-            if (__instance.pilots[__0].ejected) return false;
+            if (__instance.pilots == null || index < 0 || index >= __instance.pilots.Length || !__instance.pilots[index]) return false;
+            if (__instance.pilots.Length != 2) return true;
+            if (__instance.pilots[index].ejected) return false;
             var assembly = __instance.GetComponent<Kr67RearEjection>();
-            if (assembly && assembly.Started && assembly.DeferSeat(__0)) return false;
-            if (__0 == 0)
+            if (assembly && assembly.Started && assembly.DeferSeat(index)) return false;
+            if (index == 0)
             {
                 var pilot = __instance.Player;
                 if (pilot && pilot.Aircraft == __instance) __state = pilot;
@@ -136,7 +139,7 @@ namespace Japensou.NuclearOption.Kr67Family
         private static void AlignRearRail(EjectionSeat __instance, UnitPart __0)
         {
             var escape = EscapeOccupant(__instance);
-            if (!escape || escape.NetworkpilotNumber != 1 ||
+            if (!escape || escape.NetworkpilotNumber.Index != 1 ||
                 !UnitRegistry.TryGetUnit((PersistentID?)escape.NetworkparentUnit, out Aircraft aircraft) ||
                 !Tandem(aircraft)) return;
             var nozzle = SeatNozzle(__instance);
@@ -162,16 +165,17 @@ namespace Japensou.NuclearOption.Kr67Family
         private static void AssignRearEscapeActor(PilotDismounted __instance)
         {
             var service = Instance;
-            if (service && service.spawningRearPlayer && service.spawningRearAircraft && __instance.NetworkpilotNumber == 1 &&
+            if (service && service.spawningRearPlayer && service.spawningRearAircraft && __instance.NetworkpilotNumber.Index == 1 &&
                 __instance.NetworkparentUnit.Equals(service.spawningRearAircraft.persistentID))
                 __instance.Networkplayer = service.spawningRearPlayer;
         }
 
-        private static void AfterSeatSpawn(Aircraft __instance, int __0, Player __state)
+        private static void AfterSeatSpawn(Aircraft __instance, PilotIndex __0, Player __state)
         {
-            if (!__state || !Instance || !__instance.pilots[__0].ejected) return;
+            int index = __0.Index;
+            if (!__state || !Instance || !__instance.pilots[index].ejected) return;
             Instance.ReportCrewEjection(__instance, __state);
-            if (__0 == 1 && Instance.seats.TryGetValue(__instance.NetId, out Seat seat))
+            if (index == 1 && Instance.seats.TryGetValue(__instance.NetId, out Seat seat))
                 Instance.Close(__instance.NetId, seat);
         }
 
@@ -186,7 +190,7 @@ namespace Japensou.NuclearOption.Kr67Family
         private static void FollowRearEscapeActor(PilotDismounted __instance)
         {
             var service = Instance;
-            if (!service || __instance.NetworkpilotNumber != 1 || !__instance.Networkplayer ||
+            if (!service || __instance.NetworkpilotNumber.Index != 1 || !__instance.Networkplayer ||
                 !__instance.Networkplayer.IsLocalPlayer) return;
             if (service.guestLease != 0) service.ClearGuest();
             if (service.SinglePlayerWsoAircraft) service.LeaveSinglePlayerWso();
@@ -206,3 +210,4 @@ namespace Japensou.NuclearOption.Kr67Family
         }
     }
 }
+

@@ -111,15 +111,15 @@ namespace Japensou.NuclearOption.Kr67Family
         {
             var sets = manager ? manager.hardpointSets : null;
             int first = RefreshWingOptions(manager);
-            if (first < 0 || loadout?.weapons == null) return;
+            if (first < 0 || loadout?.mounts == null) return;
             int tandemStart = Kr67BStores.FirstStation(sets);
             int originalCount = (tandemStart < 0 ? sets.Length : tandemStart) - ExtraGroups.Length;
-            if (loadout.weapons.Count == originalCount)
-                loadout.weapons.InsertRange(first,Enumerable.Repeat<WeaponMount>(null,ExtraGroups.Length));
-            while (loadout.weapons.Count < sets.Length) loadout.weapons.Add(null);
-            if (loadout.weapons.Count > sets.Length) loadout.weapons.RemoveRange(sets.Length, loadout.weapons.Count - sets.Length);
+            if (loadout.mounts.Count == originalCount)
+                loadout.mounts.InsertRange(first,Enumerable.Repeat(Loadout.Mount.Empty,ExtraGroups.Length));
+            while (loadout.mounts.Count < sets.Length) loadout.mounts.Add(Loadout.Mount.Empty);
+            if (loadout.mounts.Count > sets.Length) loadout.mounts.RemoveRange(sets.Length, loadout.mounts.Count - sets.Length);
             for (int i = first; i < first+ExtraGroups.Length; i++)
-                if (!sets[i].weaponOptions.Contains(loadout.weapons[i])) loadout.weapons[i] = null;
+                if (!sets[i].weaponOptions.Contains(loadout.mounts[i].WeaponMount)) loadout.mounts[i] = Loadout.Mount.Empty;
             if (tandemStart >= 0) Kr67BStores.Normalize(manager, loadout);
         }
 

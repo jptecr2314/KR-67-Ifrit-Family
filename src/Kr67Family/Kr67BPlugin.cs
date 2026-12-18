@@ -78,12 +78,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 using (var input = new BinaryReader(File.OpenRead(Path.Combine(directory, "tandem.mesh"))))
                     Kr67BVisual.Assemble(aircraft, input, resources, directory);
 
-                parameters.loadouts = parameters.loadouts.Select(original =>
-                {
-                    var preset = new Loadout { weapons = new List<WeaponMount>(original.weapons) };
-                    Kr67BStores.Normalize(aircraft, preset);
-                    return preset;
-                }).ToList();
+                Kr67Loadouts.Adapt(parameters, preset => Kr67BStores.Normalize(aircraft, preset));
                 definition.name = definition.jsonKey = prefab.name = Key;
                 definition.code = "KR-67B";
                 definition.unitName = "KR-67B Ifrit";

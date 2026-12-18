@@ -166,7 +166,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 }
             }
 
-            var group = aircraft.GetComponent<LODGroup>();
+            var group = aircraft.GetComponentInChildren<LODGroup>(true);
             var lods = group.GetLODs();
             if (lods.Length != 3) throw new InvalidOperationException("KRB-67A expects three native Ifrit LOD entries.");
             var previousLodRenderers = lods.SelectMany(level=>level.renderers).Where(renderer=>renderer).Distinct().ToArray();

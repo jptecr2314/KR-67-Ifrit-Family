@@ -13,7 +13,7 @@ $plugin = Join-Path $Output 'BepInEx/plugins/Kr67B'
 $references = @('mscorlib','netstandard','System','System.Core','Assembly-CSharp','UnityEngine','UnityEngine.CoreModule','UnityEngine.ImageConversionModule',
     'UnityEngine.PhysicsModule','UnityEngine.UI','UnityEngine.UIModule','Mirage') | ForEach-Object { "/reference:$managed/$_.dll" }
 $references += @("/reference:$core/BepInEx.dll", "/reference:$core/0Harmony.dll")
-$sources = @('Kr67BPlugin.cs','Kr67BVisual.cs','Kr67TandemTrim.cs','Kr67BStores.cs','Kr67BPylonIndicator.cs') | ForEach-Object { "$repo/src/Kr67Family/$_" }
+$sources = @('Kr67Loadouts.cs','Kr67BPlugin.cs','Kr67BVisual.cs','Kr67TandemTrim.cs','Kr67BStores.cs','Kr67BPylonIndicator.cs') | ForEach-Object { "$repo/src/Kr67Family/$_" }
 . "$PSScriptRoot/multicrew/embedded-inputs.ps1"
 $crewInputs = Get-Kr67CrewBuildInputs $repo $managed
 New-Item -ItemType Directory -Force -Path $plugin | Out-Null

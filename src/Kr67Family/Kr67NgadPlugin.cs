@@ -51,12 +51,34 @@ namespace Japensou.NuclearOption.Kr67Family
             NgadPylonIndicator.Install(harmony);
             ExcludeFromIfritFcs(harmony);
             Kr67VariantMenu.Install(harmony);
+            harmony.Patch(AccessTools.Method(typeof(BootHandler), "ProcessBootTitle"),
+                postfix: new HarmonyMethod(typeof(Kr67NgadPlugin), nameof(SetMfdTitle)));
             Kr67Vapor.Install(harmony);
             harmony.Patch(apply, postfix: new HarmonyMethod(typeof(Kr67NgadPlugin), nameof(AfterBlueprinter)) { priority = Priority.Last });
             harmony.Patch(hangar, postfix: new HarmonyMethod(typeof(Kr67NgadPlugin), nameof(ExtendHangar)));
             harmony.Patch(AccessTools.Method(typeof(LiveryMetaData), nameof(LiveryMetaData.CheckAircraft)),
                 postfix: new HarmonyMethod(typeof(Kr67NgadPlugin), nameof(IncludeIfritLiveries)));
             harmony.Patch(livery, postfix: new HarmonyMethod(typeof(Kr67NgadPlugin), nameof(AfterLivery)));
+        }
+
+        // Change the pilot's resolved MFD title only. The Ifrit prefab and shared boot asset stay native.
+        private static void SetMfdTitle(Aircraft ___aircraft, ref string ___processedBootTitle)
+        {
+            if (!___aircraft || ___processedBootTitle == null || !___processedBootTitle.Contains("KRMKA_OS")) return;
+            switch (___aircraft.definition?.jsonKey)
+            {
+                case Key:
+                case "JP_KR67_Z":
+                case "JP_KR67_B":
+                case "JP_KR67_U":
+                case "JP_KRB67_A":
+                case "JP_KRB67_B":
+                case "JP_KR67_EKT":
+                case "JP_KR67_X2":
+                    ___processedBootTitle = ___processedBootTitle.Replace("KRMKA_OS", "JPTSA_OS")
+                        .Replace(".kprfl", ".jprfl").Replace(".kprf1", ".jprf1");
+                    break;
+            }
         }
 
         private void ExcludeFromIfritFcs(Harmony harmony)
@@ -129,7 +151,8 @@ namespace Japensou.NuclearOption.Kr67Family
             {
                 var prefab = Object.Instantiate(donor.unitPrefab, holder.transform, false);
                 var aircraft = prefab.GetComponent<Aircraft>();
-                if (!aircraft || !prefab.TryGetComponent<LODGroup>(out var lodGroup))
+                var lodGroup = prefab.GetComponentInChildren<LODGroup>(true);
+                if (!aircraft || !lodGroup)
                     throw new InvalidOperationException("The Ifrit prefab has no aircraft or LOD group.");
                 Assemble(aircraft, lodGroup, resources);
                 NgadMiddleStations.FitPresets(parameters, aircraft.weaponManager);

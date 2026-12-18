@@ -106,12 +106,7 @@ namespace Japensou.NuclearOption.Kr67Family
 
         internal static void FitPresets(AircraftParameters parameters, WeaponManager manager)
         {
-            parameters.loadouts = parameters.loadouts.Select(original =>
-            {
-                var preset = new Loadout { weapons = new List<WeaponMount>(original.weapons) };
-                Normalize(manager, preset);
-                return preset;
-            }).ToList();
+            Kr67Loadouts.Adapt(parameters, preset => Normalize(manager, preset));
         }
 
         private static void BeforeSpawn(GameObject __1, Loadout __2)
@@ -131,10 +126,10 @@ namespace Japensou.NuclearOption.Kr67Family
             if (sets == null || sets.Length == 0 || sets[sets.Length - 1].name != GroupName ||
                 !manager.GetComponentInParent<Aircraft>(true)?.GetComponent<NgadFlightControls>()) return;
             int index = sets.Length - 1;
-            if (loadout.weapons.Count == index)
-                loadout.weapons.Add(null);
-            if (loadout.weapons.Count > index && !sets[index].weaponOptions.Contains(loadout.weapons[index]))
-                loadout.weapons[index] = null;
+            if (loadout.mounts.Count == index)
+                loadout.mounts.Add(Loadout.Mount.Empty);
+            if (loadout.mounts.Count > index && !sets[index].weaponOptions.Contains(loadout.mounts[index].WeaponMount))
+                loadout.mounts[index] = Loadout.Mount.Empty;
         }
     }
 }
