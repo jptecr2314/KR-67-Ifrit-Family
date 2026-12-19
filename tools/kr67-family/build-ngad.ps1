@@ -10,7 +10,7 @@ $repo = (Resolve-Path "$PSScriptRoot/../..").Path
 $managed = Join-Path $Runtime 'NuclearOption_Data/Managed'
 $core = Join-Path $Runtime 'BepInEx/core'
 $plugin = Join-Path $Output 'BepInEx/plugins/Kr67Ngad'
-$references = @('mscorlib','netstandard','System','System.Core','Assembly-CSharp','UnityEngine','UnityEngine.CoreModule','UnityEngine.PhysicsModule','UnityEngine.ImageConversionModule','UnityEngine.UI','UnityEngine.UIModule','Mirage','UnityEngine.AssetBundleModule','UnityEngine.ParticleSystemModule','Unity.Mathematics','Unity.Burst') |
+$references = @('mscorlib','netstandard','System','System.Core','Assembly-CSharp','UnityEngine','UnityEngine.CoreModule','UnityEngine.AudioModule','UnityEngine.PhysicsModule','UnityEngine.ImageConversionModule','UnityEngine.UI','UnityEngine.UIModule','Mirage','UnityEngine.AssetBundleModule','UnityEngine.ParticleSystemModule','Unity.Mathematics','Unity.Burst') |
     ForEach-Object { "/reference:$managed/$_.dll" }
 $references += @("/reference:$core/BepInEx.dll", "/reference:$core/0Harmony.dll")
 New-Item -ItemType Directory -Force -Path $plugin | Out-Null

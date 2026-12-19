@@ -1,20 +1,47 @@
 {
-  "tag": "v0.1.8",
-  "game": "0.35",
-  "build": 27462665,
-  "packageSha256": "0fc917bcd4f9e3ceae1fc055d148a7ee2b01edb664b7cb69026b31e46c6a056d",
-  "dllSha256": {
-    "Kr67B": "797383b66d5111a9ed512c7d96c67c7df35d61811ac759e9f49c9373f2ba8f6b",
-    "Kr67Ngad": "0695d6cab9047dd165a6cdaebfcaf5a0335c7697dc2596c6a7b8e5c59cea17fa",
-    "Kr67U": "33d7b30aaa01b854491b5b0b7b98e51482c2717bb18a41d0539f5bcc42685fc8",
-    "Krb67a": "57f3421fdfc7b9285f56197e97684b5b50bcf92c303d962a223f89fdff4c9c5d"
+  "version": "0.1.9",
+  "game": "0.35 Cold Front",
+  "build": 27516728,
+  "packageSha256": "252ee9c2ca2a54257f90f0a7d34dec11a61aa41779ab61f5f930b44d1598065c",
+  "changedEntries": [
+    "BepInEx/plugins/Kr67Ngad/Kr67Ngad.dll",
+    "README.md",
+    "meta.json"
+  ],
+  "assemblySha256": "762a5dfc0e9a73375cbf009e2e2197e0fa93f320cfa94dfdc994d1027aa7d7dc",
+  "loaders": {
+    "BepInEx": "5.4.23.6",
+    "Blueprinter": "2.2.0"
   },
-  "downloadUrl": "https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.8/KR-67-Ifrit-Family.zip",
-  "coverage": "QA.md",
-  "hotfix": {
+  "missionEditorAircraft": 9,
+  "localDamageCases": 8,
+  "x2HyperionFirstOpenMetres": [
+    13.17839,
+    13.215868,
+    13.2264147
+  ],
+  "isolatedAi": {
+    "seconds": 24,
+    "ekt": 4,
+    "stock": 4,
+    "startSpeedMS": [
+      155,
+      210
+    ],
+    "fuel": 0.45,
+    "externalStores": false,
+    "disabled": 0,
+    "detached": 0,
+    "minEktSpeedMS": 53.21
+  },
+  "previousBuild": {
     "build": 27504219,
-    "gameAssemblySha256": "0ecddbfa09f8a1ace644705e52190cb01d5449ea19173c4f192edb8b2ce3c001",
-    "unresolvedGameReferences": 0,
-    "inGameRetest": false
+    "missionEditorAircraft": 9,
+    "localDamageCases": 8,
+    "x2Loopback": {
+      "host": 44,
+      "guest": 63,
+      "again": 61
+    }
   }
 }

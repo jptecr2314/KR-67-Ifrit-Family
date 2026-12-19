@@ -1,30 +1,16 @@
-# Cold Front test coverage
+# KR-67 Ifrit Family v0.1.9 checks
 
-Nuclear Option 0.35, build 27462665. The checks below were run in isolated game profiles. The [package hashes](qa.json) identify the distributed build.
+## Cold Front build 27516728
 
-## Hotfix 27504219
+The release uses the same installer tested on build 27504219. The four plugins rebuilt against the new game assemblies matched the shipped binaries. The isolated game profile used BepInEx 5.4.23.6, Blueprinter 2.2.0, this family and private measurement plugins.
 
-The four distributed DLLs were checked against the updated game assemblies. All direct game and Unity references resolved. A comparison of removed and changed member signatures found no matching names among the plugins’ string literals. The family has no game assembly hash lock. This is a static compatibility check. The in-game results below were recorded on build 27462665.
+- Mission Editor. A scripted editor session placed the KR-67B, KRB-67A, KRB-67B, NG, X2, EKT, U, Z and stock Ifrit. A new process reloaded the mission, played it and restarted it. All nine identities and their saved settings survived. The player flew the NG. The armed EKT started at 210 m/s and was active at 13 seconds and after restart. These were short flight samples.
+- Hyperion. The X2 spawned folded in R1, R2 and R3. Automatic opening began after 13.18–13.23 m of taxi. This check ended before catapult launch.
+- Damage. On fresh aircraft, a direct in-game impact on each outer panel and tip left it attached at 65 HP. A destructive follow-up registered separation on the hit side within the first one-second sample in all eight NG and X2 cases.
+- EKT AI. In Free Flight - Heartland, four unarmed EKT and four stock Ifrit aircraft started at 155 or 210 m/s with 45% fuel under simplified physics. All stayed active for 24 seconds with no detached parts. One EKT slowed to 53.21 m/s. A separate mixed-package run at 155 and 220 m/s showed three disabled EKT after a mission load failure. Repeating with the correct mission kept all eight aircraft active for 32 seconds, with minima of 39.78 m/s for EKT and 49.72 m/s for stock. These observations do not establish the cause or guarantee stable AI in other missions.
 
-## WSO and displays
+## Earlier evidence on build 27504219
 
-Local UDP tests on Cold Front used a pilot and successive client processes on the same host. After the first WSO disconnected, a new operator joined the same aircraft and received the correct radar state. The pilot retained control. The X2 test also covered joining with the wings folded. These checks preceded the roll and startup title updates. Steam sessions across two machines remain unverified.
+The same package passed the nine-aircraft editor cycle, eight local damage cases and X2 crew join and reconnect over UDP on one computer (168 checks). An earlier candidate covered KR-67U operator handoff and re-entry. Two-machine Steam play, network replication of NG damage and every controller binding remain unverified.
 
-The final MFD update changed only Kr67Ngad.dll among the plugin files. The native game startup check confirmed JPTSA_OS and .jprfl on all eight variants. The base Ifrit retained KRMKA_OS and .kprfl.
-
-## Hyperion
-
-The X2 spawned folded in all three available carrier bays. The moving colliders stayed folded until taxi clearance. Opening began 13.21â€“13.26 m from the starting point. All three runs ended stopped on the deck with all wheels supported and no monitored parts lost. These checks covered spawn and taxi only.
-
-## Roll
-
-Free Flight, Heartland, flight assist enabled, clean airframe, 55% fuel. Each run used one second of right input, one second neutral, one second left and another second neutral. Numbers are mean absolute rotation in degrees during each full-stick interval, measured around the aircraftâ€™s longitudinal axis. Speeds are approximate.
-
-| Aircraft | 570 km/h | 820 km/h | 1,320 km/h |
-| --- | ---: | ---: | ---: |
-| Stock KR-67A | 71 | 113 | 200 |
-| KR-67-X2 | 54 | 91 | 203 |
-| KR-67EKT | 46 | 77 | 128 |
-| KR-67NG | 63 | 94 | 154 |
-
-The X2 was folded in the fastest case and open in the other two. The NG showed up to 18Â°/s of corrective motion one second after centering at the lowest test speed. Loaded handling and catapult launches were outside these checks.
+Roll reversals on the NG still have a transient correction. The Z can overrun on a short final with the engines initially at full RPM. On a longer stabilized approach, measured ground rolls were 626 m for the Z and 621 m for the donor. Runway requirements depend on the approach and load.

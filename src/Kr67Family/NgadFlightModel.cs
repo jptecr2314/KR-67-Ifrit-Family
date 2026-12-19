@@ -34,6 +34,28 @@ namespace Japensou.NuclearOption.Kr67Family
             NgadEngineNozzle.Install(harmony);
         }
 
+        // In full physics the donor braces span several independent panels.
+        // On this wing the aileron holds a destroyed tip in place, and the
+        // outboard slat bypasses the broken wing seam. Keep each removable
+        // panel on its own native parent and retain the summed load limits.
+        private static void MountExternalPanel(AeroPart panel, AeroPart outerWing)
+        {
+            var links = panel.Joints;
+            var mount = links.Single(link => link.connectedPart == outerWing);
+            panel.Joints = new[]
+            {
+                new PartJoint
+                {
+                    connectedPart = outerWing,
+                    anchor = mount.anchor,
+                    solverIterations = links.Max(link => link.solverIterations),
+                    breakForce = links.Sum(link => link.breakForce),
+                    breakTorque = links.Sum(link => link.breakTorque),
+                    breakSound = mount.breakSound
+                }
+            };
+        }
+
         internal static void Apply(Aircraft aircraft, Dictionary<string, AeroPart> parts, string directory)
         {
             var surfaces = File.ReadAllLines(Path.Combine(directory, "planform.csv")).Select(line => line.Split(',')).ToDictionary(
@@ -48,6 +70,11 @@ namespace Japensou.NuclearOption.Kr67Family
                 var outerWing = parts["wing2_" + side];
                 var innerControl = parts["flap_" + side];
                 var outerControl = parts["aileron_" + side];
+                MountExternalPanel(outerControl, outerWing);
+                MountExternalPanel(parts["wing2_F" + side], outerWing);
+                MountExternalPanel(parts["wingtip_" + side], outerWing);
+                NgadPanelSeparation.Bind(outerWing, upperWing);
+                NgadPanelSeparation.Bind(parts["wingtip_" + side], outerWing);
                 // Effective control area includes a share of the upstream panel
                 // whose circulation changes with the deflection.
                 float innerTransfer = surfaces[upperWing.name][0] * .145f;
@@ -372,6 +399,59 @@ namespace Japensou.NuclearOption.Kr67Family
             var stages = tuning.stages ?? (tuning.stages = ReadStages(__instance));
             for (int i = 0; i < stages.Length; i++)
                 ReheatThrust.SetValue(stages[i], tuning.ratings[i] * reheat);
+        }
+    }
+
+    // A free panel can travel hundreds of metres parallel to the aircraft
+    // before the native CheckAttachment angle test notices the separation.
+    // Observe only actual joint breaks on the two NG outer sections.
+    public sealed class NgadPanelSeparation : MonoBehaviour
+    {
+        [SerializeField] private AeroPart panel;
+        [SerializeField] private AeroPart support;
+        [SerializeField] private Vector3 rest;
+        private bool pending;
+
+        internal static void Bind(AeroPart panel, AeroPart support)
+        {
+            var watcher = panel.gameObject.AddComponent<NgadPanelSeparation>();
+            watcher.panel = panel;
+            watcher.support = support;
+            watcher.rest = support.transform.InverseTransformPoint(panel.transform.position);
+        }
+
+        private bool CanReport() => panel && support && panel.parentUnit && panel.parentUnit.LocalSim &&
+            !panel.IsDetached() && !support.IsDetached() && panel.rb && panel.hitPoints <= 0f;
+
+        private void OnJointBreak(float force)
+        {
+            if (pending || !isActiveAndEnabled || !CanReport()) return;
+            pending = true;
+            StartCoroutine(Observe());
+        }
+
+        private System.Collections.IEnumerator Observe()
+        {
+            var wait = new WaitForFixedUpdate();
+            for (int tick = 0; tick < 60; ++tick)
+            {
+                yield return wait;
+                if (!CanReport()) break;
+                var pos = panel.transform.position;
+                if ((pos - support.transform.TransformPoint(rest)).sqrMagnitude < 1f) continue;
+                var mounts = panel.Joints;
+                if (mounts == null || mounts.Length == 0 || mounts.Any(m => m.joint)) continue;
+                var unit = panel.parentUnit;
+                unit.BreakPart(panel.id, panel.rb.linearVelocity, pos - unit.transform.position);
+                break;
+            }
+            pending = false;
+        }
+
+        private void OnDisable()
+        {
+            StopAllCoroutines();
+            pending = false;
         }
     }
 }

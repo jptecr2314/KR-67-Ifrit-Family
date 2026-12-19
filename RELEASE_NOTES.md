@@ -1,20 +1,17 @@
-# KR-67 Ifrit Family v0.1.8 Â· Cold Front
+# KR-67 Ifrit Family v0.1.9 · Cold Front
 
-[Download KR-67-Ifrit-Family.zip](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.8/KR-67-Ifrit-Family.zip) Â· Nuclear Option 0.35 Â· BepInEx 5 Â· Blueprinter 2.2.0
+**KR-67NG wing damage** — Destroyed outer panels and tips now separate independently on either side. The aileron and outer slat no longer hold a severed section in place. A detached panel moving parallel to the aircraft now registers as lost. Partial damage still leaves the panel attached.
 
-**Flying with a WSO?** A replacement operator now receives the aircraftâ€™s current radar state when joining. If the previous WSO left the radar off, the new operator sees it off too. The pilot keeps control during the handover.
+[Download all eight variants](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.9/KR-67-Ifrit-Family.zip). Replace the previous family package in NOMM or install the included BepInEx folder manually. Keep both ends of a multiplayer session on the same version. Install BepInEx and Blueprinter separately.
 
-- **Hyperion** â€” The KR-67-X2 starts with both wings folded. They stay tucked in until you taxi 13 m from the spawn point, then automatic sweep resumes.
-- **Roll response** â€” The X2, EKT and NG respond faster to the stick. The X2 uses differential stabilator movement as its wings fold. The EKT keeps the requested average flap angle while rolling.
-- **Airframe and cockpit** â€” Includes the revised EKT wing roots, X2 canopy improvements and single-player crew fixes. All eight variants now show JPTSA_OS and a .jprfl profile at MFD startup. The stock Ifrit keeps its own title.
-- **Cold Front** â€” Updated loadout presets, cockpit detail levels, ejection and countermeasures for game build 27462665.
+## Tested setup
 
-**Hotfix 27504219** — All four plugins passed the game API reference check. Flight, crew and cockpit tests were run on build 27462665.
+Nuclear Option 0.35 Cold Front, Steam build 27516728, BepInEx 5.4.23.6 and Blueprinter 2.2.0. The Mission Editor retained all eight variants and the original Ifrit through save, reload, flight and restart. The X2 spawned folded at all three eligible Hyperion positions. Local impact tests covered both tips and both outer panels on the NG and X2.
 
-## Updating
+## Limits
 
-Install BepInEx 5 and Blueprinter 2.2.0 separately. Replace the previous family package in NOMM or follow the [manual installation steps](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.8/README.md#installation). The main ZIP includes all eight variants and crew support. Open the KR-67A tile in the selector.
+- Unarmed EKT AI can lose considerable speed. All four EKT aircraft stayed active in the isolated 24-second Heartland check. A separate multi-mod test lost three of four after the mission failed to load and the game fell back to a default scenario. All four stayed active when Heartland loaded correctly. Cause remains open.
+- X2 crew reconnection was tested over local UDP on the preceding build 27504219. Two-PC Steam play and replication of NG wing damage remain unverified.
+- The NG can briefly counter-roll after reversing input. Allow the Z a stabilized final approach, especially after high thrust.
 
-Use the same version on the host and all clients. Local UDP tests covered WSO reconnection and radar state. Steam play across separate machines remains unverified. Carrier checks covered spawn and taxi. Roll trials used clean aircraft with flight assist. See [test coverage](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.8/QA.md).
-
-Developed with AI assistance for code, modeling, visual adaptation, tests and documentation.
+Flight tuning and X2 carrier geometry are unchanged in this release. See [QA](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.9/QA.md) for conditions and scope.
