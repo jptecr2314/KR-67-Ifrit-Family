@@ -1,4 +1,4 @@
-# Building the v0.1.9 plugins
+# Building the v0.1.10 plugins
 
 Use PowerShell 7 on Windows, Nuclear Option 0.35 with BepInEx 5, and csc.exe from Microsoft.Net.Compilers.Toolset 4.8.0 (net472). Set $game to the game directory, $csc to the compiler executable and $out to an empty folder outside the game. Run the following from the source root.
 

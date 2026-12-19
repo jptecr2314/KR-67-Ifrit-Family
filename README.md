@@ -2,15 +2,17 @@
 
 **Fly the Ifrit with a friend, or take the back seat and let the AI fly.** The KR-67B, KRB-67B and KR-67-X2 bring two-player crews to Nuclear Option. The pilot flies the aircraft while the **Weapon Systems Officer (WSO)** works from a dedicated rear cockpit. Both players share the same aircraft, sensor tracks and loadout.
 
-**v0.1.9 pre-release** · Nuclear Option 0.35 · BepInEx 5 · Blueprinter 2.2.0
+**v0.1.10 pre-release** · Nuclear Option 0.35 · BepInEx 5 · Blueprinter 2.2.0
 
-[Download KR-67-Ifrit-Family.zip](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.9/KR-67-Ifrit-Family.zip) · All eight variants are included.
+[Download KR-67-Ifrit-Family.zip](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.10/KR-67-Ifrit-Family.zip) · All eight variants are included.
 
 ![The KRB-67B rear cockpit in flight, with the tactical display above the stores page and aircraft status at the top](images/krb-67b-wso.png)
 
 *The WSO’s view aboard the KRB-67B. The upper MFD shows the tactical picture, the lower MFD shows the loadout, and the narrow screen keeps aircraft status in sight.*
 
 ## Cold Front
+
+**New in v0.1.10** - The KR-67EKT now applies lift at the correct points on its wings, canards, flaps and ailerons in simplified physics. This fixes a source of sudden pitch changes that could make an AI pilot lose speed and eject from an undamaged aircraft.
 
 On the Hyperion, the X2 now spawns with its outer wings folded. Taxi 13 m clear of the parking spot to release the automatic sweep system. The X2, EKT and NG respond faster to roll input. The EKT also gets revised wing roots.
 
@@ -86,6 +88,6 @@ When interference interrupts the control link, the camera feed breaks up and the
 1. Close Nuclear Option. Install **BepInEx 5** and **Blueprinter 2.2.0** separately.
 2. When upgrading, move older manual copies of `Kr67B`, `Krb67a`, `Kr67Ngad` and `Kr67U` outside the active plugins folder. Remove any standalone `Kr67Multicrew.dll` from that folder. Crew support is built in.
 3. Replace the older family package in NOMM if present. Import **KR-67-Ifrit-Family.zip** in NOMM and enable it once, or extract its **BepInEx** folder into the game directory for a manual install.
-4. Start the game and open the **KR-67A** tile. You should see nine choices. NOMM lists the package as **0.1.9**.
+4. Start the game and open the **KR-67A** tile. You should see nine choices. NOMM lists the package as **0.1.10**.
 
 This community mod adapts Nuclear Option assets and was developed with AI assistance. See [credits and asset notices](NOTICES.md) for details.

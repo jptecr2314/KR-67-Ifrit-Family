@@ -1,47 +1,43 @@
 {
-  "version": "0.1.9",
+  "version": "0.1.10",
   "game": "0.35 Cold Front",
   "build": 27516728,
-  "packageSha256": "252ee9c2ca2a54257f90f0a7d34dec11a61aa41779ab61f5f930b44d1598065c",
+  "packageSha256": "dce4f693a4ef30a9f8fb5aec10c815349b50e894f55ca7965262b4f67abc6039",
   "changedEntries": [
-    "BepInEx/plugins/Kr67Ngad/Kr67Ngad.dll",
+    "BepInEx/plugins/Krb67a/Krb67a.dll",
     "README.md",
     "meta.json"
   ],
-  "assemblySha256": "762a5dfc0e9a73375cbf009e2e2197e0fa93f320cfa94dfdc994d1027aa7d7dc",
   "loaders": {
     "BepInEx": "5.4.23.6",
     "Blueprinter": "2.2.0"
   },
-  "missionEditorAircraft": 9,
-  "localDamageCases": 8,
-  "x2HyperionFirstOpenMetres": [
-    13.17839,
-    13.215868,
-    13.2264147
-  ],
-  "isolatedAi": {
-    "seconds": 24,
-    "ekt": 4,
-    "stock": 4,
-    "startSpeedMS": [
-      155,
-      210
-    ],
+  "unarmedAi": {
+    "seconds": 36,
     "fuel": 0.45,
-    "externalStores": false,
-    "disabled": 0,
-    "detached": 0,
-    "minEktSpeedMS": 53.21
+    "startingSpeedMS": [
+      155,
+      220
+    ],
+    "ektActive": 8,
+    "stockActive": 7,
+    "previousEktActive": 2,
+    "ektMinSpeedFirst32sMS": 158.02
   },
-  "previousBuild": {
-    "build": 27504219,
-    "missionEditorAircraft": 9,
-    "localDamageCases": 8,
-    "x2Loopback": {
-      "host": 44,
-      "guest": 63,
-      "again": 61
+  "editorAircraft": 9,
+  "damageCases": 8,
+  "hyperion": [
+    {
+      "bay": "hangar_R1",
+      "firstOpen": 13.2575626
+    },
+    {
+      "bay": "hangar_R2",
+      "firstOpen": 13.2184381
+    },
+    {
+      "bay": "hangar_R3",
+      "firstOpen": 13.22662
     }
-  }
+  ]
 }

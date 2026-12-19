@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 
 namespace Japensou.NuclearOption.Kr67Family
 {
-    [BepInPlugin("jp.kr67ifritfamily.krb67a", "KRB-67", "0.1.25")]
+    [BepInPlugin("jp.kr67ifritfamily.krb67a", "KRB-67", "0.1.26")]
     [BepInDependency("com.nikkorap.blueprinter")]
     public sealed class Krb67aPlugin : BaseUnityPlugin
     {

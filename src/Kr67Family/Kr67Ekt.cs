@@ -36,16 +36,19 @@ namespace Japensou.NuclearOption.Kr67Family
             h.Patch(AccessTools.Method(typeof(ControlSurface),nameof(ControlSurface.UpdateJobFields)),
                 postfix:new HarmonyMethod(typeof(Kr67Ekt),nameof(Mix)));
             h.Patch(AccessTools.Method(typeof(AeroPart),nameof(AeroPart.UpdateJobFields)),
-                postfix:new HarmonyMethod(typeof(Kr67Ekt),nameof(SlatArea)));
+                postfix:new HarmonyMethod(typeof(Kr67Ekt),nameof(WingJob)));
         }
 
-        // Update only the two slat carriers, after the game resets the job fields.
-        // Keep the geometry, the displayed area and the shared donor unchanged.
-        static void SlatArea(AeroPart __instance,ref PtrAllocation<AeroPartFields> ___JobFields)
+        // Simplified physics applies force at liftNormal.TransformPoint(centerOfLift).
+        // The full-physics job instead rotates the arm and adds torque to the
+        // individual rigidbody. Keep its original part-relative offset, including
+        // when the game rebuilds job fields after a physics LOD change.
+        static void WingJob(AeroPart __instance,ref PtrAllocation<AeroPartFields> ___JobFields)
         {
-            if (!___JobFields.IsCreated || !__instance.TryGetComponent<EktSlat>(out var link) || !link.rig || __instance.IsDetached()) return;
+            if (!___JobFields.IsCreated || !__instance.TryGetComponent<EktAero>(out var link) || !link.rig || __instance.IsDetached()) return;
             ref var fields=ref ___JobFields.Ref();
-            fields.wingArea*=1+.12f*link.rig.Slats*link.fraction;
+            fields.centerOfLift=link.partOffset;
+            if(link.fraction>0) fields.wingArea*=1+.12f*link.rig.Slats*link.fraction;
         }
         // Keep the stock filters, damage and power loss.
         static void Mix(ControlSurface __instance,Aircraft ___aircraft,ref PtrAllocation<ControlSurfaceFields> ___JobFields)
@@ -136,9 +139,9 @@ namespace Japensou.NuclearOption.Kr67Family
                     .OrderBy(p=>Mathf.Abs(p.origin.x)).ToArray();
                 if(slats.Length!=2)throw new InvalidDataException("EKT slats "+side);
                 slats[0].owner=wing.name;
-                var inboard=wing.gameObject.AddComponent<EktSlat>();
+                var inboard=wing.gameObject.AddComponent<EktAero>();
                 inboard.rig=rig;inboard.fraction=1.675f/(14.61f+1.675f);
-                var outboard=parts["wing2_F"+side].gameObject.AddComponent<EktSlat>();
+                var outboard=parts["wing2_F"+side].gameObject.AddComponent<EktAero>();
                 outboard.rig=rig;outboard.fraction=1;
                 var channels=new List<Channel>();
                 Transform Anchor(Transform parent,string label,Vector3 position)
@@ -215,7 +218,16 @@ namespace Japensou.NuclearOption.Kr67Family
                 void Plan(AeroPart p,float area,float x,float z,float thickness)
                 {
                     p.SetWingArea(area);
-                    Center(p)=p.transform.InverseTransformPoint(root.TransformPoint(new Vector3(sign*x,0,z)));
+                    var point=root.TransformPoint(new Vector3(sign*x,0,z));
+                    var normal=Normal(p);
+                    var partOffset=p.transform.InverseTransformPoint(point);
+                    Center(p)=normal && normal!=p.transform ? normal.InverseTransformPoint(point) : partOffset;
+                    if(p.TryGetComponent<EktAero>(out var link) || (normal && normal!=p.transform))
+                    {
+                        if(!link) link=p.gameObject.AddComponent<EktAero>();
+                        link.rig=rig;
+                        link.partOffset=partOffset;
+                    }
                     Kr67X2.Panel(p,root,resources,pieces.Where(t=>t.owner==p.name && t.mode!="spar"),Vector3.zero,0,thickness);
                 }
                 Plan(wing,16.285f,(14.61f*3.54f+1.675f*4.4825f)/16.285f,
@@ -232,8 +244,9 @@ namespace Japensou.NuclearOption.Kr67Family
             return schemes;
         }
     }
-    public sealed class EktSlat : MonoBehaviour
+    public sealed class EktAero : MonoBehaviour
     {
+        public Vector3 partOffset;
         public float fraction;
         public Kr67Ekt rig;
     }
