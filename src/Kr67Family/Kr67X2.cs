@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 
 namespace Japensou.NuclearOption.Kr67Family
 {
-    // All coordinates in x2.mesh are in the unfolded aircraft frame. Parts are
+    // All coordinates in x2.wing are in the unfolded aircraft frame. Parts are
     // unparented by the game, so every pivot and renderer must follow its owner.
     public sealed class Kr67X2 : MonoBehaviour
     {
@@ -486,12 +486,8 @@ namespace Japensou.NuclearOption.Kr67Family
             var parts=aircraft.GetComponentsInChildren<AeroPart>(true).ToDictionary(p=>p.name);
             var stock=aircraft.GetComponentsInChildren<MeshRenderer>(true);
             var materials=stock.SelectMany(r=>r.sharedMaterials).Where(m=>m).GroupBy(m=>m.name).ToDictionary(g=>g.Key,g=>g.First());
-            Texture2D Load(string key,bool linear,bool keep)
-            {
-                var tex=new Texture2D(2,2,TextureFormat.RGBA32,true,linear){name="X2 "+key,anisoLevel=8,filterMode=FilterMode.Trilinear,wrapMode=TextureWrapMode.Clamp};
-                if(!ImageConversion.LoadImage(tex,File.ReadAllBytes(Path.Combine(folder,key+".png")),!keep))throw new InvalidDataException(key);
-                return tex;
-            }
+            Texture2D Load(string key,bool linear,bool keep) =>
+                IfritTexture.Load(folder, key, "X2 ", linear, keep);
             var schemes=new Krb67aLiveries(folder,Load,resources,true);
             var skin=new Material(materials["Multirole1_skin"]){name="KR-67-X2 | skin"};
             var normal=Load("liveries/normal",true,false);
@@ -501,7 +497,7 @@ namespace Japensou.NuclearOption.Kr67Family
             skin.SetTexture("_AO",Texture2D.whiteTexture);
             skin.SetTexture("_Basecolor",schemes.DefaultWing);skin.SetTexture("_Livery",schemes.DefaultWing);
             var pieces=new List<Piece>();
-            using(var f=new BinaryReader(File.OpenRead(Path.Combine(folder,"x2.mesh"))))
+            using(var f=IfritRecipe.Wing(folder,"x2"))
             {
                 uint version=f.ReadUInt32();
                 bool authored=version==0x36313258; // X216 carries the two full Blender poses.

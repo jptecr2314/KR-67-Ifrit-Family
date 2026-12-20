@@ -2,13 +2,15 @@
 
 As the **Weapon Systems Officer (WSO)**, you can track a contact on the upper display, select a missile on the lower one and fire while your pilot keeps the aircraft low over the water. A third screen keeps aircraft status in view. You can also manage radar, bombs, jamming and countermeasures from the rear cockpit.
 
-[**Download all eight variants**](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.11/KR-67-Ifrit-Family.zip) · [Crew controls and aircraft guide](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.11/README.md)
+[**Download all eight variants**](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.12/KR-67-Ifrit-Family.zip) · [Crew controls and aircraft guide](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.12/README.md)
 
-![KRB-67B rear cockpit with tactical, stores and aircraft status displays](https://raw.githubusercontent.com/jptecr2314/KR-67-Ifrit-Family/v0.1.11/images/krb-67b-wso.png)
+![KRB-67B rear cockpit with tactical, stores and aircraft status displays](https://raw.githubusercontent.com/jptecr2314/KR-67-Ifrit-Family/v0.1.12/images/krb-67b-wso.png)
 
-## What changed in v0.1.11
+## What changed in v0.1.12
 
-**The WSO can see the terrain through a turn again.** On the **KR-67B**, **KRB-67B** and **KR-67-X2**, the sky and ground could go dark or smear across the canopy while all three instruments stayed lit. The rear displays now adjust their internal resolution to fit your game window. Their layout and controls stay the same.
+**A smaller download and less work when the family loads.** The ZIP is now 41.8 MB, down from 70.7 MB. The KRB-67A and KRB-67B share wing meshes. Extra paint schemes load when selected and can be released after 15 seconds out of use.
+
+The family now builds its variants from the Ifrit and launchers in your installed game. **Move the four old plugin folders out of BepInEx/plugins before upgrading** so files from earlier versions are left behind. Keep the new folders together.
 
 ## Take the back seat
 
@@ -22,18 +24,18 @@ The other five variants include the tailless **KR-67NG**, delta-wing **KRB-67A**
 
 ## Installation
 
-Tested on **Nuclear Option 0.35 Cold Front** with **BepInEx 5.4.23.6** and **Blueprinter 2.2.0**. Install both dependencies separately. Replace the previous family package in NOMM or follow the [manual installation steps](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.11/README.md#installation). Use the same package on the host and all clients.
+Use [KR-67-Ifrit-Family.zip](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.12/KR-67-Ifrit-Family.zip) for all eight variants. Import it in NOMM or follow the [manual installation guide](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.12/README.md#installation). Install BepInEx 5 and Blueprinter 2.2.0 separately. Keep the host and all clients on the same family version. The graphics device must support BC7 and mesh readback.
 
 <details>
 <summary>Test results and known limitations</summary>
 
-In the KR-67B bank test, the previous version logged 22 rendering errors. With this update the terrain stayed visible and the same test logged zero. We also checked all three rear displays on each two-seater at 1080p and the KR-67B at 720p. Smaller windows use fewer pixels for the instruments.
+Tested on Nuclear Option 0.35.2 Cold Front, Steam build 27525286, Windows D3D11, BepInEx 5.4.23.6 and Blueprinter 2.2.0. In one comparison the six timed registration calls totaled 1.37 seconds, down from 3.88. Peak sampled game memory dropped by about 494 MiB. Results vary by PC and mission.
 
-These were offline flights with an AI pilot on Steam build 27525286 using D3D11. Live multiplayer and resolution changes in flight were outside this check.
+All eight variants passed local multiplayer join and reconnect checks. The three two-seaters retained the pilot and restored the rear displays, radar control and map focus. These were automated tests on a single PC. Steam play across two PCs and extended multiplayer combat remain unverified.
 
-- X2 crew reconnection was tested over local UDP on build 27504219. Two-PC Steam play and replication of NG damage remain unverified.
 - The NG can briefly counter-roll after reversing input. Allow the Z a stabilized final approach, especially after high thrust.
+- The enclosed README says “local candidate” because this is the exact tested rc5 ZIP.
 
-[Full test notes](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.11/QA.md)
+[Full test notes](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.12/QA.md) · [Credits and AI disclosure](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.12/NOTICES.md)
 
 </details>

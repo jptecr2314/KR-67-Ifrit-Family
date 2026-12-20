@@ -96,12 +96,8 @@ namespace Japensou.NuclearOption.Kr67Family
             var parts=aircraft.GetComponentsInChildren<AeroPart>(true).ToDictionary(p=>p.name);
             var stock=aircraft.GetComponentsInChildren<MeshRenderer>(true);
             var materials=stock.SelectMany(r=>r.sharedMaterials).Where(m=>m).GroupBy(m=>m.name).ToDictionary(g=>g.Key,g=>g.First());
-            Texture2D Load(string key,bool linear,bool keep)
-            {
-                var tex=new Texture2D(2,2,TextureFormat.RGBA32,true,linear){name="EKT "+key,anisoLevel=8,filterMode=FilterMode.Trilinear,wrapMode=TextureWrapMode.Clamp};
-                if(!ImageConversion.LoadImage(tex,File.ReadAllBytes(Path.Combine(folder,key+".png")),!keep))throw new InvalidDataException(key);
-                return tex;
-            }
+            Texture2D Load(string key,bool linear,bool keep) =>
+                IfritTexture.Load(folder, key, "EKT ", linear, keep);
             var schemes=new Krb67aLiveries(folder,Load,resources,model:"EKT");
             var skin=new Material(materials["Multirole1_skin"]){name="KR-67-EKT | skin"};
             var normal=Load("liveries/normal",true,false);
@@ -111,7 +107,7 @@ namespace Japensou.NuclearOption.Kr67Family
             skin.SetTexture("_AO",Texture2D.whiteTexture);
             skin.SetTexture("_Basecolor",schemes.DefaultWing);skin.SetTexture("_Livery",schemes.DefaultWing);
             var pieces=new List<Piece>();
-            using(var f=new BinaryReader(File.OpenRead(Path.Combine(folder,"ekt.mesh"))))
+            using(var f=IfritRecipe.Wing(folder,"ekt"))
             {
                 if(f.ReadUInt32()!=0x33544B45)throw new InvalidDataException("EKT mesh version");
                 int count=f.ReadInt32();

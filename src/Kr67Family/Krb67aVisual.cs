@@ -43,7 +43,7 @@ namespace Japensou.NuclearOption.Kr67Family
             var added = Enumerable.Range(0, 3).Select(_ => new List<Renderer>()).ToArray();
             var painted = new Dictionary<AeroPart, List<(Renderer renderer, byte slot)>>();
             var stations = new List<(string name, AeroPart owner, Renderer renderer, Vector3 datum)>();
-            var pylonFit = new Krb67aPylonFit(directory);
+            var pylonFit = new Krb67aPylonFit();
             var mainWheels = aircraft.GetComponentsInChildren<LandingGear>(true).Where(g =>
                 g.name == "gear_L_sprung" || g.name == "gear_R_sprung").ToDictionary(g => g.name);
             var actuators = new[] { "L", "R" }.ToDictionary(side=>side,side=>Krb67aWingActuator.Bind(
@@ -68,17 +68,32 @@ namespace Japensou.NuclearOption.Kr67Family
                 var rest = reused ? renderer.transform : owner.transform;
                 Vector3 offset = poseCount != 0 ? pivot : Vector3.zero;
                 var local = reused ? rest.worldToLocalMatrix * root.localToWorldMatrix : Matrix4x4.Translate(-offset);
-                var mesh = ReadMesh(file, name, local, Resolve, out var materials, out int paintIndex);
-                if (!reused && kind >= 2 && lod != 0)
+                Mesh mesh = null;
+                Material[] materials;
+                int paintIndex = -1;
+                long start = file.BaseStream.Position;
+                if (kind == 2)
                 {
-                    Object.Destroy(mesh);
-                    continue;
+                    if (file.ReadInt32()!=0) throw new InvalidDataException("Expected native carrier");
+                    materials = new[] { mountMaterial };
                 }
-                if (kind==2) Object.Destroy(mesh);
-                else resources.Add(mesh);
-                if (lod==0 && paintIndex>=0 && poseCount==0 && !reused &&
-                    (name.Contains(" | Asa fixa ") || name.EndsWith(" | skin",StringComparison.Ordinal)))
-                    pylonFit.AddWingSkin(mesh,paintIndex);
+                else if (sharedPaint != null && paint.Parts.TryGetValue(index, out var item) &&
+                         item.geometry && item.geometry.name == name && item.frame == local)
+                {
+                    file.BaseStream.Position = start + item.size;
+                    mesh = item.geometry;
+                    materials = Array.ConvertAll(item.slots, Resolve);
+                    paintIndex = item.paint;
+                }
+                else
+                {
+                    var labels = new List<string>();
+                    mesh = ReadMesh(file, name, local, label => { labels.Add(label); return Resolve(label); },
+                        out materials, out paintIndex);
+                    resources.Add(mesh);
+                    if (sharedPaint == null)
+                        paint.Parts.Add(index,(mesh,labels.ToArray(),paintIndex,file.BaseStream.Position-start,local));
+                }
                 if (reused)
                 {
                     changed.Add(replace);

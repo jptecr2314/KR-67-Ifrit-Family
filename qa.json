@@ -1,55 +1,216 @@
 {
-  "version": "0.1.11",
-  "game": "0.35 Cold Front",
+  "version": "0.1.12",
+  "candidate": "rc5",
+  "base": "0.1.11",
+  "base_sha256": "13b8a0a00c8e9a1bee0e6e30381824b2f5735696085ef51c5051fa18a41f9435",
+  "sha256": "4fb1beb0f1151765fffea96cd988d32fa846f97f4b149d73ebd70e12e8f92976",
   "build": 27525286,
-  "packageSha256": "13b8a0a00c8e9a1bee0e6e30381824b2f5735696085ef51c5051fa18a41f9435",
-  "changedEntries": [
-    "BepInEx/plugins/Kr67B/Kr67B.dll",
-    "BepInEx/plugins/Krb67a/Krb67a.dll",
-    "README.md",
-    "meta.json"
-  ],
-  "loaders": {
-    "BepInEx": "5.4.23.6",
-    "Blueprinter": "2.2.0"
+  "before": {
+    "registration_ms": 3882,
+    "cpu_seconds": 19.546875,
+    "peak_working_set_mib": 4826.81640625,
+    "peak_private_mib": 5159.94140625,
+    "spawn_ms": [
+      [
+        "JP_KR67_B",
+        "11.29"
+      ],
+      [
+        "JP_KRB67_A",
+        "4.24"
+      ],
+      [
+        "JP_KRB67_B",
+        "5.20"
+      ],
+      [
+        "JP_KR67_NGAD",
+        "3.92"
+      ],
+      [
+        "JP_KR67_X2",
+        "3.70"
+      ],
+      [
+        "JP_KR67_EKT",
+        "3.71"
+      ],
+      [
+        "JP_KR67_U",
+        "3.13"
+      ],
+      [
+        "JP_KR67_Z",
+        "3.37"
+      ],
+      [
+        "Multirole1",
+        "3.08"
+      ],
+      [
+        "JP_KR67_B",
+        "3.21"
+      ],
+      [
+        "JP_KRB67_A",
+        "4.71"
+      ],
+      [
+        "JP_KRB67_B",
+        "5.16"
+      ],
+      [
+        "JP_KR67_NGAD",
+        "3.91"
+      ],
+      [
+        "JP_KR67_X2",
+        "3.40"
+      ],
+      [
+        "JP_KR67_EKT",
+        "3.00"
+      ],
+      [
+        "JP_KR67_U",
+        "3.30"
+      ],
+      [
+        "JP_KR67_Z",
+        "2.83"
+      ],
+      [
+        "Multirole1",
+        "2.89"
+      ]
+    ]
   },
-  "mission": "Free Flight - Heartland",
-  "mode": "Offline, D3D11, AI pilot, instrumented rear seat entry",
-  "checks": [
-    {
-      "view": "bank and side view",
-      "resolution": "1920x1080",
-      "aircraft": [
-        "KR-67B"
+  "after": {
+    "registration_ms": 1373,
+    "cpu_seconds": 17.09375,
+    "peak_working_set_mib": 4332.48828125,
+    "peak_private_mib": 4708.0546875,
+    "spawn_ms": [
+      [
+        "JP_KR67_B",
+        "11.51"
       ],
-      "litDisplaysPerAircraft": 3,
-      "renderPassErrors": 0
-    },
-    {
-      "view": "low altitude",
-      "resolution": "1280x720",
-      "aircraft": [
-        "KR-67B"
+      [
+        "JP_KRB67_A",
+        "5.44"
       ],
-      "litDisplaysPerAircraft": 3,
-      "renderPassErrors": 0
-    },
-    {
-      "view": "airborne",
-      "resolution": "1920x1080",
-      "aircraft": [
-        "KR-67B",
-        "KRB-67B",
-        "KR-67-X2"
+      [
+        "JP_KRB67_B",
+        "4.48"
       ],
-      "litDisplaysPerAircraft": 3,
-      "renderPassErrors": 0
-    }
+      [
+        "JP_KR67_NGAD",
+        "3.88"
+      ],
+      [
+        "JP_KR67_X2",
+        "3.38"
+      ],
+      [
+        "JP_KR67_EKT",
+        "3.36"
+      ],
+      [
+        "JP_KR67_U",
+        "2.91"
+      ],
+      [
+        "JP_KR67_Z",
+        "3.52"
+      ],
+      [
+        "Multirole1",
+        "3.24"
+      ],
+      [
+        "JP_KR67_B",
+        "2.99"
+      ],
+      [
+        "JP_KRB67_A",
+        "4.27"
+      ],
+      [
+        "JP_KRB67_B",
+        "4.44"
+      ],
+      [
+        "JP_KR67_NGAD",
+        "4.00"
+      ],
+      [
+        "JP_KR67_X2",
+        "3.24"
+      ],
+      [
+        "JP_KR67_EKT",
+        "2.96"
+      ],
+      [
+        "JP_KR67_U",
+        "2.70"
+      ],
+      [
+        "JP_KR67_Z",
+        "2.68"
+      ],
+      [
+        "Multirole1",
+        "2.82"
+      ]
+    ]
+  },
+  "geometry": [
+    "geometry tandem exactCustom=3 anchored=27513 maxPos=7.62939453E-06 maxNormal=3.153572E-05 maxUVorExtra=2.38418579E-07 triangles=exact",
+    "geometry krb67a exactCustom=282 anchored=22117 maxPos=8.821487E-06 maxNormal=3.15308571E-05 maxUVorExtra=2.98023224E-08 triangles=exact",
+    "geometry ngad exactCustom=90 anchored=105112 maxPos=7.987022E-06 maxNormal=3.14045064E-05 maxUVorExtra=9.685755E-07 triangles=exact",
+    "wing x2 exact",
+    "wing ekt exact"
   ],
-  "notTested": [
-    "Live multiplayer",
-    "Changing resolution mid-flight",
-    "Other graphics APIs",
-    "Long sessions"
+  "screens": [
+    "WSO JP_KR67_B AI=AIPilotCombatModes screens=1005x1072,1005x1072,1005x1072",
+    "WSO JP_KRB67_B AI=AIPilotCombatModes screens=1005x1072,1005x1072,1005x1072",
+    "WSO JP_KR67_X2 AI=AIPilotCombatModes screens=1005x1072,1005x1072,1005x1072"
+  ],
+  "paint": [
+    "Chart 1228800 one=505310 similar=1146836",
+    "shared delta 296/296",
+    "paint JP_KRB67_A BDF | Quebra-Mar -4768 -4766 2048",
+    "paint JP_KRB67_A PALA | Brasa Fria -74244 -74246 2048",
+    "paint JP_KRB67_A BDF | Vigia -190934 -190936 2048",
+    "paint JP_KRB67_A PALA | Estepe -190942 -190944 2048",
+    "paint JP_KRB67_B BDF | Quebra-Mar -4768 -4766 2048",
+    "paint JP_KRB67_B PALA | Brasa Fria -74244 -74246 2048",
+    "paint JP_KRB67_B BDF | Vigia -190934 -190936 2048",
+    "paint JP_KRB67_B PALA | Estepe -190942 -190944 2048",
+    "paint JP_KR67_X2 BDF | Mar Alto -16454 -16452 2048",
+    "paint JP_KR67_X2 PALA | Eclipse -98450 -98452 2048",
+    "paint JP_KR67_EKT BDF | Fjord -20186 -20184 2048",
+    "paint JP_KR67_EKT PALA | Corvo -190954 -190956 2048",
+    "BC7 EKT liveries/pala-corvo-body err=0.850",
+    "BC7 KRB-67A liveries/pala-estepe-body err=0.298",
+    "BC7 KRB-67A liveries/bdf-vigia-body err=0.372",
+    "BC7 X2 liveries/pala-eclipse-body err=0.993",
+    "BC7 KRB-67A liveries/pala-brasa-fria-body err=0.293",
+    "BC7 EKT liveries/surface err=0.029",
+    "BC7 EKT liveries/normal err=0.243",
+    "BC7 EKT liveries/bdf-fjord-body err=1.036",
+    "BC7 X2 liveries/surface err=0.010",
+    "BC7 X2 liveries/normal err=0.250",
+    "BC7 X2 liveries/bdf-maralto-body err=1.197",
+    "BC7 KRB-67A surface err=0.060",
+    "BC7 KRB-67A normal err=0.256",
+    "BC7 KRB-67A liveries/bdf-quebra-mar-body err=0.339",
+    "idle start=8",
+    "idle end=4 held=True delta=2",
+    "reload BDF | Quebra-Mar -4768",
+    "reload PALA | Brasa Fria -191090",
+    "reload BDF | Vigia -190934",
+    "reload PALA | Estepe -191098"
   ]
 }

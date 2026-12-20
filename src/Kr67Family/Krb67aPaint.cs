@@ -12,22 +12,17 @@ namespace Japensou.NuclearOption.Kr67Family
         private readonly int width, height;
         private readonly ushort[] coordinates;
         private readonly Dictionary<Texture, Texture2D> projected = new Dictionary<Texture, Texture2D>();
-        private readonly Dictionary<string, Texture2D> authored = new Dictionary<string, Texture2D>();
+        internal readonly Dictionary<int, (Mesh geometry, string[] slots, int paint, long size, Matrix4x4 frame)> Parts =
+            new Dictionary<int, (Mesh, string[], int, long, Matrix4x4)>();
         internal readonly Material Skin;
         internal readonly Krb67aLiveries Liveries;
 
         internal Krb67aPaint(string directory, Material donor, List<Object> resources)
         {
             this.directory = directory;
-            using (var file = new BinaryReader(File.OpenRead(Path.Combine(directory, "ifrit-uv.bin"))))
-            {
-                width = file.ReadInt32();
-                height = file.ReadInt32();
-                if (width < 2 || height < 2 || width > 4096 || height > 8192 || file.BaseStream.Length != 8L + width * height * 4L)
-                    throw new InvalidDataException("KRB-67A: invalid livery projection chart.");
-                coordinates = new ushort[width * height * 2];
-                for (int i = 0; i < coordinates.Length; i++) coordinates[i] = file.ReadUInt16();
-            }
+            width = 800;
+            height = 1536;
+            coordinates = IfritChart.Build();
             Liveries = new Krb67aLiveries(directory, Load, resources);
             Skin = new Material(donor) { name = "KRB-67A | Delta wing skin" };
             resources.Add(Skin);
@@ -47,52 +42,41 @@ namespace Japensou.NuclearOption.Kr67Family
             Skin.SetTexture("_Metallic", surface);
         }
 
+        private readonly Dictionary<Texture,float> used = new Dictionary<Texture,float>();
+        private readonly List<Texture> expire = new List<Texture>();
+        internal void Collect(float now, HashSet<Texture> visible)
+        {
+            Liveries.Collect(now,visible);
+            foreach (var pair in projected)
+            {
+                if (visible.Contains(pair.Value)) used[pair.Key] = now;
+                else if (now - used[pair.Key] >= 15f) expire.Add(pair.Key);
+            }
+            foreach (var key in expire)
+            {
+                Object.Destroy(projected[key]);
+                projected.Remove(key);
+                used.Remove(key);
+            }
+            expire.Clear();
+        }
+
         internal Texture Select(LiveryData livery, ulong workshopId)
         {
             var paint = livery.Texture;
             if (!paint) return Liveries.DefaultWing;
             if (Liveries.TryGetWing(paint, out var wing)) return wing;
-            switch (paint.name)
-            {
-                case "multirole1_skin_b":
-                case "multirole1_livery_BDF_gray_b": return Authored("bdf");
-                case "multirole1_livery_PALA_black_b": return Authored("pala");
-            }
-            if (workshopId == 3813124939UL || livery.name.IndexOf("Scarlet Elegance", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                paint.name.IndexOf("Scarlet Elegance", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                paint.name.IndexOf("3813124939", StringComparison.Ordinal) >= 0) return Authored("scarlet");
             if (!projected.TryGetValue(paint, out var result))
             {
                 result = Reproject(paint, false);
                 projected.Add(paint, result);
             }
+            used[paint] = Time.realtimeSinceStartup;
             return result;
         }
 
-        private Texture2D Authored(string key)
-        {
-            if (!authored.TryGetValue(key, out var texture))
-            {
-                texture = Load(key, false);
-                authored.Add(key, texture);
-            }
-            return texture;
-        }
-
-        private Texture2D Load(string key, bool linear, bool keepReadable = false)
-        {
-            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, true, linear)
-            {
-                name = "KRB-67A " + key, wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Trilinear, anisoLevel = 8
-            };
-            if (!ImageConversion.LoadImage(texture, File.ReadAllBytes(Path.Combine(directory, key + ".png")), !keepReadable))
-            {
-                Object.Destroy(texture);
-                throw new InvalidDataException("KRB-67A: unreadable " + key + " texture.");
-            }
-            return texture;
-        }
+        private Texture2D Load(string key, bool linear, bool keepReadable = false) =>
+            IfritTexture.Load(directory, key, "KRB-67A ", linear, keepReadable);
 
         private Texture2D Reproject(Texture source, bool linear)
         {
@@ -108,7 +92,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 Graphics.Blit(source, target);
                 RenderTexture.active = target;
                 readback.ReadPixels(new Rect(0, 0, sw, sh), 0, 0, false);
-                var sourcePixels = readback.GetPixels32();
+                var sourcePixels = readback.GetRawTextureData<Color32>();
                 var warped = new Color32[width * height];
                 for (int i = 0; i < warped.Length; i++)
                 {
@@ -139,6 +123,32 @@ namespace Japensou.NuclearOption.Kr67Family
         [SerializeField] private Renderer surface;
         [SerializeField] private int index;
 
+        // Hold the texture across LOD switches and damage. OnDisable is
+        // deliberately not a release signal. Sweep never-enabled objects too.
+        private static readonly List<Krb67aPaintSlot> active = new List<Krb67aPaintSlot>();
+        [SerializeField] private Texture held;
+        private bool tracked;
+        private void Track()
+        {
+            if (tracked || !held) return;
+            tracked = true;
+            active.Add(this);
+        }
+        private void OnEnable() => Track();
+        internal static void CollectUsers(HashSet<Texture> visible)
+        {
+            for (int i=active.Count-1;i>=0;i--)
+            {
+                var slot=active[i];
+                if (!slot || !slot.surface)
+                {
+                    active[i] = active[active.Count-1];
+                    active.RemoveAt(active.Count-1);
+                }
+                else if (slot.held) visible.Add(slot.held);
+            }
+        }
+
         internal void Configure(Renderer renderer, int slot)
         {
             surface = renderer;
@@ -148,6 +158,8 @@ namespace Japensou.NuclearOption.Kr67Family
         internal void Paint(Texture texture, float glossiness, MaterialPropertyBlock block)
         {
             if (!surface) return;
+            held = texture;
+            Track();
             surface.GetPropertyBlock(block, index);
             block.SetTexture("_Livery", texture);
             block.SetFloat("_Glossiness", glossiness);

@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 
 namespace Japensou.NuclearOption.Kr67Family
 {
-    [BepInPlugin("jp.kr67ifritfamily.krb67a", "KRB-67", "0.1.27")]
+    [BepInPlugin("jp.kr67ifritfamily.krb67a", "KRB-67", "0.1.28")]
     [BepInDependency("com.nikkorap.blueprinter")]
     public sealed class Krb67aPlugin : BaseUnityPlugin
     {
@@ -29,6 +29,21 @@ namespace Japensou.NuclearOption.Kr67Family
         private MaterialPropertyBlock block;
         private static readonly AccessTools.FieldRef<Hangar, AircraftDefinition[]> Allowed =
             AccessTools.FieldRefAccess<Hangar, AircraftDefinition[]>("availableAircraft");
+
+        internal static void RunPaintLoad(System.Collections.IEnumerator job) => plugin.StartCoroutine(job);
+        private float nextCollection;
+        private readonly HashSet<Texture> visible = new HashSet<Texture>();
+        private void Update()
+        {
+            float now = Time.realtimeSinceStartup;
+            if (now < nextCollection) return;
+            nextCollection = now + 1f;
+            Krb67aPaintSlot.CollectUsers(visible);
+            paint?.Collect(now,visible);
+            x2Paint?.Collect(now,visible);
+            ektPaint?.Collect(now,visible);
+            visible.Clear();
+        }
 
         private void Awake()
         {
@@ -60,25 +75,38 @@ namespace Japensou.NuclearOption.Kr67Family
         private static HarmonyMethod Hook(string name, int priority = Priority.Normal) =>
             new HarmonyMethod(typeof(Krb67aPlugin), name) { priority = priority };
 
+        private BinaryReader delta, cabin;
         private static void Register(Encyclopedia __0)
+        {
+            // Only the two successive registrations need the same decoded stream.
+            try { RegisterAll(__0); }
+            finally
+            {
+                plugin.delta?.Dispose();
+                plugin.cabin?.Dispose();
+                plugin.delta = plugin.cabin = null;
+            }
+        }
+
+        private static void RegisterAll(Encyclopedia __0)
         {
             try
             {
                 if (!plugin.variant) plugin.variant = plugin.RegisterVariant(__0, false);
-                if (!plugin.tandem && File.Exists(Path.Combine(Path.GetDirectoryName(plugin.Info.Location), "tandem.mesh")))
+                if (!plugin.tandem && File.Exists(Path.Combine(IfritRecipe.Cabin(Path.GetDirectoryName(plugin.Info.Location)), "tandem.parts")))
                     plugin.tandem = plugin.RegisterVariant(__0, true);
             }
             catch (Exception error) { plugin.Logger.LogError(error); }
             try
             {
-                var path = Path.Combine(Path.GetDirectoryName(plugin.Info.Location), "X2", "x2.mesh");
+                var path = Path.Combine(Path.GetDirectoryName(plugin.Info.Location), "X2", "x2.wing");
                 if (!plugin.x2 && File.Exists(path))
                     plugin.x2 = plugin.RegisterVariant(__0, true, true);
             }
             catch (Exception error) { plugin.Logger.LogError(error); }
             try
             {
-                var path = Path.Combine(Path.GetDirectoryName(plugin.Info.Location), "EKT", "ekt.mesh");
+                var path = Path.Combine(Path.GetDirectoryName(plugin.Info.Location), "EKT", "ekt.wing");
                 if (!plugin.ekt && File.Exists(path))
                     plugin.ekt = plugin.RegisterVariant(__0, false, ektVersion: true);
             }
@@ -112,8 +140,12 @@ namespace Japensou.NuclearOption.Kr67Family
                 var directory = Path.GetDirectoryName(Info.Location);
                 Hardpoint[] tandemPoints = null;
                 if (twoSeats)
-                    using (var file = new BinaryReader(File.OpenRead(Path.Combine(directory, "tandem.mesh"))))
-                        tandemPoints = Kr67BVisual.Assemble(aircraft, file, resources, directory, deltaWing: true);
+                {
+                    string cabinDir = IfritRecipe.Cabin(directory);
+                    cabin ??= IfritRecipe.Open(cabinDir, "tandem");
+                    cabin.BaseStream.Position = 0;
+                    tandemPoints = Kr67BVisual.Assemble(aircraft, cabin, resources, cabinDir, deltaWing: true);
+                }
                 Krb67aPaint activePaint = null;
                 if (ektVersion)
                     ektPaint = Kr67Ekt.Assemble(aircraft,Path.Combine(directory,"EKT"),resources,parameters);
@@ -124,8 +156,9 @@ namespace Japensou.NuclearOption.Kr67Family
                 }
                 else
                 {
-                    using (var file = new BinaryReader(File.OpenRead(Path.Combine(directory, "krb67a.mesh"))))
-                        activePaint = Krb67aVisual.Assemble(aircraft, file, directory, resources, parameters.aircraftGLimit, twoSeats ? paint : null);
+                    delta ??= IfritRecipe.Open(directory, "krb67a");
+                    delta.BaseStream.Position = 0;
+                    activePaint = Krb67aVisual.Assemble(aircraft, delta, directory, resources, parameters.aircraftGLimit, twoSeats ? paint : null);
                     if (twoSeats) Kr67BStores.Add(aircraft, tandemPoints);
                     Kr67Loadouts.Adapt(parameters, preset => Krb67aStores.Normalize(aircraft.weaponManager, preset));
                 }

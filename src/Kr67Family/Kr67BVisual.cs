@@ -389,7 +389,9 @@ namespace Japensou.NuclearOption.Kr67Family
         private static Mesh ReadMesh(BinaryReader reader, string name, Matrix4x4 local, Material[] original,
             Func<string, Material> resolve, bool newCabin, out Material[] slots)
         {
-            int count = ReadCount(reader, 120000);
+            bool procedural = name == "canopyFrame_R_int_simple" || name == "Canopy | centre bow";
+            int count = procedural ? reader.ReadInt32() : ReadCount(reader, 120000);
+            if (procedural && (!newCabin || count != 0)) throw new InvalidDataException("Missing tandem trim assets");
             var vertices = new Vector3[count];
             var normals = new Vector3[count];
             var uv = new Vector2[count];
@@ -401,8 +403,8 @@ namespace Japensou.NuclearOption.Kr67Family
                 uv[i] = new Vector2(ReadFloat(reader), ReadFloat(reader));
             }
             var groups = new Dictionary<Material, int[]>();
-            int submeshes = reader.ReadUInt16();
-            if (submeshes == 0 || submeshes > 16) throw new InvalidDataException("Invalid KR-67B material count.");
+            int submeshes = procedural ? 0 : reader.ReadUInt16();
+            if ((!procedural && submeshes == 0) || submeshes > 16) throw new InvalidDataException("Invalid KR-67B material count.");
             for (int group = 0; group < submeshes; group++)
             {
                 var material = resolve(ReadString(reader));

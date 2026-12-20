@@ -1,0 +1,2724 @@
+{
+  "tandem.parts": {
+    "authored": [
+      "WSO new | floor and pressure shell",
+      "KR-67 | WSO fixed console trim",
+      "WSO new | instrument carrier"
+    ],
+    "edits": [
+      {
+        "part": "fuselage_F",
+        "source": "fuselage_F",
+        "anchors": 6386,
+        "moved": 2586,
+        "donor_faces": 3186,
+        "new_faces": 1518
+      },
+      {
+        "part": "cockpit",
+        "source": "cockpit",
+        "anchors": 7415,
+        "moved": 2543,
+        "donor_faces": 4320,
+        "new_faces": 2595
+      },
+      {
+        "part": "canopyFrame_R",
+        "source": "canopyFrame_R",
+        "anchors": 354,
+        "moved": 288,
+        "donor_faces": 74,
+        "new_faces": 406
+      },
+      {
+        "part": "canopy_R",
+        "source": "canopy_R",
+        "anchors": 229,
+        "moved": 183,
+        "donor_faces": 98,
+        "new_faces": 282
+      },
+      {
+        "part": "Pylon nativo | tomada esquerda",
+        "source": "@AGM1_single",
+        "anchors": 1944,
+        "moved": 1944,
+        "donor_faces": 0,
+        "new_faces": 648
+      },
+      {
+        "part": "Pylon nativo | tomada direita",
+        "source": "@AGM1_single",
+        "anchors": 1944,
+        "moved": 1944,
+        "donor_faces": 119,
+        "new_faces": 529
+      },
+      {
+        "part": "Pylon nativo | ventral dianteiro L",
+        "source": "@AGM1_single",
+        "anchors": 1883,
+        "moved": 1883,
+        "donor_faces": 0,
+        "new_faces": 648
+      },
+      {
+        "part": "Pylon nativo | ventral dianteiro R",
+        "source": "@AGM1_single",
+        "anchors": 1909,
+        "moved": 1909,
+        "donor_faces": 125,
+        "new_faces": 523
+      },
+      {
+        "part": "Pylon nativo | ventral traseiro L",
+        "source": "@AGM1_single",
+        "anchors": 1766,
+        "moved": 1766,
+        "donor_faces": 0,
+        "new_faces": 648
+      },
+      {
+        "part": "Pylon nativo | ventral traseiro R",
+        "source": "@AGM1_single",
+        "anchors": 1758,
+        "moved": 1758,
+        "donor_faces": 174,
+        "new_faces": 474
+      },
+      {
+        "part": "Trilho nativo | ponta L",
+        "source": "@AAM2_single",
+        "anchors": 848,
+        "moved": 848,
+        "donor_faces": 648,
+        "new_faces": 0
+      },
+      {
+        "part": "Trilho nativo | ponta R",
+        "source": "@AAM2_single",
+        "anchors": 848,
+        "moved": 848,
+        "donor_faces": 648,
+        "new_faces": 0
+      },
+      {
+        "part": "canopy_R_int",
+        "source": "canopy_R_int",
+        "anchors": 229,
+        "moved": 183,
+        "donor_faces": 98,
+        "new_faces": 282
+      }
+    ],
+    "procedural": [
+      "canopyFrame_R_int_simple",
+      "Canopy | centre bow"
+    ]
+  },
+  "ngad.parts": {
+    "authored": [
+      "Bocal | aleta lateral externa L",
+      "Bocal | aleta lateral externa L",
+      "Bocal | aleta lateral externa L",
+      "Bocal | aleta lateral externa R",
+      "Bocal | aleta lateral externa R",
+      "Bocal | aleta lateral externa R",
+      "Bocal | aleta lateral interna L",
+      "Bocal | aleta lateral interna L",
+      "Bocal | aleta lateral interna L",
+      "Bocal | aleta lateral interna R",
+      "Bocal | aleta lateral interna R",
+      "Bocal | aleta lateral interna R",
+      "Bocal | carenagem lateral externa L",
+      "Bocal | carenagem lateral externa L",
+      "Bocal | carenagem lateral externa L",
+      "Bocal | carenagem lateral externa R",
+      "Bocal | carenagem lateral externa R",
+      "Bocal | carenagem lateral externa R",
+      "Bocal | carenagem lateral interna L",
+      "Bocal | carenagem lateral interna L",
+      "Bocal | carenagem lateral interna L",
+      "Bocal | carenagem lateral interna R",
+      "Bocal | carenagem lateral interna R",
+      "Bocal | carenagem lateral interna R",
+      "Bocal | mancal lateral externa L",
+      "Bocal | mancal lateral externa L",
+      "Bocal | mancal lateral externa L",
+      "Bocal | mancal lateral externa R",
+      "Bocal | mancal lateral externa R",
+      "Bocal | mancal lateral externa R",
+      "Bocal | mancal lateral interna L",
+      "Bocal | mancal lateral interna L",
+      "Bocal | mancal lateral interna L",
+      "Bocal | mancal lateral interna R",
+      "Bocal | mancal lateral interna R",
+      "Bocal | mancal lateral interna R",
+      "NGAD L inner lower",
+      "NGAD L inner lower",
+      "NGAD L inner lower",
+      "NGAD L inner upper",
+      "NGAD L inner upper",
+      "NGAD L inner upper",
+      "NGAD L outer lower",
+      "NGAD L outer lower",
+      "NGAD L outer lower",
+      "NGAD L outer upper",
+      "NGAD L outer upper",
+      "NGAD L outer upper",
+      "NGAD R inner lower",
+      "NGAD R inner lower",
+      "NGAD R inner lower",
+      "NGAD R inner upper",
+      "NGAD R inner upper",
+      "NGAD R inner upper",
+      "NGAD R outer lower",
+      "NGAD R outer lower",
+      "NGAD R outer lower",
+      "NGAD R outer upper",
+      "NGAD R outer upper",
+      "NGAD R outer upper",
+      "NGAD continuous shoulder and wing L",
+      "NGAD L spoiler",
+      "NGAD continuous shoulder and wing L",
+      "NGAD L spoiler",
+      "NGAD continuous shoulder and wing L",
+      "NGAD L spoiler",
+      "NGAD continuous shoulder and wing R",
+      "NGAD R spoiler",
+      "NGAD continuous shoulder and wing R",
+      "NGAD R spoiler",
+      "NGAD continuous shoulder and wing R",
+      "NGAD R spoiler",
+      "NGAD leading slat L-1",
+      "NGAD leading slat L-1",
+      "NGAD leading slat L-1",
+      "NGAD leading slat L-2",
+      "NGAD leading slat L-2",
+      "NGAD leading slat L-2",
+      "NGAD leading slat L-3",
+      "NGAD leading slat L-3",
+      "NGAD leading slat L-3",
+      "NGAD leading slat R-1",
+      "NGAD leading slat R-1",
+      "NGAD leading slat R-1",
+      "NGAD leading slat R-2",
+      "NGAD leading slat R-2",
+      "NGAD leading slat R-2",
+      "NGAD leading slat R-3",
+      "NGAD leading slat R-3",
+      "NGAD leading slat R-3"
+    ],
+    "edits": [
+      {
+        "part": "gearbay_L",
+        "source": "gearbay_L",
+        "anchors": 7715,
+        "moved": 4774,
+        "donor_faces": 1557,
+        "new_faces": 3141
+      },
+      {
+        "part": "gearbay_L",
+        "source": "gearbay_L",
+        "anchors": 6482,
+        "moved": 3839,
+        "donor_faces": 1522,
+        "new_faces": 2685
+      },
+      {
+        "part": "gearbay_L",
+        "source": "gearbay_L",
+        "anchors": 6614,
+        "moved": 3953,
+        "donor_faces": 1524,
+        "new_faces": 2681
+      },
+      {
+        "part": "gearbay_R",
+        "source": "gearbay_R",
+        "anchors": 7808,
+        "moved": 4817,
+        "donor_faces": 1563,
+        "new_faces": 3202
+      },
+      {
+        "part": "gearbay_R",
+        "source": "gearbay_R",
+        "anchors": 6436,
+        "moved": 3745,
+        "donor_faces": 1527,
+        "new_faces": 2661
+      },
+      {
+        "part": "gearbay_R",
+        "source": "gearbay_R",
+        "anchors": 6521,
+        "moved": 3827,
+        "donor_faces": 1524,
+        "new_faces": 2668
+      },
+      {
+        "part": "intake_L",
+        "source": "intake_L",
+        "anchors": 4788,
+        "moved": 1567,
+        "donor_faces": 2612,
+        "new_faces": 2623
+      },
+      {
+        "part": "intake_L",
+        "source": "intake_L",
+        "anchors": 4546,
+        "moved": 1576,
+        "donor_faces": 2173,
+        "new_faces": 2785
+      },
+      {
+        "part": "intake_L",
+        "source": "intake_L",
+        "anchors": 4303,
+        "moved": 1512,
+        "donor_faces": 1961,
+        "new_faces": 2633
+      },
+      {
+        "part": "intake_R",
+        "source": "intake_R",
+        "anchors": 4869,
+        "moved": 1605,
+        "donor_faces": 2586,
+        "new_faces": 2652
+      },
+      {
+        "part": "intake_R",
+        "source": "intake_R",
+        "anchors": 4625,
+        "moved": 1611,
+        "donor_faces": 2151,
+        "new_faces": 2810
+      },
+      {
+        "part": "intake_R",
+        "source": "intake_R",
+        "anchors": 4376,
+        "moved": 1540,
+        "donor_faces": 1943,
+        "new_faces": 2656
+      },
+      {
+        "part": "navlight_L",
+        "source": "navlight_L",
+        "anchors": 12,
+        "moved": 12,
+        "donor_faces": 0,
+        "new_faces": 16
+      },
+      {
+        "part": "navlight_R",
+        "source": "navlight_R",
+        "anchors": 12,
+        "moved": 12,
+        "donor_faces": 0,
+        "new_faces": 16
+      },
+      {
+        "part": "nozzle_L",
+        "source": "nozzle_L",
+        "anchors": 401,
+        "moved": 78,
+        "donor_faces": 527,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_L",
+        "source": "nozzle_L",
+        "anchors": 401,
+        "moved": 78,
+        "donor_faces": 527,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_L",
+        "source": "nozzle_L",
+        "anchors": 401,
+        "moved": 78,
+        "donor_faces": 527,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_R",
+        "source": "nozzle_R",
+        "anchors": 403,
+        "moved": 80,
+        "donor_faces": 529,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_R",
+        "source": "nozzle_R",
+        "anchors": 403,
+        "moved": 80,
+        "donor_faces": 529,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_R",
+        "source": "nozzle_R",
+        "anchors": 403,
+        "moved": 80,
+        "donor_faces": 529,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_lower_L",
+        "source": "nozzle_lower_L",
+        "anchors": 59,
+        "moved": 15,
+        "donor_faces": 41,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_lower_L",
+        "source": "nozzle_lower_L",
+        "anchors": 59,
+        "moved": 15,
+        "donor_faces": 41,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_lower_L",
+        "source": "nozzle_lower_L",
+        "anchors": 59,
+        "moved": 15,
+        "donor_faces": 41,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_lower_R",
+        "source": "nozzle_lower_R",
+        "anchors": 59,
+        "moved": 15,
+        "donor_faces": 41,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_lower_R",
+        "source": "nozzle_lower_R",
+        "anchors": 59,
+        "moved": 15,
+        "donor_faces": 41,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_lower_R",
+        "source": "nozzle_lower_R",
+        "anchors": 59,
+        "moved": 15,
+        "donor_faces": 41,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_upper_L",
+        "source": "nozzle_upper_L",
+        "anchors": 59,
+        "moved": 15,
+        "donor_faces": 41,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_upper_L",
+        "source": "nozzle_upper_L",
+        "anchors": 59,
+        "moved": 15,
+        "donor_faces": 41,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_upper_L",
+        "source": "nozzle_upper_L",
+        "anchors": 59,
+        "moved": 15,
+        "donor_faces": 41,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_upper_R",
+        "source": "nozzle_upper_R",
+        "anchors": 59,
+        "moved": 15,
+        "donor_faces": 41,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_upper_R",
+        "source": "nozzle_upper_R",
+        "anchors": 59,
+        "moved": 15,
+        "donor_faces": 41,
+        "new_faces": 0
+      },
+      {
+        "part": "nozzle_upper_R",
+        "source": "nozzle_upper_R",
+        "anchors": 59,
+        "moved": 15,
+        "donor_faces": 41,
+        "new_faces": 0
+      },
+      {
+        "part": "tail_L",
+        "source": "tail_L",
+        "anchors": 1659,
+        "moved": 1369,
+        "donor_faces": 42,
+        "new_faces": 957
+      },
+      {
+        "part": "tail_L",
+        "source": "tail_L",
+        "anchors": 1163,
+        "moved": 929,
+        "donor_faces": 38,
+        "new_faces": 620
+      },
+      {
+        "part": "tail_L",
+        "source": "tail_L",
+        "anchors": 707,
+        "moved": 563,
+        "donor_faces": 20,
+        "new_faces": 373
+      },
+      {
+        "part": "tail_R",
+        "source": "tail_R",
+        "anchors": 1691,
+        "moved": 1396,
+        "donor_faces": 36,
+        "new_faces": 967
+      },
+      {
+        "part": "tail_R",
+        "source": "tail_R",
+        "anchors": 1187,
+        "moved": 955,
+        "donor_faces": 39,
+        "new_faces": 618
+      },
+      {
+        "part": "tail_R",
+        "source": "tail_R",
+        "anchors": 699,
+        "moved": 558,
+        "donor_faces": 24,
+        "new_faces": 370
+      },
+      {
+        "part": "wingRoot_L",
+        "source": "wingRoot_L",
+        "anchors": 5868,
+        "moved": 2732,
+        "donor_faces": 328,
+        "new_faces": 3058
+      },
+      {
+        "part": "wingRoot_L",
+        "source": "wingRoot_L",
+        "anchors": 4341,
+        "moved": 1515,
+        "donor_faces": 327,
+        "new_faces": 1827
+      },
+      {
+        "part": "wingRoot_L",
+        "source": "wingRoot_L",
+        "anchors": 2598,
+        "moved": 1425,
+        "donor_faces": 233,
+        "new_faces": 1048
+      },
+      {
+        "part": "wingRoot_R",
+        "source": "wingRoot_R",
+        "anchors": 5948,
+        "moved": 2785,
+        "donor_faces": 300,
+        "new_faces": 3090
+      },
+      {
+        "part": "wingRoot_R",
+        "source": "wingRoot_R",
+        "anchors": 4361,
+        "moved": 1512,
+        "donor_faces": 305,
+        "new_faces": 1810
+      },
+      {
+        "part": "wingRoot_R",
+        "source": "wingRoot_R",
+        "anchors": 2663,
+        "moved": 1479,
+        "donor_faces": 214,
+        "new_faces": 1063
+      }
+    ],
+    "procedural": []
+  },
+  "ekt.wing": {
+    "layouts": 21,
+    "authored": [
+      {
+        "label": "EKT | Plano frontal R",
+        "owner": "wing1_FR",
+        "mode": "canard",
+        "vertices": 272,
+        "layout": 0
+      },
+      {
+        "label": "EKT | Plano frontal L",
+        "owner": "wing1_FL",
+        "mode": "canard",
+        "vertices": 266,
+        "layout": 1
+      },
+      {
+        "label": "EKT | Ombreira R",
+        "owner": "wingRoot_R",
+        "mode": "fixed",
+        "vertices": 120,
+        "layout": 2
+      },
+      {
+        "label": "EKT | Ombreira L",
+        "owner": "wingRoot_L",
+        "mode": "fixed",
+        "vertices": 120,
+        "layout": 3
+      },
+      {
+        "label": "EKT | Raiz R",
+        "owner": "wing1_R",
+        "mode": "fixed",
+        "vertices": 204,
+        "layout": 4
+      },
+      {
+        "label": "EKT | Ponta R",
+        "owner": "wingtip_R",
+        "mode": "fixed",
+        "vertices": 227,
+        "layout": 5
+      },
+      {
+        "label": "EKT | fixed 1 R",
+        "owner": "wing1_R",
+        "mode": "fixed",
+        "vertices": 208,
+        "layout": 6
+      },
+      {
+        "label": "EKT | slat 1 R",
+        "owner": "wing2_FR",
+        "mode": "slat",
+        "vertices": 144,
+        "layout": 7
+      },
+      {
+        "label": "EKT | flap 1 R",
+        "owner": "flap_R",
+        "mode": "flap",
+        "vertices": 144,
+        "layout": 8
+      },
+      {
+        "label": "EKT | Estrutura wing1_R",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing1_R.001",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing1_R.002",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing1_R.003",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing1_R.004",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing1_R.005",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing1_R.006",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | fixed 2 R",
+        "owner": "wing2_R",
+        "mode": "fixed",
+        "vertices": 208,
+        "layout": 10
+      },
+      {
+        "label": "EKT | slat 2 R",
+        "owner": "wing2_FR",
+        "mode": "slat",
+        "vertices": 144,
+        "layout": 11
+      },
+      {
+        "label": "EKT | aileron 2 R",
+        "owner": "aileron_R",
+        "mode": "aileron",
+        "vertices": 144,
+        "layout": 12
+      },
+      {
+        "label": "EKT | Estrutura wing2_R",
+        "owner": "wing2_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing2_R.001",
+        "owner": "wing2_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing2_R.002",
+        "owner": "wing2_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing2_R.003",
+        "owner": "wing2_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing2_R.004",
+        "owner": "wing2_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing2_R.005",
+        "owner": "wing2_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing2_R.006",
+        "owner": "wing2_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Raiz L",
+        "owner": "wing1_L",
+        "mode": "fixed",
+        "vertices": 204,
+        "layout": 13
+      },
+      {
+        "label": "EKT | Ponta L",
+        "owner": "wingtip_L",
+        "mode": "fixed",
+        "vertices": 227,
+        "layout": 14
+      },
+      {
+        "label": "EKT | fixed 1 L",
+        "owner": "wing1_L",
+        "mode": "fixed",
+        "vertices": 208,
+        "layout": 15
+      },
+      {
+        "label": "EKT | slat 1 L",
+        "owner": "wing2_FL",
+        "mode": "slat",
+        "vertices": 144,
+        "layout": 16
+      },
+      {
+        "label": "EKT | flap 1 L",
+        "owner": "flap_L",
+        "mode": "flap",
+        "vertices": 144,
+        "layout": 17
+      },
+      {
+        "label": "EKT | Estrutura wing1_L",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing1_L.001",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing1_L.002",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing1_L.003",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing1_L.004",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing1_L.005",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing1_L.006",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | fixed 2 L",
+        "owner": "wing2_L",
+        "mode": "fixed",
+        "vertices": 208,
+        "layout": 18
+      },
+      {
+        "label": "EKT | slat 2 L",
+        "owner": "wing2_FL",
+        "mode": "slat",
+        "vertices": 144,
+        "layout": 19
+      },
+      {
+        "label": "EKT | aileron 2 L",
+        "owner": "aileron_L",
+        "mode": "aileron",
+        "vertices": 144,
+        "layout": 20
+      },
+      {
+        "label": "EKT | Estrutura wing2_L",
+        "owner": "wing2_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing2_L.001",
+        "owner": "wing2_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing2_L.002",
+        "owner": "wing2_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing2_L.003",
+        "owner": "wing2_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing2_L.004",
+        "owner": "wing2_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing2_L.005",
+        "owner": "wing2_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      },
+      {
+        "label": "EKT | Estrutura wing2_L.006",
+        "owner": "wing2_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 9
+      }
+    ]
+  },
+  "krb67a.parts": {
+    "authored": [
+      "Aileron externo L | Mancal 1 | Bucha Inferior",
+      "Aileron externo L | Mancal 1 | Bucha Inferior",
+      "Aileron externo L | Mancal 1 | Bucha Inferior",
+      "Aileron externo L | Mancal 1 | Bucha Superior",
+      "Aileron externo L | Mancal 1 | Bucha Superior",
+      "Aileron externo L | Mancal 1 | Bucha Superior",
+      "Aileron externo L | Mancal 1 | Pino",
+      "Aileron externo L | Mancal 1 | Pino",
+      "Aileron externo L | Mancal 1 | Pino",
+      "Aileron externo L | Mancal 1 | Suporte fixo",
+      "Aileron externo L | Mancal 1 | Suporte fixo",
+      "Aileron externo L | Mancal 1 | Suporte fixo",
+      "Aileron externo L | Mancal 2 | Bucha Inferior",
+      "Aileron externo L | Mancal 2 | Bucha Inferior",
+      "Aileron externo L | Mancal 2 | Bucha Inferior",
+      "Aileron externo L | Mancal 2 | Bucha Superior",
+      "Aileron externo L | Mancal 2 | Bucha Superior",
+      "Aileron externo L | Mancal 2 | Bucha Superior",
+      "Aileron externo L | Mancal 2 | Pino",
+      "Aileron externo L | Mancal 2 | Pino",
+      "Aileron externo L | Mancal 2 | Pino",
+      "Aileron externo L | Mancal 2 | Suporte fixo",
+      "Aileron externo L | Mancal 2 | Suporte fixo",
+      "Aileron externo L | Mancal 2 | Suporte fixo",
+      "Aileron externo R | Mancal 1 | Bucha Inferior",
+      "Aileron externo R | Mancal 1 | Bucha Inferior",
+      "Aileron externo R | Mancal 1 | Bucha Inferior",
+      "Aileron externo R | Mancal 1 | Bucha Superior",
+      "Aileron externo R | Mancal 1 | Bucha Superior",
+      "Aileron externo R | Mancal 1 | Bucha Superior",
+      "Aileron externo R | Mancal 1 | Pino",
+      "Aileron externo R | Mancal 1 | Pino",
+      "Aileron externo R | Mancal 1 | Pino",
+      "Aileron externo R | Mancal 1 | Suporte fixo",
+      "Aileron externo R | Mancal 1 | Suporte fixo",
+      "Aileron externo R | Mancal 1 | Suporte fixo",
+      "Aileron externo R | Mancal 2 | Bucha Inferior",
+      "Aileron externo R | Mancal 2 | Bucha Inferior",
+      "Aileron externo R | Mancal 2 | Bucha Inferior",
+      "Aileron externo R | Mancal 2 | Bucha Superior",
+      "Aileron externo R | Mancal 2 | Bucha Superior",
+      "Aileron externo R | Mancal 2 | Bucha Superior",
+      "Aileron externo R | Mancal 2 | Pino",
+      "Aileron externo R | Mancal 2 | Pino",
+      "Aileron externo R | Mancal 2 | Pino",
+      "Aileron externo R | Mancal 2 | Suporte fixo",
+      "Aileron externo R | Mancal 2 | Suporte fixo",
+      "Aileron externo R | Mancal 2 | Suporte fixo",
+      "Centro traseiro L | skin",
+      "Centro traseiro L | skin",
+      "Centro traseiro L | skin",
+      "Centro traseiro L | structure",
+      "Centro traseiro L | structure",
+      "Centro traseiro L | structure",
+      "Centro traseiro R | skin",
+      "Centro traseiro R | skin",
+      "Centro traseiro R | skin",
+      "Centro traseiro R | structure",
+      "Centro traseiro R | structure",
+      "Centro traseiro R | structure",
+      "Elevon interno L | Mancal 1 | Bucha Inferior",
+      "Elevon interno L | Mancal 1 | Bucha Inferior",
+      "Elevon interno L | Mancal 1 | Bucha Inferior",
+      "Elevon interno L | Mancal 1 | Bucha Superior",
+      "Elevon interno L | Mancal 1 | Bucha Superior",
+      "Elevon interno L | Mancal 1 | Bucha Superior",
+      "Elevon interno L | Mancal 1 | Pino",
+      "Elevon interno L | Mancal 1 | Pino",
+      "Elevon interno L | Mancal 1 | Pino",
+      "Elevon interno L | Mancal 1 | Suporte fixo",
+      "Elevon interno L | Mancal 1 | Suporte fixo",
+      "Elevon interno L | Mancal 1 | Suporte fixo",
+      "Elevon interno L | Mancal 2 | Bucha Inferior",
+      "Elevon interno L | Mancal 2 | Bucha Inferior",
+      "Elevon interno L | Mancal 2 | Bucha Inferior",
+      "Elevon interno L | Mancal 2 | Bucha Superior",
+      "Elevon interno L | Mancal 2 | Bucha Superior",
+      "Elevon interno L | Mancal 2 | Bucha Superior",
+      "Elevon interno L | Mancal 2 | Pino",
+      "Elevon interno L | Mancal 2 | Pino",
+      "Elevon interno L | Mancal 2 | Pino",
+      "Elevon interno L | Mancal 2 | Suporte fixo",
+      "Elevon interno L | Mancal 2 | Suporte fixo",
+      "Elevon interno L | Mancal 2 | Suporte fixo",
+      "Elevon interno R | Mancal 1 | Bucha Inferior",
+      "Elevon interno R | Mancal 1 | Bucha Inferior",
+      "Elevon interno R | Mancal 1 | Bucha Inferior",
+      "Elevon interno R | Mancal 1 | Bucha Superior",
+      "Elevon interno R | Mancal 1 | Bucha Superior",
+      "Elevon interno R | Mancal 1 | Bucha Superior",
+      "Elevon interno R | Mancal 1 | Pino",
+      "Elevon interno R | Mancal 1 | Pino",
+      "Elevon interno R | Mancal 1 | Pino",
+      "Elevon interno R | Mancal 1 | Suporte fixo",
+      "Elevon interno R | Mancal 1 | Suporte fixo",
+      "Elevon interno R | Mancal 1 | Suporte fixo",
+      "Elevon interno R | Mancal 2 | Bucha Inferior",
+      "Elevon interno R | Mancal 2 | Bucha Inferior",
+      "Elevon interno R | Mancal 2 | Bucha Inferior",
+      "Elevon interno R | Mancal 2 | Bucha Superior",
+      "Elevon interno R | Mancal 2 | Bucha Superior",
+      "Elevon interno R | Mancal 2 | Bucha Superior",
+      "Elevon interno R | Mancal 2 | Pino",
+      "Elevon interno R | Mancal 2 | Pino",
+      "Elevon interno R | Mancal 2 | Pino",
+      "Elevon interno R | Mancal 2 | Suporte fixo",
+      "Elevon interno R | Mancal 2 | Suporte fixo",
+      "Elevon interno R | Mancal 2 | Suporte fixo",
+      "Flap da ponta L | Mancal 1 | Bucha Inferior",
+      "Flap da ponta L | Mancal 1 | Bucha Inferior",
+      "Flap da ponta L | Mancal 1 | Bucha Inferior",
+      "Flap da ponta L | Mancal 1 | Bucha Superior",
+      "Flap da ponta L | Mancal 1 | Bucha Superior",
+      "Flap da ponta L | Mancal 1 | Bucha Superior",
+      "Flap da ponta L | Mancal 1 | Pino",
+      "Flap da ponta L | Mancal 1 | Pino",
+      "Flap da ponta L | Mancal 1 | Pino",
+      "Flap da ponta L | Mancal 1 | Suporte fixo",
+      "Flap da ponta L | Mancal 1 | Suporte fixo",
+      "Flap da ponta L | Mancal 1 | Suporte fixo",
+      "Flap da ponta L | Mancal 2 | Bucha Inferior",
+      "Flap da ponta L | Mancal 2 | Bucha Inferior",
+      "Flap da ponta L | Mancal 2 | Bucha Inferior",
+      "Flap da ponta L | Mancal 2 | Bucha Superior",
+      "Flap da ponta L | Mancal 2 | Bucha Superior",
+      "Flap da ponta L | Mancal 2 | Bucha Superior",
+      "Flap da ponta L | Mancal 2 | Pino",
+      "Flap da ponta L | Mancal 2 | Pino",
+      "Flap da ponta L | Mancal 2 | Pino",
+      "Flap da ponta L | Mancal 2 | Suporte fixo",
+      "Flap da ponta L | Mancal 2 | Suporte fixo",
+      "Flap da ponta L | Mancal 2 | Suporte fixo",
+      "Flap da ponta R | Mancal 1 | Bucha Inferior",
+      "Flap da ponta R | Mancal 1 | Bucha Inferior",
+      "Flap da ponta R | Mancal 1 | Bucha Inferior",
+      "Flap da ponta R | Mancal 1 | Bucha Superior",
+      "Flap da ponta R | Mancal 1 | Bucha Superior",
+      "Flap da ponta R | Mancal 1 | Bucha Superior",
+      "Flap da ponta R | Mancal 1 | Pino",
+      "Flap da ponta R | Mancal 1 | Pino",
+      "Flap da ponta R | Mancal 1 | Pino",
+      "Flap da ponta R | Mancal 1 | Suporte fixo",
+      "Flap da ponta R | Mancal 1 | Suporte fixo",
+      "Flap da ponta R | Mancal 1 | Suporte fixo",
+      "Flap da ponta R | Mancal 2 | Bucha Inferior",
+      "Flap da ponta R | Mancal 2 | Bucha Inferior",
+      "Flap da ponta R | Mancal 2 | Bucha Inferior",
+      "Flap da ponta R | Mancal 2 | Bucha Superior",
+      "Flap da ponta R | Mancal 2 | Bucha Superior",
+      "Flap da ponta R | Mancal 2 | Bucha Superior",
+      "Flap da ponta R | Mancal 2 | Pino",
+      "Flap da ponta R | Mancal 2 | Pino",
+      "Flap da ponta R | Mancal 2 | Pino",
+      "Flap da ponta R | Mancal 2 | Suporte fixo",
+      "Flap da ponta R | Mancal 2 | Suporte fixo",
+      "Flap da ponta R | Mancal 2 | Suporte fixo",
+      "KRB-67A | Aileron externo L | Inferior",
+      "KRB-67A | Aileron externo L | Inferior",
+      "KRB-67A | Aileron externo L | Inferior",
+      "KRB-67A | Aileron externo L | Superior",
+      "KRB-67A | Aileron externo L | Superior",
+      "KRB-67A | Aileron externo L | Superior",
+      "KRB-67A | Aileron externo R | Inferior",
+      "KRB-67A | Aileron externo R | Inferior",
+      "KRB-67A | Aileron externo R | Inferior",
+      "KRB-67A | Aileron externo R | Superior",
+      "KRB-67A | Aileron externo R | Superior",
+      "KRB-67A | Aileron externo R | Superior",
+      "KRB-67A | Asa fixa L | gearbay_L",
+      "KRB-67A | Asa fixa L | gearbay_L",
+      "KRB-67A | Asa fixa L | gearbay_L",
+      "KRB-67A | Asa fixa L | wing1_L",
+      "KRB-67A | Asa fixa L | wing1_L",
+      "KRB-67A | Asa fixa L | wing1_L",
+      "KRB-67A | Asa fixa L | wing2_L",
+      "KRB-67A | Asa fixa L | wing2_L",
+      "KRB-67A | Asa fixa L | wing2_L",
+      "KRB-67A | Asa fixa L | wingtip_L",
+      "KRB-67A | Asa fixa L | wingtip_L",
+      "KRB-67A | Asa fixa L | wingtip_L",
+      "KRB-67A | Asa fixa R | gearbay_R",
+      "KRB-67A | Asa fixa R | gearbay_R",
+      "KRB-67A | Asa fixa R | gearbay_R",
+      "KRB-67A | Asa fixa R | wing1_R",
+      "KRB-67A | Asa fixa R | wing1_R",
+      "KRB-67A | Asa fixa R | wing1_R",
+      "KRB-67A | Asa fixa R | wing2_R",
+      "KRB-67A | Asa fixa R | wing2_R",
+      "KRB-67A | Asa fixa R | wing2_R",
+      "KRB-67A | Asa fixa R | wingtip_R",
+      "KRB-67A | Asa fixa R | wingtip_R",
+      "KRB-67A | Asa fixa R | wingtip_R",
+      "KRB-67A | Base do trilho de ponta L",
+      "KRB-67A | Base do trilho de ponta L",
+      "KRB-67A | Base do trilho de ponta L",
+      "KRB-67A | Base do trilho de ponta R",
+      "KRB-67A | Base do trilho de ponta R",
+      "KRB-67A | Base do trilho de ponta R",
+      "KRB-67A | Elevon interno L | Inferior",
+      "KRB-67A | Elevon interno L | Inferior",
+      "KRB-67A | Elevon interno L | Inferior",
+      "KRB-67A | Elevon interno L | Superior",
+      "KRB-67A | Elevon interno L | Superior",
+      "KRB-67A | Elevon interno L | Superior",
+      "KRB-67A | Elevon interno R | Inferior",
+      "KRB-67A | Elevon interno R | Inferior",
+      "KRB-67A | Elevon interno R | Inferior",
+      "KRB-67A | Elevon interno R | Superior",
+      "KRB-67A | Elevon interno R | Superior",
+      "KRB-67A | Elevon interno R | Superior",
+      "KRB-67A | Flap da ponta L | Inferior",
+      "KRB-67A | Flap da ponta L | Inferior",
+      "KRB-67A | Flap da ponta L | Inferior",
+      "KRB-67A | Flap da ponta L | Superior",
+      "KRB-67A | Flap da ponta L | Superior",
+      "KRB-67A | Flap da ponta L | Superior",
+      "KRB-67A | Flap da ponta R | Inferior",
+      "KRB-67A | Flap da ponta R | Inferior",
+      "KRB-67A | Flap da ponta R | Inferior",
+      "KRB-67A | Flap da ponta R | Superior",
+      "KRB-67A | Flap da ponta R | Superior",
+      "KRB-67A | Flap da ponta R | Superior",
+      "KRB-67A | Slat L | wing1_FL",
+      "KRB-67A | Slat L | wing1_FL",
+      "KRB-67A | Slat L | wing1_FL",
+      "KRB-67A | Slat L | wing2_FL",
+      "KRB-67A | Slat L | wing2_FL",
+      "KRB-67A | Slat L | wing2_FL",
+      "KRB-67A | Slat L | wingtip_L",
+      "KRB-67A | Slat L | wingtip_L",
+      "KRB-67A | Slat L | wingtip_L",
+      "KRB-67A | Slat R | wing1_FR",
+      "KRB-67A | Slat R | wing1_FR",
+      "KRB-67A | Slat R | wing1_FR",
+      "KRB-67A | Slat R | wing2_FR",
+      "KRB-67A | Slat R | wing2_FR",
+      "KRB-67A | Slat R | wing2_FR",
+      "KRB-67A | Slat R | wingtip_R",
+      "KRB-67A | Slat R | wingtip_R",
+      "KRB-67A | Slat R | wingtip_R",
+      "Painel externo L | skin",
+      "Painel externo L | skin",
+      "Painel externo L | skin",
+      "Painel externo L | slat",
+      "Painel externo L | slat",
+      "Painel externo L | slat",
+      "Painel externo L | structure",
+      "Painel externo L | structure",
+      "Painel externo L | structure",
+      "Painel externo R | skin",
+      "Painel externo R | skin",
+      "Painel externo R | skin",
+      "Painel externo R | slat",
+      "Painel externo R | slat",
+      "Painel externo R | slat",
+      "Painel externo R | structure",
+      "Painel externo R | structure",
+      "Painel externo R | structure",
+      "gearbay_L | Nervura da raiz",
+      "gearbay_L | Nervura da raiz",
+      "gearbay_L | Nervura da raiz",
+      "gearbay_R | Nervura da raiz",
+      "gearbay_R | Nervura da raiz",
+      "gearbay_R | Nervura da raiz",
+      "wing1_L | Longarinas, nervuras e canal interno",
+      "wing1_L | Longarinas, nervuras e canal interno",
+      "wing1_L | Longarinas, nervuras e canal interno",
+      "wing1_R | Longarinas, nervuras e canal interno",
+      "wing1_R | Longarinas, nervuras e canal interno",
+      "wing1_R | Longarinas, nervuras e canal interno",
+      "wing2_L | Longarinas, nervuras e canal interno",
+      "wing2_L | Longarinas, nervuras e canal interno",
+      "wing2_L | Longarinas, nervuras e canal interno",
+      "wing2_R | Longarinas, nervuras e canal interno",
+      "wing2_R | Longarinas, nervuras e canal interno",
+      "wing2_R | Longarinas, nervuras e canal interno",
+      "wingtip_L | Longarinas, nervuras e canal interno",
+      "wingtip_L | Longarinas, nervuras e canal interno",
+      "wingtip_L | Longarinas, nervuras e canal interno",
+      "wingtip_R | Longarinas, nervuras e canal interno",
+      "wingtip_R | Longarinas, nervuras e canal interno",
+      "wingtip_R | Longarinas, nervuras e canal interno"
+    ],
+    "edits": [
+      {
+        "part": "KRB-67A | Trilho de ponta L",
+        "source": "@AAM2_single",
+        "anchors": 848,
+        "moved": 848,
+        "donor_faces": 648,
+        "new_faces": 0
+      },
+      {
+        "part": "KRB-67A | Trilho de ponta R",
+        "source": "@AAM2_single",
+        "anchors": 848,
+        "moved": 848,
+        "donor_faces": 648,
+        "new_faces": 0
+      },
+      {
+        "part": "gearDoor_L",
+        "source": "gearDoor_L",
+        "anchors": 146,
+        "moved": 0,
+        "donor_faces": 212,
+        "new_faces": 0
+      },
+      {
+        "part": "gearDoor_LL",
+        "source": "gearDoor_LL",
+        "anchors": 112,
+        "moved": 75,
+        "donor_faces": 146,
+        "new_faces": 0
+      },
+      {
+        "part": "gearDoor_R",
+        "source": "gearDoor_R",
+        "anchors": 147,
+        "moved": 0,
+        "donor_faces": 212,
+        "new_faces": 0
+      },
+      {
+        "part": "gearDoor_RR",
+        "source": "gearDoor_RR",
+        "anchors": 112,
+        "moved": 75,
+        "donor_faces": 146,
+        "new_faces": 0
+      },
+      {
+        "part": "gearbay_L",
+        "source": "gearbay_L",
+        "anchors": 3981,
+        "moved": 164,
+        "donor_faces": 3312,
+        "new_faces": 49
+      },
+      {
+        "part": "gearbay_R",
+        "source": "gearbay_R",
+        "anchors": 3983,
+        "moved": 167,
+        "donor_faces": 3313,
+        "new_faces": 48
+      },
+      {
+        "part": "intake_L",
+        "source": "intake_L",
+        "anchors": 2864,
+        "moved": 30,
+        "donor_faces": 4013,
+        "new_faces": 7
+      },
+      {
+        "part": "intake_R",
+        "source": "intake_R",
+        "anchors": 2864,
+        "moved": 30,
+        "donor_faces": 4015,
+        "new_faces": 5
+      },
+      {
+        "part": "tail_L",
+        "source": "tail_L",
+        "anchors": 1239,
+        "moved": 102,
+        "donor_faces": 1254,
+        "new_faces": 54
+      },
+      {
+        "part": "tail_R",
+        "source": "tail_R",
+        "anchors": 1239,
+        "moved": 102,
+        "donor_faces": 1262,
+        "new_faces": 46
+      },
+      {
+        "part": "wingRoot_L",
+        "source": "wingRoot_L",
+        "anchors": 1868,
+        "moved": 292,
+        "donor_faces": 1695,
+        "new_faces": 147
+      },
+      {
+        "part": "wingRoot_R",
+        "source": "wingRoot_R",
+        "anchors": 1866,
+        "moved": 292,
+        "donor_faces": 1685,
+        "new_faces": 155
+      }
+    ],
+    "procedural": [
+      "01 L | Pilone",
+      "01 R | Pilone",
+      "02 L | Pilone",
+      "02 R | Pilone",
+      "03 L | Pilone",
+      "03 R | Pilone",
+      "04 L | Pilone",
+      "04 R | Pilone"
+    ]
+  },
+  "x2.wing": {
+    "layouts": 47,
+    "authored": [
+      {
+        "label": "X | Raiz posterior R",
+        "owner": "wing1_R",
+        "mode": "fixed",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Ombro R",
+        "owner": "wing1_R",
+        "mode": "fixed",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 01 R +",
+        "owner": "wing1_R",
+        "mode": "levconLip",
+        "vertices": 152,
+        "layout": 2
+      },
+      {
+        "label": "X | Raiz 01 R -",
+        "owner": "wing1_R",
+        "mode": "levconLip",
+        "vertices": 152,
+        "layout": 2
+      },
+      {
+        "label": "X | Raiz 02 R +",
+        "owner": "wing1_R",
+        "mode": "levconLip",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 02 R -",
+        "owner": "wing1_R",
+        "mode": "levconLip",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 03 R +",
+        "owner": "wing1_R",
+        "mode": "levconLip",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 03 R -",
+        "owner": "wing1_R",
+        "mode": "levconLip",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 04 R +",
+        "owner": "wing1_R",
+        "mode": "levconLip",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 04 R -",
+        "owner": "wing1_R",
+        "mode": "levconLip",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 05 R +",
+        "owner": "wing1_R",
+        "mode": "levconLip",
+        "vertices": 184,
+        "layout": 3
+      },
+      {
+        "label": "X | Raiz 05 R -",
+        "owner": "wing1_R",
+        "mode": "levconLip",
+        "vertices": 180,
+        "layout": 4
+      },
+      {
+        "label": "X | Raiz 06 R +",
+        "owner": "wing1_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Raiz 06 R -",
+        "owner": "wing1_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Frente 01 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Frente 01 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Frente 02 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Frente 02 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Frente 03 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Frente 03 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Frente 04 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Frente 04 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Frente 05 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Frente 05 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Frente 06 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Frente 06 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Frente 07 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Frente 07 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Frente 08 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Frente 08 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Frente 09 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Frente 09 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Frente 10 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Frente 10 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Frente 11 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Frente 11 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Lateral 01 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 01 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 02 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 02 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 03 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 03 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 04 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 04 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 05 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 05 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 06 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Lateral 06 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Lateral 07 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Lateral 07 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Lateral 08 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Lateral 08 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 09 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 5
+      },
+      {
+        "label": "X | Lateral 09 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Lateral 10 R +",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 10 R -",
+        "owner": "wing2_R",
+        "mode": "seal",
+        "vertices": 52,
+        "layout": 6
+      },
+      {
+        "label": "X | Raiz posterior L",
+        "owner": "wing1_L",
+        "mode": "fixed",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Ombro L",
+        "owner": "wing1_L",
+        "mode": "fixed",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 01 L +",
+        "owner": "wing1_L",
+        "mode": "levconLip",
+        "vertices": 152,
+        "layout": 2
+      },
+      {
+        "label": "X | Raiz 01 L -",
+        "owner": "wing1_L",
+        "mode": "levconLip",
+        "vertices": 152,
+        "layout": 2
+      },
+      {
+        "label": "X | Raiz 02 L +",
+        "owner": "wing1_L",
+        "mode": "levconLip",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 02 L -",
+        "owner": "wing1_L",
+        "mode": "levconLip",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 03 L +",
+        "owner": "wing1_L",
+        "mode": "levconLip",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 03 L -",
+        "owner": "wing1_L",
+        "mode": "levconLip",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 04 L +",
+        "owner": "wing1_L",
+        "mode": "levconLip",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 04 L -",
+        "owner": "wing1_L",
+        "mode": "levconLip",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 05 L +",
+        "owner": "wing1_L",
+        "mode": "levconLip",
+        "vertices": 184,
+        "layout": 3
+      },
+      {
+        "label": "X | Raiz 05 L -",
+        "owner": "wing1_L",
+        "mode": "levconLip",
+        "vertices": 184,
+        "layout": 3
+      },
+      {
+        "label": "X | Raiz 06 L +",
+        "owner": "wing1_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz 06 L -",
+        "owner": "wing1_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 01 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 01 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 02 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 02 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 03 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 03 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 04 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 04 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 05 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 05 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 06 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 06 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 07 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 07 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 08 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 08 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 09 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 09 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 10 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 10 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 11 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Frente 11 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 01 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 01 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 02 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 02 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 03 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 03 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 04 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 04 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 05 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 05 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 06 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 06 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 07 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 07 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 08 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 08 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 09 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 09 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 10 L +",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Lateral 10 L -",
+        "owner": "wing2_L",
+        "mode": "seal",
+        "vertices": 56,
+        "layout": 1
+      },
+      {
+        "label": "X | Raiz fixa R",
+        "owner": "wing1_R",
+        "mode": "levcon",
+        "vertices": 213,
+        "layout": 7
+      },
+      {
+        "label": "X | Canto fixo R",
+        "owner": "wing2_R",
+        "mode": "fixed",
+        "vertices": 148,
+        "layout": 8
+      },
+      {
+        "label": "X | Dentro R",
+        "owner": "wing1_R",
+        "mode": "levcon",
+        "vertices": 324,
+        "layout": 9
+      },
+      {
+        "label": "X | Fora R",
+        "owner": "wing2_R",
+        "mode": "fixed",
+        "vertices": 264,
+        "layout": 10
+      },
+      {
+        "label": "X | Elevon R",
+        "owner": "flap_R",
+        "mode": "elevon",
+        "vertices": 140,
+        "layout": 11
+      },
+      {
+        "label": "X | Raiz fixa R.001",
+        "owner": "wing1_R",
+        "mode": "levcon",
+        "vertices": 239,
+        "layout": 12
+      },
+      {
+        "label": "X | Canto fixo R.001",
+        "owner": "wing2_R",
+        "mode": "fixed",
+        "vertices": 148,
+        "layout": 13
+      },
+      {
+        "label": "X | Dentro R.001",
+        "owner": "wing1_R",
+        "mode": "levcon",
+        "vertices": 350,
+        "layout": 14
+      },
+      {
+        "label": "X | Fora R.001",
+        "owner": "wing2_R",
+        "mode": "fixed",
+        "vertices": 264,
+        "layout": 15
+      },
+      {
+        "label": "X | Elevon R.001",
+        "owner": "flap_R",
+        "mode": "elevon",
+        "vertices": 140,
+        "layout": 16
+      },
+      {
+        "label": "X | Canto fixo R.002",
+        "owner": "wing2_R",
+        "mode": "fixed",
+        "vertices": 80,
+        "layout": 17
+      },
+      {
+        "label": "X | Elevon R.002",
+        "owner": "flap_R",
+        "mode": "elevon",
+        "vertices": 346,
+        "layout": 18
+      },
+      {
+        "label": "X | Canto fixo R.003",
+        "owner": "wing2_R",
+        "mode": "fixed",
+        "vertices": 84,
+        "layout": 19
+      },
+      {
+        "label": "X | Elevon R.003",
+        "owner": "flap_R",
+        "mode": "elevon",
+        "vertices": 358,
+        "layout": 20
+      },
+      {
+        "label": "X | Raiz fixa L",
+        "owner": "wing1_L",
+        "mode": "levcon",
+        "vertices": 212,
+        "layout": 21
+      },
+      {
+        "label": "X | Canto fixo L",
+        "owner": "wing2_L",
+        "mode": "fixed",
+        "vertices": 148,
+        "layout": 13
+      },
+      {
+        "label": "X | Dentro L",
+        "owner": "wing1_L",
+        "mode": "levcon",
+        "vertices": 324,
+        "layout": 22
+      },
+      {
+        "label": "X | Fora L",
+        "owner": "wing2_L",
+        "mode": "fixed",
+        "vertices": 264,
+        "layout": 15
+      },
+      {
+        "label": "X | Elevon L",
+        "owner": "flap_L",
+        "mode": "elevon",
+        "vertices": 140,
+        "layout": 23
+      },
+      {
+        "label": "X | Raiz fixa L.001",
+        "owner": "wing1_L",
+        "mode": "levcon",
+        "vertices": 239,
+        "layout": 24
+      },
+      {
+        "label": "X | Canto fixo L.001",
+        "owner": "wing2_L",
+        "mode": "fixed",
+        "vertices": 148,
+        "layout": 8
+      },
+      {
+        "label": "X | Dentro L.001",
+        "owner": "wing1_L",
+        "mode": "levcon",
+        "vertices": 350,
+        "layout": 25
+      },
+      {
+        "label": "X | Fora L.001",
+        "owner": "wing2_L",
+        "mode": "fixed",
+        "vertices": 264,
+        "layout": 10
+      },
+      {
+        "label": "X | Elevon L.001",
+        "owner": "flap_L",
+        "mode": "elevon",
+        "vertices": 140,
+        "layout": 26
+      },
+      {
+        "label": "X | Canto fixo L.002",
+        "owner": "wing2_L",
+        "mode": "fixed",
+        "vertices": 78,
+        "layout": 27
+      },
+      {
+        "label": "X | Elevon L.002",
+        "owner": "flap_L",
+        "mode": "elevon",
+        "vertices": 337,
+        "layout": 28
+      },
+      {
+        "label": "X | Canto fixo L.003",
+        "owner": "wing2_L",
+        "mode": "fixed",
+        "vertices": 82,
+        "layout": 29
+      },
+      {
+        "label": "X | Elevon L.003",
+        "owner": "flap_L",
+        "mode": "elevon",
+        "vertices": 336,
+        "layout": 30
+      },
+      {
+        "label": "X | Painel retr\u00e1til R",
+        "owner": "wingtip_R",
+        "mode": "sweep",
+        "vertices": 980,
+        "layout": 31
+      },
+      {
+        "label": "X | Flaperon R",
+        "owner": "wingtip_R",
+        "mode": "flaperon",
+        "vertices": 151,
+        "layout": 32
+      },
+      {
+        "label": "X | Aileron R",
+        "owner": "aileron_R",
+        "mode": "aileron",
+        "vertices": 146,
+        "layout": 33
+      },
+      {
+        "label": "X | Slat 01 R",
+        "owner": "wingtip_R",
+        "mode": "slat",
+        "vertices": 158,
+        "layout": 34
+      },
+      {
+        "label": "X | Slat 02 R",
+        "owner": "wingtip_R",
+        "mode": "slat",
+        "vertices": 138,
+        "layout": 35
+      },
+      {
+        "label": "X | Slat 03 R",
+        "owner": "wingtip_R",
+        "mode": "slat",
+        "vertices": 136,
+        "layout": 36
+      },
+      {
+        "label": "X | Painel retr\u00e1til L",
+        "owner": "wingtip_L",
+        "mode": "sweep",
+        "vertices": 985,
+        "layout": 37
+      },
+      {
+        "label": "X | Flaperon L",
+        "owner": "wingtip_L",
+        "mode": "flaperon",
+        "vertices": 150,
+        "layout": 38
+      },
+      {
+        "label": "X | Aileron L",
+        "owner": "aileron_L",
+        "mode": "aileron",
+        "vertices": 144,
+        "layout": 39
+      },
+      {
+        "label": "X | Slat 01 L",
+        "owner": "wingtip_L",
+        "mode": "slat",
+        "vertices": 160,
+        "layout": 40
+      },
+      {
+        "label": "X | Slat 02 L",
+        "owner": "wingtip_L",
+        "mode": "slat",
+        "vertices": 140,
+        "layout": 41
+      },
+      {
+        "label": "X | Slat 03 L",
+        "owner": "wingtip_L",
+        "mode": "slat",
+        "vertices": 135,
+        "layout": 42
+      },
+      {
+        "label": "X | Ombreira R",
+        "owner": "wingRoot_R",
+        "mode": "fixed",
+        "vertices": 119,
+        "layout": 43
+      },
+      {
+        "label": "X | Plano frontal R",
+        "owner": "wingRoot_R",
+        "mode": "canard",
+        "vertices": 292,
+        "layout": 44
+      },
+      {
+        "label": "X | Ombreira L",
+        "owner": "wingRoot_L",
+        "mode": "fixed",
+        "vertices": 119,
+        "layout": 45
+      },
+      {
+        "label": "X | Plano frontal L",
+        "owner": "wingRoot_L",
+        "mode": "canard",
+        "vertices": 286,
+        "layout": 46
+      },
+      {
+        "label": "X | Estrutura R",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.001",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.002",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.003",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.004",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.005",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.006",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.007",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.008",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.009",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.010",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.011",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.012",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.013",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.014",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.015",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.016",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.017",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.018",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.019",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.020",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura R.021",
+        "owner": "wing1_R",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.001",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.002",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.003",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.004",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.005",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.006",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.007",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.008",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.009",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.010",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.011",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.012",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.013",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.014",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.015",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.016",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.017",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.018",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.019",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.020",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      },
+      {
+        "label": "X | Estrutura L.021",
+        "owner": "wing1_L",
+        "mode": "spar",
+        "vertices": 24,
+        "layout": 0
+      }
+    ]
+  }
+}

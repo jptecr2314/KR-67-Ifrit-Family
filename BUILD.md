@@ -1,4 +1,4 @@
-# Building the v0.1.11 plugins
+# Building the v0.1.12 plugins
 
 Use PowerShell 7 on Windows, Nuclear Option 0.35 with BepInEx 5, and csc.exe from Microsoft.Net.Compilers.Toolset 4.8.0 (net472). Set $game to the game directory, $csc to the compiler executable and $out to an empty folder outside the game. Run the following from the source root.
 
@@ -12,4 +12,4 @@ These scripts build the four DLLs. Extract the matching main ZIP into a staging 
 
 Keep `assets/fs20-vapor/Fs20Vapor.bundle` in the exported tree. The NGAD build embeds this shader in the family assembly that supplies the aircraft selector. No separate FS-20 installation is required.
 
-The NGAD build also compiles the KR-67Z. Keep the X2 and EKT folders under `Krb67a` and the matching tandem meshes under both `Krb67a` and `Kr67B`. All peers need the same four plugins and assets so they register the same aircraft in the same order.
+The NGAD build also compiles the KR-67Z. Keep the X2 and EKT folders under `Krb67a` and the single tandem.parts and cabin atlas under `Kr67B`. All peers need the same four plugins and assets so they register the same aircraft in the same order.

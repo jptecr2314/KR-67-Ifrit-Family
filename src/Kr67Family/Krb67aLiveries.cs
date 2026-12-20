@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -16,13 +17,25 @@ namespace Japensou.NuclearOption.Kr67Family
         private const string ProviderId = "KRB67A.Liveries";
         private readonly Dictionary<Texture, Texture2D> wings = new Dictionary<Texture, Texture2D>();
         private readonly ResourceLocationMap locations = new ResourceLocationMap(ProviderId, 4);
-        private readonly List<(AircraftParameters.Livery livery, string coalition, Texture2D wing)> schemes =
-            new List<(AircraftParameters.Livery, string, Texture2D)>();
-        private readonly string insigniaPath;
+        private sealed class Scheme
+        {
+            internal AircraftParameters.Livery livery;
+            internal string coalition, key;
+            internal Sprite insignia;
+            internal int references;
+            internal float lastUsed;
+            internal Texture2D wing;
+            internal LiveryData data;
+            internal Krb67aLiveries owner;
+        }
+        private readonly List<Scheme> schemes = new List<Scheme>();
+        private readonly string insigniaPath, directory, prefix;
         internal Texture2D DefaultWing { get; }
 
         internal Krb67aLiveries(string directory, Func<string, bool, bool, Texture2D> load, List<Object> resources, bool x2 = false, string model = null)
         {
+            this.directory = directory;
+            prefix = model=="EKT" ? "EKT " : x2 ? "X2 " : "KRB-67A ";
             insigniaPath = Path.Combine(directory, "liveries", "insignia.bin");
             if (model == "EKT")
             {
@@ -41,23 +54,49 @@ namespace Japensou.NuclearOption.Kr67Family
                 Add("bdf-vigia", "BDF | Vigia", "Boscali", "a92ac6aba9f345718b68a41067aabc03", .44f, new Color32(166, 177, 181, 255));
                 Add("pala-estepe", "PALA | Estepe", "Primeva", "a92ac6aba9f345718b68a41067aabc04", .35f, new Color32(105, 112, 78, 255));
             }
-            DefaultWing = schemes[0].wing;
+            DefaultWing = load("liveries/" + schemes[0].key + "-wing", false, true);
+            resources.Add(DefaultWing);
+            schemes[0].wing = DefaultWing;
+            resources.Add(Resolve(schemes[0]).Texture);
 
             void Add(string key, string label, string coalition, string guid, float glossiness, Color32 color)
             {
-                var body = load("liveries/" + key + "-body", false, false);
-                resources.Add(body);
-                var wing = load("liveries/" + key + "-wing", false, true);
-                resources.Add(wing);
                 var livery = ScriptableObject.CreateInstance<LiveryData>();
                 resources.Add(livery);
                 livery.name = (model != null ? "KR-67" + model + " | " : x2 ? "KR-67-X2 | " : "KRB-67A | ") + label;
-                livery.Texture = body;
                 livery.Glossiness = glossiness;
                 livery.Colors = new[] { new LiveryData.TextureColor { Color = color, Count = 1 } };
-                wings.Add(body, wing);
-                locations.Add(guid, new ResourceLocationBase(guid, guid, ProviderId, typeof(LiveryData)) { Data = livery });
-                schemes.Add((new AircraftParameters.Livery { name = label, assetReference = new AssetReferenceLiveryData(guid) }, coalition, wing));
+                var scheme = new Scheme {key = key, coalition = coalition, data = livery, owner = this,
+                    livery = new AircraftParameters.Livery { name = label, assetReference = new AssetReferenceLiveryData(guid) }};
+                locations.Add(guid, new ResourceLocationBase(guid, guid, ProviderId, typeof(LiveryData)) { Data = scheme });
+                schemes.Add(scheme);
+            }
+        }
+
+        // One immutable pair per requested scheme. Resolve on the Unity thread
+        // because this also paints the installed coalition sprite into the wing.
+        private LiveryData Resolve(Scheme scheme, byte[][] files = null)
+        {
+            if (scheme.data.Texture && scheme.wing) return scheme.data;
+            Texture2D body = null, wing = null;
+            try
+            {
+                body = IfritTexture.Load(directory, "liveries/" + scheme.key + "-body", prefix, false, false, files?[0]);
+                if (!scheme.wing)
+                {
+                    wing = IfritTexture.Load(directory, "liveries/" + scheme.key + "-wing", prefix, false, true, files?[1]);
+                    PaintInsignia(wing, ReadInsignia(scheme.insignia), scheme.insignia.name);
+                    scheme.wing = wing;
+                }
+                wings.Add(body,scheme.wing);
+                scheme.data.Texture = body;
+                return scheme.data;
+            }
+            catch
+            {
+                if (body) Object.Destroy(body);
+                if (wing) { scheme.wing = null; Object.Destroy(wing); }
+                throw;
             }
         }
 
@@ -68,11 +107,11 @@ namespace Japensou.NuclearOption.Kr67Family
                 var faction = FindCoalition(group.Key);
                 var sprite = faction.factionColorLogo;
                 if (!sprite) throw new InvalidDataException("A KRB-67A coalition has no native color insignia: " + group.Key);
-                var ink = ReadInsignia(sprite);
                 foreach (var scheme in group)
                 {
                     scheme.livery.faction = faction;
-                    PaintInsignia(scheme.wing, ink, sprite.name);
+                    scheme.insignia = sprite;
+                    if (scheme.wing) PaintInsignia(scheme.wing, ReadInsignia(sprite), sprite.name);
                 }
             }
 
@@ -167,12 +206,73 @@ namespace Japensou.NuclearOption.Kr67Family
             }
         }
 
+        internal void Collect(float now, HashSet<Texture> visible)
+        {
+            foreach (var s in schemes)
+            {
+                if (!s.wing || s.wing == DefaultWing) continue;
+                if (s.references > 0 || visible.Contains(s.wing)) { s.lastUsed = now; continue; }
+                if (now - s.lastUsed < 15f) continue;
+                wings.Remove(s.data.Texture);
+                Object.Destroy(s.data.Texture);
+                Object.Destroy(s.wing);
+                s.wing = null;
+                s.data.Texture = null;
+            }
+        }
+
         private sealed class PaintProvider : ResourceProviderBase
         {
             public override string ProviderId => Krb67aLiveries.ProviderId;
             public override Type GetDefaultType(IResourceLocation location) => typeof(LiveryData);
-            public override void Provide(ProvideHandle handle) => handle.Complete((LiveryData)handle.Location.Data, true, null);
-            public override void Release(IResourceLocation location, object asset) { }
+
+            public override void Provide(ProvideHandle handle)
+            {
+                var scheme = (Scheme)handle.Location.Data;
+                scheme.references++;
+                Task<byte[][]> pending = null;
+                bool complete = false;
+                bool Finish()
+                {
+                    if (complete) return true;
+                    complete = true;
+                    LiveryData data;
+                    try
+                    {
+                        var files = pending == null ? null : pending.GetAwaiter().GetResult();
+                        data = scheme.owner.Resolve(scheme, files);
+                    }
+                    catch (Exception error)
+                    {
+                        scheme.references--;
+                        Debug.LogException(error);
+                        handle.Complete<LiveryData>(null, false, error);
+                        return true;
+                    }
+                    handle.Complete(data, true, null);
+                    return true;
+                }
+                if (scheme.data.Texture && scheme.wing) { Finish(); return; }
+
+                // File I/O can run off-thread. Unity texture uploads and the
+                // faction sprite stamp must stay on the calling Unity thread.
+                string path = Path.Combine(scheme.owner.directory,"liveries",scheme.key);
+                pending = Task.Run(() => new[] {File.ReadAllBytes(path+"-body.bc7"), File.ReadAllBytes(path+"-wing.png")});
+                handle.SetWaitForCompletionCallback(Finish);
+                Krb67aPlugin.RunPaintLoad(Wait());
+                System.Collections.IEnumerator Wait()
+                {
+                    while (!complete && !pending.IsCompleted) yield return null;
+                    if (!complete) Finish();
+                }
+            }
+            public override void Release(IResourceLocation location, object asset)
+            {
+                var scheme = (Scheme)location.Data;
+                if (scheme.references <= 0) return;
+                scheme.references--;
+                scheme.lastUsed = Time.realtimeSinceStartup;
+            }
         }
     }
 }

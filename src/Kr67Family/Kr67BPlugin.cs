@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 
 namespace Japensou.NuclearOption.Kr67Family
 {
-    [BepInPlugin("jp.kr67ifritfamily.tandem", "KR-67B Ifrit", "0.1.18")]
+    [BepInPlugin("jp.kr67ifritfamily.tandem", "KR-67B Ifrit", "0.1.19")]
     [BepInDependency("com.nikkorap.blueprinter")]
     public sealed class Kr67BPlugin : BaseUnityPlugin
     {
@@ -75,7 +75,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 var prefab = Instantiate(donor.unitPrefab, holder.transform, false);
                 var aircraft = prefab.GetComponent<Aircraft>();
                 var directory = Path.GetDirectoryName(Info.Location);
-                using (var input = new BinaryReader(File.OpenRead(Path.Combine(directory, "tandem.mesh"))))
+                using (var input = IfritRecipe.Open(directory, "tandem"))
                     Kr67BVisual.Assemble(aircraft, input, resources, directory);
 
                 Kr67Loadouts.Adapt(parameters, preset => Kr67BStores.Normalize(aircraft, preset));

@@ -13,7 +13,7 @@ using Object = UnityEngine.Object;
 
 namespace Japensou.NuclearOption.Kr67Family
 {
-    [BepInPlugin("jp.kr67ifritfamily.ngad", "KR-67 NGAD", "0.2.21")]
+    [BepInPlugin("jp.kr67ifritfamily.ngad", "KR-67 NGAD", "0.2.22")]
     [BepInDependency("com.nikkorap.blueprinter")]
     [BepInDependency(IfritFcs, BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class Kr67NgadPlugin : BaseUnityPlugin
@@ -253,7 +253,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 }
             }
 
-            using (var file = new BinaryReader(File.OpenRead(Path.Combine(DirectoryPath, "ngad.mesh"))))
+            using (var file = IfritRecipe.Open(DirectoryPath, "ngad"))
             {
                 if (file.ReadUInt32() != 0x32304e4b) throw new InvalidDataException("Unknown NGAD mesh format.");
                 var count = file.ReadInt32();
