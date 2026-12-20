@@ -1,27 +1,17 @@
-# KR-67 Ifrit Family v0.1.10 checks
+# KR-67 Ifrit Family v0.1.11 checks
 
-## Cold Front · Steam build 27516728
+## WSO view in Cold Front
 
-The offline test profile used BepInEx 5.4.23.6, Blueprinter 2.2.0, the release package and private measurement plugins. Only Krb67a.dll, README.md and meta.json changed in the installer.
+The test used the release ZIP on Steam build 27525286 with BepInEx 5.4.23.6 and Blueprinter 2.2.0. A private test plugin entered the rear camera through the mod's internal method during offline Free Flight - Heartland. An AI pilot flew each aircraft. The plugin checked for lit pixels in each instrument, saved cockpit views and recorded Unity logs. The test plugin is excluded from the download.
 
-## EKT
-
-In simplified physics, the game transforms the point of lift relative to each surface's lift transform. The EKT supplied offsets relative to the part instead. For example, the left canard's neutral point landed on the right at x = +0.53 m, z = 11.32 m. It belongs at x = -1.73 m, z = 5.99 m. The fix provides the offset for the correct frame and retains the part-relative arm used by the full-physics job.
-
-Two Free Flight - Heartland runs used four unarmed EKT aircraft and four stock Ifrits each. Positions were exchanged on the second run. The same two runs on v0.1.9 produced six EKT ejections in 36 seconds. Flight paths vary between runs. The sample is too small to estimate a failure rate.
-
-| Package | Starting positions | EKT active at 36 s | Stock active at 36 s | EKT minimum speed through 32 s |
+| Aircraft | View | Window | Rear displays lit | Render pass errors |
 | --- | --- | --- | --- | --- |
-| 0.1.9 | Original | 2/4 | 4/4 | 33.27 m/s |
-| 0.1.9 | Swapped | 0/4 | 4/4 | 33.29 m/s |
-| 0.1.10 | Original | 4/4 | 4/4 | 158.02 m/s |
-| 0.1.10 | Swapped | 4/4 | 3/4 | 158.89 m/s |
+| KR-67B | Bank and side view | 1920 × 1080 | 3/3 | 0 |
+| KR-67B | Low altitude | 1280 × 720 | 3/3 | 0 |
+| KR-67B, KRB-67B, KR-67-X2 | Airborne | 1920 × 1080 | 9/9 | 0 |
 
-The stock Ifrit uses the original flight model. One stock AI pilot ejected in the swapped run. A stock aircraft also became disabled in an earlier mixed-package run with v0.1.9. Neither case proves a separate cause. No flight control changes were applied to stock aircraft.
+On v0.1.10 the KR-67B bank test produced 11 size mismatches and 11 failed render pass endings. Parts of the outside view went dark while the instruments stayed lit. The same test on v0.1.11 showed the terrain again. The shared display texture now fits inside the game window at the original 15:16 ratio. It uses 1005 × 1072 pixels at 1080p and 675 × 720 pixels at 720p, capped at 1920 × 2048.
 
-## Regression checks
+## Scope
 
-- A saved nine-aircraft editor mission was reopened in two processes, played and restarted. The armed EKT flew as an AI aircraft and in a separate player slot assigned in memory. Each run sampled the aircraft after 4 and 13 seconds and again after restart. Both runs used full physics on the EKT. The other variants and the original Ifrit retained their identities.
-- A partial impact on each outer wing panel and tip of the NG and X2 left it attached with 65 HP. Follow-up destructive impacts registered separation on the affected side in all eight cases.
-- The X2 spawned folded in R1, R2 and R3 aboard the Hyperion. The test covers taxi and the start of automatic wing opening. Catapult launch was outside its scope.
-- The earlier X2 local UDP reconnect test ran on Steam build 27504219. Multiplayer, replication of wing damage, long-duration AI flights and all controller bindings were outside this release check. NG roll reversals and Z approaches retain their earlier handling limits.
+The installer changes Kr67B.dll, Krb67a.dll, README.md and meta.json. This check covers the rear view in D3D11. It does not test joining a live crew, switching resolutions in flight, other graphics APIs or long sessions. The previous [EKT flight, editor, Hyperion and damage tests](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.10/QA.md) used an earlier game build.

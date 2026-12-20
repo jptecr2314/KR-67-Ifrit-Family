@@ -721,7 +721,8 @@ namespace Japensou.NuclearOption.Kr67Family
                 windows[i].localScale = new Vector3(1f, height / windows[i].sizeDelta.y, 1f);
             }
 
-            Texture = new RenderTexture(1920, 2048, 24, RenderTextureFormat.ARGB32)
+            int scale = AtlasScale();
+            Texture = new RenderTexture(15 * scale, 16 * scale, 24, RenderTextureFormat.ARGB32)
             {
                 name = "KR-67 rear MFDs / native SDF",
                 filterMode = FilterMode.Trilinear,
@@ -785,9 +786,26 @@ namespace Japensou.NuclearOption.Kr67Family
             groups.Add((screen, bounds), group);
         }
 
+        // Cold Front shares render targets with the main camera. An oversized
+        // auxiliary pass can break the sky pass for the rest of the session.
+        // Keep the native 15:16 atlas and all three UV windows unchanged.
+        private static int AtlasScale() => Mathf.Clamp(Mathf.Min(
+            UnityEngine.Screen.width / 15, UnityEngine.Screen.height / 16), 1, 128);
+
         internal void Commit()
         {
             foreach (var entry in groups.Values) entry.End();
+            int scale = AtlasScale();
+            if (Texture.height != 16 * scale)
+            {
+                // Keep the same texture instance referenced by the screen materials.
+                camera.targetTexture = null;
+                Texture.Release();
+                Texture.width = 15 * scale;
+                Texture.height = 16 * scale;
+                Texture.Create();
+                camera.targetTexture = Texture;
+            }
             Canvas.ForceUpdateCanvases();
             camera.Render();
             // URP may leave the lower levels stale for a manually rendered
