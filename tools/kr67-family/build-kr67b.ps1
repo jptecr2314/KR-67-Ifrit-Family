@@ -1,4 +1,5 @@
 param(
+    [string]$AssetRoot = $env:KR67_ASSET_ROOT,
     [Parameter(Mandatory)][string]$Runtime,
     [Parameter(Mandatory)][string]$Output,
     [Parameter(Mandatory)][string]$Compiler
@@ -17,6 +18,9 @@ $sources = @('IfritSource.cs','IfritRecipe.cs','Kr67Loadouts.cs','Kr67BPlugin.cs
 . "$PSScriptRoot/multicrew/embedded-inputs.ps1"
 $crewInputs = Get-Kr67CrewBuildInputs $repo $managed
 New-Item -ItemType Directory -Force -Path $plugin | Out-Null
-& $Compiler /noconfig /nologo /target:library /langversion:latest /nostdlib+ /deterministic+ @references "/out:$plugin/Kr67B.dll" @sources @crewInputs
+. "$PSScriptRoot/ifrit-resources.ps1"
+$inputs = @(Get-IfritInputs $AssetRoot 'Kr67B')
+if ($inputs.Count -ne 2) { throw 'Incomplete Ifrit inputs' }
+& $Compiler /noconfig /nologo /target:library /langversion:latest /nostdlib+ /deterministic+ @references @inputs "/out:$plugin/Kr67B.dll" @sources @crewInputs
 if ($LASTEXITCODE -ne 0) { throw 'KR-67B plugin compilation failed.' }
 Get-FileHash -LiteralPath "$plugin/Kr67B.dll"

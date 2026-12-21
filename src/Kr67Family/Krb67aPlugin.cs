@@ -93,21 +93,19 @@ namespace Japensou.NuclearOption.Kr67Family
             try
             {
                 if (!plugin.variant) plugin.variant = plugin.RegisterVariant(__0, false);
-                if (!plugin.tandem && File.Exists(Path.Combine(IfritRecipe.Cabin(Path.GetDirectoryName(plugin.Info.Location)), "tandem.parts")))
+                if (!plugin.tandem)
                     plugin.tandem = plugin.RegisterVariant(__0, true);
             }
             catch (Exception error) { plugin.Logger.LogError(error); }
             try
             {
-                var path = Path.Combine(Path.GetDirectoryName(plugin.Info.Location), "X2", "x2.wing");
-                if (!plugin.x2 && File.Exists(path))
+                if (!plugin.x2)
                     plugin.x2 = plugin.RegisterVariant(__0, true, true);
             }
             catch (Exception error) { plugin.Logger.LogError(error); }
             try
             {
-                var path = Path.Combine(Path.GetDirectoryName(plugin.Info.Location), "EKT", "ekt.wing");
-                if (!plugin.ekt && File.Exists(path))
+                if (!plugin.ekt)
                     plugin.ekt = plugin.RegisterVariant(__0, false, ektVersion: true);
             }
             catch (Exception error) { plugin.Logger.LogError(error); }
@@ -137,11 +135,11 @@ namespace Japensou.NuclearOption.Kr67Family
             {
                 var prefab = Instantiate(donor.unitPrefab, holder.transform, false);
                 var aircraft = prefab.GetComponent<Aircraft>();
-                var directory = Path.GetDirectoryName(Info.Location);
+                const string directory = "Krb67a";
                 Hardpoint[] tandemPoints = null;
                 if (twoSeats)
                 {
-                    string cabinDir = IfritRecipe.Cabin(directory);
+                    string cabinDir = IfritRecipe.Cabin;
                     cabin ??= IfritRecipe.Open(cabinDir, "tandem");
                     cabin.BaseStream.Position = 0;
                     tandemPoints = Kr67BVisual.Assemble(aircraft, cabin, resources, cabinDir, deltaWing: true);

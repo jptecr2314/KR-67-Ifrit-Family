@@ -210,7 +210,12 @@ namespace Japensou.NuclearOption.Kr67Family
             }
             flap=Mathf.MoveTowards(flap,plane.gearDeployed?low:0,dt*1.45f);
             if(!closing || (Slats==0 && Levcon==0 && Mathf.Abs(Outboard)<.2f)) Sweep=Mathf.MoveTowards(Sweep,target,dt*.255f);
-            Foreplane=Mathf.MoveTowards(Foreplane,-pitch*10+flap*4,dt*60);
+            // The canards stay out when the tips retract. Preserve collective
+            // travel and taper differential authority at high dynamic pressure.
+            float fore=-pitch*10+flap*4;
+            float authority=Mathf.Lerp(4f,2f,Mathf.InverseLerp(220f,380f,eas));
+            float differential=Mathf.Min(Mathf.Max(0f,10f-Mathf.Abs(fore)),authority)*sign*roll;
+            Foreplane=Mathf.MoveTowards(Foreplane,fore-differential,dt*60);
             Inboard=innerServo ? -Mathf.DeltaAngle(0,innerServo.localEulerAngles.x):0;
             Outboard=outerServo ? -Mathf.DeltaAngle(0,outerServo.localEulerAngles.x):0;
             ApplyPose();

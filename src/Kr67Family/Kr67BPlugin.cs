@@ -74,7 +74,7 @@ namespace Japensou.NuclearOption.Kr67Family
             {
                 var prefab = Instantiate(donor.unitPrefab, holder.transform, false);
                 var aircraft = prefab.GetComponent<Aircraft>();
-                var directory = Path.GetDirectoryName(Info.Location);
+                const string directory = IfritRecipe.Cabin;
                 using (var input = IfritRecipe.Open(directory, "tandem"))
                     Kr67BVisual.Assemble(aircraft, input, resources, directory);
 

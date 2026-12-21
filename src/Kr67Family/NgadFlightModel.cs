@@ -58,7 +58,7 @@ namespace Japensou.NuclearOption.Kr67Family
 
         internal static void Apply(Aircraft aircraft, Dictionary<string, AeroPart> parts, string directory)
         {
-            var surfaces = File.ReadAllLines(Path.Combine(directory, "planform.csv")).Select(line => line.Split(',')).ToDictionary(
+            var surfaces = IfritRecipe.Lines(Path.Combine(directory, "planform.csv")).Select(line => line.Split(',')).ToDictionary(
                 fields => fields[0], fields => fields.Skip(1).Select(value => float.Parse(value, CultureInfo.InvariantCulture)).ToArray());
             if (surfaces.Count != 16 || surfaces.Values.Any(v => v.Length != 4 || v[0] <= 0 || v.Any(n => float.IsNaN(n) || float.IsInfinity(n))))
                 throw new InvalidDataException("Invalid NGAD wing planform.");

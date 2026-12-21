@@ -1,41 +1,34 @@
-**Fly the Ifrit with a friend, or take the back seat and let the AI fly.**
+**Take the back seat with a friend or let the AI fly while you work the radar, weapons and countermeasures.** The KR-67B, KRB-67B and KR-67-X2 each have a dedicated WSO station with three displays.
 
-As the **Weapon Systems Officer (WSO)**, you can track a contact on the upper display, select a missile on the lower one and fire while your pilot keeps the aircraft low over the water. A third screen keeps aircraft status in view. You can also manage radar, bombs, jamming and countermeasures from the rear cockpit.
+[**Download all eight variants**](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.13/KR-67-Ifrit-Family.zip) · [Aircraft and crew guide](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.13/README.md)
 
-[**Download all eight variants**](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.12/KR-67-Ifrit-Family.zip) · [Crew controls and aircraft guide](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.12/README.md)
+![KRB-67B rear cockpit with tactical, stores and aircraft status displays](https://raw.githubusercontent.com/jptecr2314/KR-67-Ifrit-Family/v0.1.13/images/krb-67b-wso.png)
 
-![KRB-67B rear cockpit with tactical, stores and aircraft status displays](https://raw.githubusercontent.com/jptecr2314/KR-67-Ifrit-Family/v0.1.12/images/krb-67b-wso.png)
+## Choose your Ifrits with F1
 
-## What changed in v0.1.12
+Want a mission with just the original **KR-67A** and the two-seat **KR-67B**? Press **F1**, select **A only**, then turn **KR-67B** back on. **Show all** brings the full family back. With BepInEx Configuration Manager installed, use **KR-67 Ifrit Family → Variants** to toggle each aircraft instead.
 
-**A smaller download and less work when the family loads.** The ZIP is now 41.8 MB, down from 70.7 MB. The KRB-67A and KRB-67B share wing meshes. Extra paint schemes load when selected and can be released after 15 seconds out of use.
+The game remembers your choices. In single-player or when you host, automatic AI deployment also uses your list. Aircraft already in the air and units placed by the mission designer stay in place. Each player keeps their own selector preferences.
 
-The family now builds its variants from the Ifrit and launchers in your installed game. **Move the four old plugin folders out of BepInEx/plugins before upgrading** so files from earlier versions are left behind. Keep the new folders together.
+## Air-to-air refueling
 
-## Take the back seat
+The original Ifrit and all eight variants now share a retractable probe behind a small door on the left side of the nose. Bring a friendly FS-20 buddy tanker or, in single-player, a KC-75 from the Mercator Family. Hold **REFUEL** and select **Request Refueling** to get a basket assignment. Both tanker mods are optional.
 
-Open **KR-67A** in the aircraft selector and pick the **KR-67B**, **KRB-67B** or **KR-67-X2**.
+## Handling and installation
 
-- **Multiplayer** — Join the same team, pick the same aircraft and choose **Pilot** and **WSO**. The pilot selects the loadout and clicks **Fly**.
-- **Single-player** — Choose **WSO** and click **Fly**. The AI handles taxi, takeoff and flight.
-- **In the cockpit** — Hold **Alt** to use the controls. Left-click a display tab, scroll to change pages or right-click to go back.
-
-The other five variants include the tailless **KR-67NG**, delta-wing **KRB-67A**, remotely piloted **KR-67U**, forward-swept **KR-67EKT** and high-speed **KR-67Z**.
-
-## Installation
-
-Use [KR-67-Ifrit-Family.zip](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.12/KR-67-Ifrit-Family.zip) for all eight variants. Import it in NOMM or follow the [manual installation guide](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.12/README.md#installation). Install BepInEx 5 and Blueprinter 2.2.0 separately. Keep the host and all clients on the same family version. The graphics device must support BC7 and mesh readback.
+- The **EKT** and **X2** canards now move differentially to help with roll. This works with the X2 wings extended or tucked in.
+- Each plugin now carries its own resources. This fixes a manual installation issue where copying only the DLLs left just the A and U in the selector.
+- Install BepInEx 5 and Blueprinter separately. Use Blueprinter 2.2.1 for the tested setup. Move old manual plugin copies out of the active folder, then import the install ZIP in NOMM or extract its BepInEx folder into Nuclear Option. Keep all four plugins together. Use matching versions across multiplayer peers.
 
 <details>
-<summary>Test results and known limitations</summary>
+<summary>Tests and known limitations</summary>
 
-Tested on Nuclear Option 0.35.2 Cold Front, Steam build 27525286, Windows D3D11, BepInEx 5.4.23.6 and Blueprinter 2.2.0. In one comparison the six timed registration calls totaled 1.37 seconds, down from 3.88. Peak sampled game memory dropped by about 494 MiB. Results vary by PC and mission.
+Tested offline on Cold Front build 27560655 with BepInEx 5.4.23.6 and Blueprinter 2.2.1. The selector tests exercised all eight switches, restoring all models, switching from a hidden B to the A and reopening with A+B saved alongside FS-20. They invoked the panel handler directly and checked the AI candidate list. Physical F1 input, Configuration Manager, a full AI sortie and multiplayer refueling remain unverified.
 
-All eight variants passed local multiplayer join and reconnect checks. The three two-seaters retained the pilot and restored the rear displays, radar control and map focus. These were automated tests on a single PC. Steam play across two PCs and extended multiplayer combat remain unverified.
+The offline selector test passed with all four release DLLs. The restart test used development builds of the tandem and delta plugins alongside FS-20. That separate test logged a null reference while the game closed the aircraft menu on shutdown. Its cause is still open.
 
-- The NG can briefly counter-roll after reversing input. Allow the Z a stabilized final approach, especially after high thrust.
-- The enclosed README says “local candidate” because this is the exact tested rc5 ZIP.
+The ZIP retains the r4 label in its README to keep the tested package byte-for-byte identical. Its distribution version is 0.1.13.
 
-[Full test notes](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.12/QA.md) · [Credits and AI disclosure](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.12/NOTICES.md)
+[Detailed test notes](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.13/QA.md) · [Credits and AI disclosure](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.13/NOTICES.md)
 
 </details>

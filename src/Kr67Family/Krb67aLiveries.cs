@@ -131,7 +131,7 @@ namespace Japensou.NuclearOption.Kr67Family
 
         private void PaintInsignia(Texture2D wing, Color[] ink, string insigniaName)
         {
-            using (var map = new BinaryReader(File.OpenRead(insigniaPath)))
+            using (var map = new BinaryReader(IfritRecipe.Resource(insigniaPath)))
             {
                 int width = map.ReadInt32(), height = map.ReadInt32(), count = map.ReadInt32();
                 if (width != wing.width || height != wing.height || count <= 0 || count > width * height ||
@@ -257,7 +257,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 // File I/O can run off-thread. Unity texture uploads and the
                 // faction sprite stamp must stay on the calling Unity thread.
                 string path = Path.Combine(scheme.owner.directory,"liveries",scheme.key);
-                pending = Task.Run(() => new[] {File.ReadAllBytes(path+"-body.bc7"), File.ReadAllBytes(path+"-wing.png")});
+                pending = Task.Run(() => new[] {IfritTexture.ReadMap(path+"-body.bc7"), IfritRecipe.Bytes(path+"-wing.png")});
                 handle.SetWaitForCompletionCallback(Finish);
                 Krb67aPlugin.RunPaintLoad(Wait());
                 System.Collections.IEnumerator Wait()

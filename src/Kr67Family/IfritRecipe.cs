@@ -9,12 +9,48 @@ namespace Japensou.NuclearOption.Kr67Family
     // installed aircraft and edits to those anchors come from the package.
     internal static class IfritRecipe
     {
-        internal static string Cabin(string directory) =>
-            Path.Combine(Path.GetDirectoryName(directory), "Kr67B");
+        // Resource names are relative to the plugin, independent of the install layout.
+        // Read the shared cabin from the loaded B plugin once per request. Texture
+        // tasks use their own assembly only and never touch Unity on a worker.
+        internal const string Cabin = "Kr67B";
+
+        internal static Stream Resource(string path)
+        {
+            string key = path.Replace('\\','/');
+            var source = typeof(IfritRecipe).Assembly;
+            if (key.StartsWith(Cabin + "/", StringComparison.Ordinal) && source.GetName().Name != Cabin)
+            {
+                if (!BepInEx.Bootstrap.Chainloader.PluginInfos.TryGetValue("jp.kr67ifritfamily.tandem", out var b) || !b.Instance)
+                    throw new InvalidDataException("Missing KR-67B cabin. Install all four Ifrit Family DLLs together.");
+                source = b.Instance.GetType().Assembly;
+            }
+            return source.GetManifestResourceStream("Ifrit/" + key)
+                ?? throw new InvalidDataException("Missing Ifrit resource " + key + ". Check for mismatched plugin versions.");
+        }
+
+        internal static byte[] Bytes(string path)
+        {
+            using (var stream = Resource(path))
+            using (var reader = new BinaryReader(stream))
+            {
+                var data = reader.ReadBytes(checked((int)stream.Length));
+                if (data.Length != stream.Length) throw new EndOfStreamException(path);
+                return data;
+            }
+        }
+
+        internal static IEnumerable<string> Lines(string path)
+        {
+            using (var reader = new StreamReader(Resource(path)))
+            {
+                string line;
+                while ((line = reader.ReadLine()) != null) yield return line;
+            }
+        }
 
         internal static BinaryReader Open(string folder, string name)
         {
-            using (var r = new BinaryReader(File.OpenRead(Path.Combine(folder, name + ".parts"))))
+            using (var r = new BinaryReader(Resource(Path.Combine(folder, name + ".parts"))))
             {
                 if (r.ReadInt32() != 0x3150524b) throw new InvalidDataException(name);
                 int kind = r.ReadByte();
@@ -64,7 +100,7 @@ namespace Japensou.NuclearOption.Kr67Family
         // repeated ribs and opposite panels. No fuselage is accepted here.
         internal static BinaryReader Wing(string folder, string name)
         {
-            using (var r = new BinaryReader(File.OpenRead(Path.Combine(folder,name+".wing"))))
+            using (var r = new BinaryReader(Resource(Path.Combine(folder,name+".wing"))))
             {
                 if (r.ReadInt32()!=0x3157524b) throw new InvalidDataException(name);
                 int layouts=r.ReadInt32();

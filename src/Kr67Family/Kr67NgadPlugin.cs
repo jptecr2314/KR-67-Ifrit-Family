@@ -13,8 +13,10 @@ using Object = UnityEngine.Object;
 
 namespace Japensou.NuclearOption.Kr67Family
 {
-    [BepInPlugin("jp.kr67ifritfamily.ngad", "KR-67 NGAD", "0.2.22")]
+    [BepInPlugin("jp.kr67ifritfamily.ngad", "KR-67 Ifrit Family", "0.2.24")]
     [BepInDependency("com.nikkorap.blueprinter")]
+    [BepInDependency("fs20vortexfamily", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("jp.nuclearoption.mercatorvtol", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(IfritFcs, BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class Kr67NgadPlugin : BaseUnityPlugin
     {
@@ -27,7 +29,7 @@ namespace Japensou.NuclearOption.Kr67Family
         private static Kr67NgadPlugin instance;
         private AircraftDefinition donor;
         private AircraftDefinition variant;
-        private string DirectoryPath;
+        private const string DirectoryPath = "Kr67Ngad";
 
         private void Awake()
         {
@@ -39,9 +41,9 @@ namespace Japensou.NuclearOption.Kr67Family
                 Logger.LogError("The NGAD requires the supported Ifrit and Blueprinter contracts.");
                 return;
             }
-            DirectoryPath = Path.GetDirectoryName(Info.Location);
             instance = this;
             var harmony = new Harmony(Info.Metadata.GUID);
+            Kr67Refueling.Install(harmony, Logger);
             NgadFlightControls.Install(harmony);
 #if KR67Z_LAB
             Kr67ZAssist.Install(harmony);
@@ -59,6 +61,7 @@ namespace Japensou.NuclearOption.Kr67Family
             harmony.Patch(AccessTools.Method(typeof(LiveryMetaData), nameof(LiveryMetaData.CheckAircraft)),
                 postfix: new HarmonyMethod(typeof(Kr67NgadPlugin), nameof(IncludeIfritLiveries)));
             harmony.Patch(livery, postfix: new HarmonyMethod(typeof(Kr67NgadPlugin), nameof(AfterLivery)));
+            IfritVariants.Install(this, harmony);
         }
 
         // Change the pilot's resolved MFD title only. The Ifrit prefab and shared boot asset stay native.

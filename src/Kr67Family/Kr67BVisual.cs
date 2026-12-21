@@ -47,7 +47,7 @@ namespace Japensou.NuclearOption.Kr67Family
             MeshRenderer authoredCarrier = null, authoredSeat = null;
             var cabinMaterials = new Dictionary<string, Material>();
             Texture2D cabinAtlas = null;
-            bool newCabin = File.Exists(Path.Combine(directory, "wso-cabin-albedo.png"));
+            const bool newCabin = true;
 
             // Keep the rest position and native canopy/ejection component.
             Vector3 canopyRest = canopy.transform.position;
@@ -293,7 +293,8 @@ namespace Japensou.NuclearOption.Kr67Family
         {
             var maps = new[] { ("BaseColor", "_BaseMap", false), ("Normal", "_BumpMap", true),
                 ("MetallicSmoothness", "_MetallicGlossMap", true), ("Occlusion", "_OcclusionMap", true) };
-            string MapPath(string name) => Path.Combine(directory, "wso-atlas", $"KR67_Interior_{name}.png");
+            var location = BepInEx.Bootstrap.Chainloader.PluginInfos["jp.kr67ifritfamily.tandem"].Location;
+            string MapPath(string name) => Path.Combine(Path.GetDirectoryName(location), "wso-atlas", $"KR67_Interior_{name}.png");
             if (maps.Any(map => !File.Exists(MapPath(map.Item1))))
                 return Finish(materials["Matte_black"], "WSO molded graphite", new Color(.079f, .084f, .088f), .42f, resources);
 
@@ -323,7 +324,7 @@ namespace Japensou.NuclearOption.Kr67Family
             { name = "WSO rear cabin albedo", wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 };
             resources.Add(atlas);
             string path = Path.Combine(directory, "wso-cabin-albedo.png");
-            if (!ImageConversion.LoadImage(atlas, File.ReadAllBytes(path), true))
+            if (!ImageConversion.LoadImage(atlas, IfritRecipe.Bytes(path), true))
                 throw new InvalidDataException("Invalid authored WSO cabin atlas.");
             return atlas;
         }

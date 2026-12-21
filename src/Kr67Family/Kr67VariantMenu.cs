@@ -24,7 +24,8 @@ namespace Japensou.NuclearOption.Kr67Family
             AccessTools.FieldRefAccess<AircraftInventoryMenu, AircraftSelectionMenu>("selectionMenu");
         private AircraftInventoryMenu inventory;
         private AircraftSelectionButton launcher;
-        private AircraftSelectionButton[] rows;
+        private AircraftSelectionButton[] allRows, rows;
+        private int revision = -1;
         private Player player;
         private RectTransform root, popup, panel;
         private GameObject previousFocus;
@@ -98,8 +99,8 @@ namespace Japensou.NuclearOption.Kr67Family
             // Keep each native variant tile in the inventory list. The A tile
             // remains in the grid as the family launcher.
             var a = Instantiate(standard, panel, false);
-            rows = new[] { a }.Concat(variants.Where(variant => variant)).ToArray();
-            foreach (var row in rows)
+            allRows = new[] { a }.Concat(variants.Where(variant => variant)).ToArray();
+            foreach (var row in allRows)
             {
                 row.transform.SetParent(panel, false);
                 row.Initialize(menu, player, hover);
@@ -107,19 +108,14 @@ namespace Japensou.NuclearOption.Kr67Family
                 button.onClick = new Button.ButtonClickedEvent();
                 button.onClick.AddListener(() =>
                 {
+                    if (!IfritVariants.Visible(row.definition)) return;
                     inventory.OnAircraftButtonClick(row);
                     Close();
                 });
                 row.gameObject.AddComponent<Kr67VariantCancel>().Owner = this;
             }
             Label(a).text = Label(launcher).text = BaseLabel;
-            for (int i = 0; i < rows.Length; i++)
-            {
-                var button = rows[i].GetComponent<Button>();
-                var left = rows[(i + rows.Length - 1) % rows.Length].GetComponent<Button>();
-                var right = rows[(i + 1) % rows.Length].GetComponent<Button>();
-                button.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = left, selectOnRight = right };
-            }
+            ApplyFilter();
             var toggle = launcher.GetComponent<Button>();
             toggle.onClick = new Button.ButtonClickedEvent();
             toggle.onClick.AddListener(() =>
@@ -128,6 +124,32 @@ namespace Japensou.NuclearOption.Kr67Family
                 else Open(hover);
             });
             launcher.enabled = false;
+        }
+
+        private void ApplyFilter()
+        {
+            revision = IfritVariants.Revision;
+            rows = allRows.Where(row => row && IfritVariants.Visible(row.definition)).ToArray();
+            foreach (var row in allRows)
+                if (row) row.gameObject.SetActive(IfritVariants.Visible(row.definition));
+            for (int i = 0; i < rows.Length; i++)
+            {
+                var button = rows[i].GetComponent<Button>();
+                var left = rows[(i + rows.Length - 1) % rows.Length].GetComponent<Button>();
+                var right = rows[(i + 1) % rows.Length].GetComponent<Button>();
+                button.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = left, selectOnRight = right };
+            }
+        }
+
+        private void UpdatePreferences()
+        {
+            if (!launcher || !popup || !player || !player.HQ || revision == IfritVariants.Revision) return;
+            Close();
+            ApplyFilter();
+            var selection = Selection(inventory);
+            if (!IfritVariants.Visible(selection.GetSelectedType()))
+                inventory.OnAircraftButtonClick(rows[0]);
+            Refresh(selection.GetSelectedType());
         }
 
         private void Refresh(AircraftDefinition selected)
@@ -145,6 +167,7 @@ namespace Japensou.NuclearOption.Kr67Family
 
         private void Open(HoverText hover)
         {
+            UpdatePreferences();
             Vector3[] corners = new Vector3[4];
             ((RectTransform)launcher.transform).GetWorldCorners(corners);
             var local = corners.Select(root.InverseTransformPoint).ToArray();
@@ -201,6 +224,7 @@ namespace Japensou.NuclearOption.Kr67Family
 
         private void LateUpdate()
         {
+            UpdatePreferences();
             if (popup && popup.gameObject.activeSelf && (!launcher || !launcher.gameObject.activeInHierarchy))
                 Close();
         }

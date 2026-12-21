@@ -1,4 +1,5 @@
 param(
+    [string]$AssetRoot = $env:KR67_ASSET_ROOT,
     [Parameter(Mandatory)][string]$Runtime,
     [Parameter(Mandatory)][string]$Output,
     [Parameter(Mandatory)][string]$Compiler
@@ -19,6 +20,15 @@ $sources = @('IfritSource.cs','IfritRecipe.cs','IfritChart.cs','IfritTexture.cs'
     'X2Fracture.cs','Krb67aDamageDisplay.cs','Krb67aTipEffects.cs','Kr67BVisual.cs','Kr67TandemTrim.cs','Kr67BStores.cs') | ForEach-Object { "$repo/src/Kr67Family/$_" }
 . "$PSScriptRoot/multicrew/embedded-inputs.ps1"
 $crewInputs = Get-Kr67CrewBuildInputs $repo $managed
-& $Compiler /noconfig /nologo /target:library /langversion:latest /nostdlib+ /deterministic+ @references "/out:$plugin/Krb67a.dll" @sources @crewInputs
-if ($LASTEXITCODE -ne 0) { throw 'KRB-67A plugin compilation failed.' }
+. "$PSScriptRoot/ifrit-resources.ps1"
+$work = New-Item -ItemType Directory -Path (Join-Path $Output ("maps-" + [guid]::NewGuid().ToString('N')))
+try {
+    $inputs = @(Get-IfritInputs $AssetRoot 'Krb67a' $work.FullName)
+    if ($inputs.Count -ne 28) { throw 'Incomplete Ifrit inputs' }
+    & $Compiler /noconfig /nologo /target:library /langversion:latest /nostdlib+ /deterministic+ @references @inputs "/out:$plugin/Krb67a.dll" @sources @crewInputs
+    if ($LASTEXITCODE -ne 0) { throw 'KRB-67A plugin compilation failed.' }
+} finally {
+    Get-ChildItem -LiteralPath $work.FullName -Filter '*.deflate' -File | ForEach-Object { Remove-Item -LiteralPath $_.FullName }
+    Remove-Item -LiteralPath $work.FullName
+}
 Get-FileHash -LiteralPath "$plugin/Krb67a.dll"

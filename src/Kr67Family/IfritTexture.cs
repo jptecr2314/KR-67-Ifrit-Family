@@ -6,6 +6,29 @@ namespace Japensou.NuclearOption.Kr67Family
 {
     internal static class IfritTexture
     {
+        internal static byte[] ReadMap(string path)
+        {
+            using (var stream = IfritRecipe.Resource(path + ".deflate"))
+            using (var header = new BinaryReader(stream))
+            {
+                int size = header.ReadInt32();
+                if (size <= 0 || size > 32 * 1024 * 1024) throw new InvalidDataException(path);
+                var data = new byte[size];
+                using (var decoder = new System.IO.Compression.DeflateStream(stream, System.IO.Compression.CompressionMode.Decompress))
+                {
+                    int offset = 0;
+                    while (offset < size)
+                    {
+                        int n = decoder.Read(data, offset, size - offset);
+                        if (n == 0) throw new EndOfStreamException(path);
+                        offset += n;
+                    }
+                    if (decoder.ReadByte() != -1) throw new InvalidDataException(path);
+                }
+                return data;
+            }
+        }
+
         // Prebuilt mip chains for the immutable maps. Wings stay editable
         // until the in-game faction sprite has been stamped onto them.
         internal static Texture2D Load(string folder, string key, string label, bool linear, bool editable, byte[] prepared = null)
@@ -17,12 +40,12 @@ namespace Japensou.NuclearOption.Kr67Family
                 if (editable)
                 {
                     tex = new Texture2D(2,2,TextureFormat.RGBA32,true,linear);
-                    if (!ImageConversion.LoadImage(tex,prepared ?? File.ReadAllBytes(path+".png"),false))
+                    if (!ImageConversion.LoadImage(tex,prepared ?? IfritRecipe.Bytes(path+".png"),false))
                         throw new InvalidDataException(key);
                 }
                 else
                 {
-                    byte[] data = prepared ?? File.ReadAllBytes(path+".bc7");
+                    byte[] data = prepared ?? ReadMap(path+".bc7");
                     using (var reader = new BinaryReader(new MemoryStream(data)))
                     {
                         if (reader.ReadInt32()!=0x3743524b) throw new InvalidDataException(key);

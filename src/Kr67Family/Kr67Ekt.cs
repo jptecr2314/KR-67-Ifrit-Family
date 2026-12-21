@@ -25,7 +25,7 @@ namespace Japensou.NuclearOption.Kr67Family
         [SerializeField] Channel[] channels;
         [SerializeField] float sign;
         [SerializeField] Transform innerServo,outerServo;
-        float flap,pitch;
+        float flap,pitch,signedRoll;
         public float Slats {get; private set;}
         public float Foreplane {get; private set;}
         public float Inboard {get; private set;}
@@ -60,6 +60,7 @@ namespace Japensou.NuclearOption.Kr67Family
             ref var input=ref fields.controlInputs;
             float roll=Mathf.Clamp(input.roll,-1,1)*rig.sign;
             rig.pitch=Mathf.Clamp(input.pitch,-1,1);
+            rig.signedRoll=roll;
             // Keep both flaps at the requested mean angle even at full stick.
             float limit=link.inner ? 26f : 30f;
             float droop=18f*rig.flap;
@@ -79,7 +80,10 @@ namespace Japensou.NuclearOption.Kr67Family
             float low=(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(98,166,eas)))*Mathf.Clamp01(speed/28);
             Slats=Mathf.MoveTowards(Slats,low,dt*1.7f);
             flap=Mathf.MoveTowards(flap,plane.gearDeployed?low:0,dt*1.45f);
-            Foreplane=Mathf.MoveTowards(Foreplane,Mathf.Clamp(-pitch*9+flap*6,-9,9),dt*60);
+            // Both hinges point along +X. Reserve symmetric travel for pitch first.
+            float collective=Mathf.Clamp(-pitch*9+flap*6,-9,9);
+            float differential=Mathf.Min(9f-Mathf.Abs(collective),4f)*signedRoll;
+            Foreplane=Mathf.MoveTowards(Foreplane,collective-differential,dt*60);
             Inboard=innerServo ? -Mathf.DeltaAngle(0,innerServo.localEulerAngles.x):0;
             Outboard=outerServo ? -Mathf.DeltaAngle(0,outerServo.localEulerAngles.x):0;
             foreach(var ch in channels)
