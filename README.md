@@ -2,7 +2,11 @@
 
 **Fly the Ifrit with a friend, or take the back seat and let the AI fly.** The KR-67B, KRB-67B and KR-67-X2 bring two-player crews to Nuclear Option. The pilot flies the aircraft while the **Weapon Systems Officer (WSO)** works from a dedicated rear cockpit. Both players share the same aircraft, sensor tracks and loadout.
 
-**v0.1.13 pre-release** · Nuclear Option 0.35 · BepInEx 5 · Blueprinter 2.2.1
+**v0.1.14 pre-release** · Nuclear Option 0.35 · BepInEx 5 · Blueprinter 2.2.2
+
+**Flare counts** · Read the number of flares left on the pilot’s Tac Screen or the WSO’s SYS page. The rear display uses rounds remaining instead of a percentage. A missing dispenser shows two dashes.
+
+**Wing stations** · The EKT and X2 now have three pairs of wing pylons. Choose Inner, Middle or Outer Wing Pylons in the loadout menu. On the X2, use the game’s swing-wing controls to set an intermediate angle or return to automatic operation.
 
 This ZIP includes all eight variants. Replace the previous package as a unit.
 
@@ -120,9 +124,9 @@ When interference interrupts the control link, the camera feed breaks up and the
 Keep the four DLLs together under BepInEx/plugins. Open the KR-67A icon to see the other aircraft. For missing choices, check BepInEx/LogOutput.log for plugin errors and check for old copies in subfolders.
 
 
-1. Close Nuclear Option. Install **BepInEx 5** and **Blueprinter 2.2.1** separately.
+1. Close Nuclear Option. Install **BepInEx 5** and **Blueprinter 2.2.2** separately.
 2. When upgrading, move older manual copies of `Kr67B`, `Krb67a`, `Kr67Ngad` and `Kr67U` outside the active plugins folder. Remove any standalone `Kr67Multicrew.dll` from that folder. Crew support is built in.
 3. Replace the older family package in NOMM if present. Import **KR-67-Ifrit-Family.zip** in NOMM and enable it once, or extract its **BepInEx** folder into the game directory for a manual install.
-4. Start the game and open the **KR-67A** tile. With default settings you should see nine choices. The package version is **0.1.13**.
+4. Start the game and open the **KR-67A** tile. With default settings you should see nine choices. The package version is **0.1.14**.
 
 This community mod extends the installed Ifrit at runtime and was developed with AI assistance. See [credits and asset notices](NOTICES.md) for details.

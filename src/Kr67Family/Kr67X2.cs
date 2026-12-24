@@ -15,7 +15,8 @@ namespace Japensou.NuclearOption.Kr67Family
     public sealed class Kr67X2 : MonoBehaviour
     {
         internal const string Key = "JP_KR67_X2";
-        const float Travel = 75.3f;
+        internal const float Travel = 75.3f;
+        internal const float HingeX = 4.865f, HingeZ = -4.46f;
         static readonly AccessTools.FieldRef<UnitPart, DamageMaterial> Damage =
             AccessTools.FieldRefAccess<UnitPart, DamageMaterial>("damageMaterial");
         static readonly AccessTools.FieldRef<AeroPart, Vector3> Center =
@@ -44,6 +45,8 @@ namespace Japensou.NuclearOption.Kr67Family
         [SerializeField] Vector3 tipCenter,aileronCenter,foldAxis,foldCenter;
 
         public float Sweep {get; private set;} = 1f;
+        internal bool Right => sign > 0;
+        internal bool Attached => blade && !blade.IsDetached();
         public float Slats {get; private set;}
         public float Levcon {get; private set;}
         [SerializeField] bool hasLevcon;
@@ -78,6 +81,7 @@ namespace Japensou.NuclearOption.Kr67Family
         internal static void Install(Harmony h)
         {
             Kr67WingDamage.Install(h);
+            Kr67X2Sweep.Install(h);
             h.Patch(AccessTools.Method(typeof(ControlSurface),nameof(ControlSurface.UpdateJobFields)),
                 postfix:new HarmonyMethod(typeof(Kr67X2),nameof(Mix)));
             h.Patch(AccessTools.Method(typeof(AeroPart),nameof(AeroPart.UpdateJobFields)),
@@ -174,12 +178,11 @@ namespace Japensou.NuclearOption.Kr67Family
             float speed=plane.speed;
             if (float.IsNaN(speed)||float.IsInfinity(speed)) return;
             float eas=speed*Mathf.Sqrt(Mathf.Max(0,plane.airDensity)/1.225f);
-            if(HoldForLaunch()) closing=true;
-            else if(plane.gearDeployed || speed<300) closing=false;
-            else if(speed>330) closing=true;
+            float target=HoldForLaunch() ? 1f : plane.gearDeployed ? 0f : Mathf.Clamp01(plane.GetInputs().customAxis1);
+            if (float.IsNaN(target)) return;
+            closing=target>0f;
             // Complete every transition. Slats must be seated before the
             // leading edge enters the fairing, including on a rapid reversal.
-            float target=closing?1:0;
             float low=(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(96,164,eas)))*Mathf.Clamp01(speed/28);
             Slats=Mathf.MoveTowards(Slats,!closing && Sweep==0?low:0,dt*1.7f);
             if(hasLevcon)
@@ -415,12 +418,48 @@ namespace Japensou.NuclearOption.Kr67Family
             return removed;
         }
 
+        // Measured in aircraft space at the native weapon anchors, not at the
+        // renderer pivots. Keep both rails parallel to the aircraft centreline.
+        // EKT sweeps forward. X2 stays on the fixed pocket, clear of the blade.
+        private static void FitWingRacks(Aircraft aircraft, bool x2, Dictionary<string,AeroPart> parts,
+            HashSet<Renderer> removed, List<Renderer> added)
+        {
+            var root=aircraft.transform;
+            var sets=aircraft.weaponManager.hardpointSets;
+            for(int i=1;i<=2;i++)
+            {
+                var group=sets.Single(s=>s.name==(i==1?"Inner Wing Pylons":"Outer Wing Pylons"));
+                var anchor=x2
+                    ? (i==1 ? new Vector3(3.25f,-.376f,-1.47f) : new Vector3(5.19f,-.36f,-3.47f))
+                    : (i==1 ? new Vector3(4.19f,-.272f,-.96f) : new Vector3(6.48f,-.291f,.04f));
+                foreach(string side in new[]{"L","R"})
+                {
+                    var mount=group.hardpoints.Single(h=>h.Pylon && h.Pylon.name=="pylon_"+side+i);
+                    var rack=mount.Pylon;
+                    var owner=parts["wing"+i+"_"+side];
+                    if(mount.part!=owner || rack.transform.parent!=owner.transform ||
+                        !mount.transform || !mount.transform.IsChildOf(rack.transform))
+                        throw new InvalidOperationException("Unexpected Ifrit wing station "+rack.name);
+
+                    var target=anchor;
+                    if(side=="L")target.x=-target.x;
+                    rack.transform.position+=root.TransformPoint(target)-mount.transform.position;
+                    // Let the native loadout switch the carrier. The uncut skin
+                    // already closes each empty station, so leave its old plug retired.
+                    removed.Remove(rack);
+                    added.Add(rack);
+                }
+            }
+        }
+
         internal static void CompleteWing(Aircraft aircraft, string code, List<Object> resources, AircraftParameters config,
             Dictionary<string,AeroPart> parts, Dictionary<AeroPart,List<Renderer>> painted,
             HashSet<Renderer> removed, List<Renderer> added)
         {
             var root=aircraft.transform;
             Kr67WingDamage.Configure(root,code=="KR-67-X2",parts,painted,added,resources);
+            FitWingRacks(aircraft,code=="KR-67-X2",parts,removed,added);
+            Krb67aStores.AddCenterPair(aircraft,code=="KR-67-X2",parts,added);
             X2Contacts.Bind(root);
             var lod=root.GetComponentInChildren<LODGroup>(true);
             var levels=lod.GetLODs();
@@ -465,15 +504,14 @@ namespace Japensou.NuclearOption.Kr67Family
                 if((p.name=="wingRoot_L" || p.name=="wingRoot_R") && p.TryGetComponent<Kr67WingDamage>(out var repair))
                     repair.BindRoot(Damage(p));
             }
-            // The stock external racks are outside the new skin. Keep the
-            // existing slot indices for saved presets and multiplayer.
+            // Preserve the clean presets. Keep the native menus and network indices.
             var sets=aircraft.weaponManager.hardpointSets;
             var stockWing=sets.Select(z=>z.name=="Inner Wing Pylons"||z.name=="Outer Wing Pylons").ToArray();
-            for(int j=0;j<sets.Length;j++)if(stockWing[j])sets[j].weaponOptions=new List<WeaponMount>{null};
             Kr67Loadouts.Adapt(config, loadout =>
             {
                 for (int i=0; i<stockWing.Length && i<loadout.mounts.Count; ++i)
                     if (stockWing[i]) loadout.mounts[i] = Loadout.Mount.Empty;
+                Krb67aStores.Normalize(aircraft.weaponManager,loadout);
             });
             Krb67aDamageDisplay.Bind(aircraft,code,resources);
         }
@@ -535,7 +573,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 var rig=wing.gameObject.AddComponent<Kr67X2>();
                 rig.plane=aircraft;rig.sign=sign;rig.blade=tip;rig.outer=ail;
                 var channels=new List<Channel>();
-                var pivot=new Vector3(sign*4.865f,0,-4.46f);
+                var pivot=new Vector3(sign*HingeX,0,HingeZ);
                 var swept=new Dictionary<AeroPart,Transform>();
                 Transform Anchor(Transform parent,string label,Vector3 position)
                 {
@@ -733,6 +771,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 rig.bladeOffset=rig.tipCenter-rig.foldCenter;
                 rig.outerOffset=rig.aileronCenter-rig.outerPivot;
             }
+            Kr67X2Sweep.Attach(aircraft,config,Travel);
             CompleteWing(aircraft,"KR-67-X2",resources,config,parts,painted,removed,added);
             // Bake the closed pose into the inactive template before any clone
             // can enter physics. Compute LOD bounds and damage meshes open first.

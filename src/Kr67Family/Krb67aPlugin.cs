@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 
 namespace Japensou.NuclearOption.Kr67Family
 {
-    [BepInPlugin("jp.kr67ifritfamily.krb67a", "KRB-67", "0.1.28")]
+    [BepInPlugin("jp.kr67ifritfamily.krb67a", "KRB-67", "0.1.29")]
     [BepInDependency("com.nikkorap.blueprinter")]
     public sealed class Krb67aPlugin : BaseUnityPlugin
     {
@@ -50,6 +50,7 @@ namespace Japensou.NuclearOption.Kr67Family
             plugin = this;
             block = new MaterialPropertyBlock();
             var harmony = new Harmony(Info.Metadata.GUID);
+            Kr67Shutdown.Install(harmony);
             Krb67aStores.Install(harmony);
             Krb67aWingActuator.Install(harmony);
             Kr67X2.Install(harmony);

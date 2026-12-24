@@ -1,27 +1,8 @@
-# KR-67 Ifrit Family 0.1.13
+# KR-67 Ifrit Family 0.1.14
 
-## Variant selector on build 27560655
+Nuclear Option 0.35.4, Steam 27635720, BepInEx 5.4.23.6 and Blueprinter 2.2.2. See qa.json for hashes. The previous release retains its own report.
 
-An offline run in Free Flight - Heartland used the four DLLs from the release archive. Each hash matched qa.json. The selector opened with the original and all eight variants. The probe tested eight individual switches, A only, A+B, Show all, switching away from a newly hidden B and navigation between visible tiles. The UI and AI candidate lists agreed. The game exited normally with no exceptions logged in the game or BepInEx logs.
-
-The probe invoked the F1 handler directly, sent pointer events after layout, verified the deployment patch and called its filter. The physical key, Configuration Manager interface, AI sortie and multiplayer were not tested here. An earlier synthetic click in the same frame as reopening missed before layout. A separate test with FS-20 and development builds of the tandem and delta plugins restored A+B but logged a null reference in AircraftSelectionMenu.OnDestroy during automated shutdown. Its cause is unknown.
-
-## Earlier r3 results
-
-### Installing the four plugins
-
-On Steam build 27525286 with Blueprinter 2.2.1, installing only the four v0.1.12 DLLs reproduced the report. Only the KR-67A and KR-67U registered. The log showed missing tandem.parts, krb67a.parts and planform.csv. The complete older package still works in the comparison runs.
-
-On build 27560655, the four r3 DLLs in one folder registered all eight variants alongside the original. Each aircraft spawned in a private Free Flight - Heartland session and remained active at the five-second sample. The inventory test opened each entry and compared its preview and loadout slots. All 32 resources matched the v0.1.12 input hashes after decoding.
-
-## Flight and crew
-
-The EKT and X2 now use the remaining canard travel for differential roll. In scripted reversals both surfaces responded in opposite directions, then returned to nearly equal angles. Compare the r3 and reference traces in qa.json for the two X2 sweep positions and the EKT. The roll probes wrote extensionless JSONL. The follow-up console commands looked for .txt files and failed after the game had exited. Both complete traces end in done=true.
-
-On the KR-67B, KRB-67B and X2 the offline WSO selector boarded the rear seat with an AI pilot in taxi state. All three display regions contained graphics at 1280 by 720. On the X2 and KRB-67B, opening the map, requesting a spectator jump and reopening the map preserved the seat and cockpit camera. This checks display content and camera ownership only. It cannot rule out every black-screen report.
-
-The X2 spawned folded at all three eligible Hyperion positions. The first movement of the wings occurred 13.21 to 13.27 m from the launch point. Each aircraft stopped on three wheels without losing a part.
-
-## Limits
-
-The probes used BepInEx 5.4.23.6, Blueprinter 2.2.1 and local instrumentation. No live multiplayer, third-party conflicts, human-operated refueling, NOMM import, or exhaustive livery and performance checks in this run. The optional refueling logic is carried over from the left-side bay revision. The pilot retains control of jamming. An empty rear seat does not add an automated WSO. The Z cuts engine output at 58 km, so momentum can still carry it higher.
+- The KR-67B and KRB-67B Tac Screen values matched the IR station at 72, 70, 70 and 68 before any manual refresh.
+- Three X2 loopback runs on ::1 completed 252, 254 and 254 checks, including late boarding, disconnect, reconnect, map, radar, rear displays, manual and automatic sweep, four individual releases and station rearm. No game or BepInEx exceptions appeared in those logs. In two runs the rear SYS field fell from 72 to 70 after a pilot flare command even though the native percentage remained zero. The last run sampled the authority again after rearm and reconnect and both read 72.
+- An earlier build recorded 76 exceptions while rejoining. With the family absent, one synthetic Map press in GameWorld before MissionManager client startup reproduced the same three top frames. The native control logged one GridLabels.Maximize, 45 GridLabels.GetGridPosition and 47 network time errors via VirtualMFD.Update. The loading flag was already true. This identifies a timing window independent of the mod, not a reason to suppress global game exceptions.
+- These were instrumented sessions in batch mode. The front readout was checked through the UI component and the WSO through the actual SYS readout and active atlas tiles. No visual approval of the final front cockpit pixels, physical key test, full ground service, dedicated server or internet session is implied. The eight-variant editor run used the previous local r8 on the same game build.

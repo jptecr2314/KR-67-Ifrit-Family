@@ -30,10 +30,78 @@ namespace Japensou.NuclearOption.Kr67Family
             harmony.Patch(AccessTools.Method(typeof(WeaponManager), nameof(WeaponManager.SpawnWeapons)),
                 postfix: new HarmonyMethod(typeof(Krb67aStores), nameof(HideDuplicateTipRails)));
             harmony.Patch(AccessTools.Method(typeof(LoadoutSelector), nameof(LoadoutSelector.ShowHardpoints)),
-                prefix: new HarmonyMethod(typeof(Krb67aStores), nameof(BeforeShowHardpoints)));
+                prefix: new HarmonyMethod(typeof(Krb67aStores), nameof(BeforeShowHardpoints)),
+                postfix: new HarmonyMethod(typeof(Krb67aStores), nameof(ArrangeWingRows)));
+            // SetInteractable restores the native label after every loadout change.
+            harmony.Patch(AccessTools.Method(typeof(LoadoutSelector), "UpdateWeapons"),
+                postfix: new HarmonyMethod(typeof(Krb67aStores), nameof(ArrangeWingRows)));
             harmony.Patch(AccessTools.Method(typeof(WeaponChecker), nameof(WeaponChecker.VetLoadout)),
                 prefix: new HarmonyMethod(typeof(Krb67aStores), nameof(BeforeVetLoadout)));
         }
+
+        private const string CenterGroup = "Center Wing Pylons";
+
+        // The forward-swept station sits inboard of the EKT break at 5.56 m.
+        // On X2 it belongs to the fixed pocket, outboard of the 3.76 m seam.
+        internal static void AddCenterPair(Aircraft aircraft, bool x2, Dictionary<string,AeroPart> parts, List<Renderer> added)
+        {
+            var manager = aircraft.weaponManager;
+            var sets = manager.hardpointSets;
+            var outer = sets.Single(set => set.name == DonorWingGroups[1]);
+            var center = new HardpointSet {
+                name = CenterGroup, precludingHardpointSets = new List<byte>(),
+                weaponOptions = new List<WeaponMount>(outer.weaponOptions)
+            };
+            int index = sets.SelectMany(s => s.hardpoints).Max(h => h.HardpointIndex) + 1;
+            foreach (string side in new[]{"L","R"})
+            {
+                var template = outer.hardpoints.Single(p => p.Pylon && p.Pylon.name == "pylon_"+side+"2");
+                var owner = parts[(x2 ? "wing2_" : "wing1_")+side];
+                var source = template.Pylon.transform;
+                if (template.transform.parent != source)
+                    throw new InvalidOperationException("Unexpected wing anchor on "+source.name);
+                var support = new GameObject("pylon_"+side+"C") { layer = source.gameObject.layer };
+                support.transform.SetParent(owner.transform,false);
+                support.transform.rotation = source.rotation;
+                support.transform.localScale = source.localScale;
+                support.AddComponent<MeshFilter>().sharedMesh = source.GetComponent<MeshFilter>().sharedMesh;
+                var carrier = support.AddComponent<MeshRenderer>();
+                carrier.sharedMaterials = template.Pylon.sharedMaterials;
+                carrier.enabled = false;
+                added.Add(carrier);
+
+                var anchor = new GameObject("hardpoint_"+support.name).transform;
+                anchor.SetParent(support.transform,false);
+                anchor.localPosition = template.transform.localPosition;
+                anchor.localRotation = template.transform.localRotation;
+                anchor.localScale = template.transform.localScale;
+                var target = x2 ? new Vector3(4.22f,-.387f,-2.42f) : new Vector3(5.32f,-.307f,-.46f);
+                if (side=="L") target.x = -target.x;
+                support.transform.position += aircraft.transform.TransformPoint(target)-anchor.position;
+                var point = new Hardpoint {
+                    transform=anchor, part=owner, Pylon=carrier, HardpointIndex=index++,
+                    bayDoors=Array.Empty<BayDoor>(), BuiltInWeapons=Array.Empty<Weapon>(), BuiltInTurrets=Array.Empty<Turret>()
+                };
+                BindCarrier(point,carrier);
+                center.hardpoints.Add(point);
+            }
+            // Append to preserve old bay, gun and outer station indices.
+            manager.hardpointSets = sets.Append(center).ToArray();
+        }
+
+        private static void BindCarrier(Hardpoint point, Renderer carrier)
+        {
+            var options = Array.CreateInstance(OptionType, 1);
+            var option = Activator.CreateInstance(OptionType, true);
+            OptionRenderer.SetValue(option, carrier);
+            options.SetValue(option, 0);
+            PylonOptions.SetValue(point, options);
+        }
+
+        private static bool HasCenterPair(HardpointSet[] sets) =>
+            sets != null && sets.Length > 0 && sets[sets.Length-1].name == CenterGroup &&
+            sets[sets.Length-1].hardpoints.Count == 2 && sets[sets.Length-1].hardpoints[0].Pylon &&
+            sets[sets.Length-1].hardpoints[0].Pylon.name == "pylon_LC";
 
         internal static Hardpoint[] Configure(Aircraft aircraft, List<(string name, AeroPart owner, Renderer renderer, Vector3 datum)> stations,
             Krb67aPylonFit fit)
@@ -80,11 +148,7 @@ namespace Japensou.NuclearOption.Kr67Family
                     HardpointIndex = group < 2 ? template.HardpointIndex : index++,
                     bayDoors = Array.Empty<BayDoor>(), BuiltInWeapons = Array.Empty<Weapon>(), BuiltInTurrets = Array.Empty<Turret>()
                 };
-                var options = Array.CreateInstance(OptionType, 1);
-                var option = Activator.CreateInstance(OptionType, true);
-                OptionRenderer.SetValue(option, station.renderer);
-                options.SetValue(option, 0);
-                PylonOptions.SetValue(point, options);
+                BindCarrier(point,station.renderer);
                 groups[group].hardpoints.Add(point);
             }
             int endOfStations = Array.IndexOf(original,outside)+1;
@@ -110,6 +174,15 @@ namespace Japensou.NuclearOption.Kr67Family
         internal static void Normalize(WeaponManager manager, Loadout loadout)
         {
             var sets = manager ? manager.hardpointSets : null;
+            if (HasCenterPair(sets) && loadout?.mounts != null)
+            {
+                var center = sets[sets.Length-1];
+                AppendAvailable(center,sets.FirstOrDefault(set=>set.name==DonorWingGroups[1]));
+                while (loadout.mounts.Count < sets.Length) loadout.mounts.Add(Loadout.Mount.Empty);
+                if (!center.weaponOptions.Contains(loadout.mounts[sets.Length-1].WeaponMount))
+                    loadout.mounts[sets.Length-1] = Loadout.Mount.Empty;
+                return;
+            }
             int first = RefreshWingOptions(manager);
             if (first < 0 || loadout?.mounts == null) return;
             int tandemStart = Kr67BStores.FirstStation(sets);
@@ -121,6 +194,61 @@ namespace Japensou.NuclearOption.Kr67Family
             for (int i = first; i < first+ExtraGroups.Length; i++)
                 if (!sets[i].weaponOptions.Contains(loadout.mounts[i].WeaponMount)) loadout.mounts[i] = Loadout.Mount.Empty;
             if (tandemStart >= 0) Kr67BStores.Normalize(manager, loadout);
+        }
+
+        private static readonly System.Reflection.FieldInfo CardLabel = AccessTools.Field(typeof(WeaponSelector), "hardpointName");
+        private static readonly System.Reflection.PropertyInfo LabelText = AccessTools.Property(CardLabel.FieldType, "text");
+
+        // Keep the native selector list in save/RPC order. Only the sibling order
+        // controls the layout, and the station names remain the game's lookup keys.
+        private static void ArrangeWingRows(Aircraft ___aircraft, List<WeaponSelector> ___weaponSelectors)
+        {
+            if (!___aircraft || !___aircraft.definition || !___aircraft.weaponManager) return;
+            switch (___aircraft.definition.jsonKey)
+            {
+                case "JP_KR67_X2": case "JP_KR67_EKT": case "JP_KR67_NGAD":
+                case "JP_KR67_U": case "JP_KR67_Z": case "JP_KR67_B":
+                case "JP_KRB67_A": case "JP_KRB67_B": break;
+                default: return;
+            }
+            var sets = ___aircraft.weaponManager.hardpointSets;
+            if (sets == null || sets.Length != ___weaponSelectors.Count) return;
+            var rows = new SortedDictionary<int,WeaponSelector>();
+            for (int i=0; i<sets.Length; i++)
+            {
+                int order;
+                string label;
+                switch (sets[i].name)
+                {
+                    case "Intake Pylons": order=0; label="Intake Pylons"; break;
+                    case "Forward Ventral Pylons": order=1; label="Ventral - Fwd"; break;
+                    case "Aft Ventral Pylons": order=2; label="Ventral - Aft"; break;
+                    case "Inner Wing Pylons": case "Wing Pylons 1 (Inner)":
+                        order=3; label="Inner Wing Pylons"; break;
+                    case CenterGroup: case "Middle Wing Pylons":
+                        order=4; label="Middle Wing Pylons"; break;
+                    case "Outer Wing Pylons":
+                        order=5; label="Outer Wing Pylons"; break;
+                    case "Wing Pylons 2": order=4; label="Inner Mid Pylons"; break;
+                    case "Wing Pylons 3": order=5; label="Outer Mid Pylons"; break;
+                    case "Wing Pylons 4 (Outer)": order=6; label="Outer Wing Pylons"; break;
+                    case "Wingtip Rails": order=7; label="Wingtip Rails"; break;
+                    default: continue;
+                }
+                var card = ___weaponSelectors[i];
+                if (!card || rows.ContainsKey(order)) return;
+                rows.Add(order,card);
+                var text = CardLabel.GetValue(card);
+                if (label != sets[i].name && text != null && (string)LabelText.GetValue(text) == sets[i].name)
+                    LabelText.SetValue(text,label);
+            }
+            if (rows.Count == 0) return;
+            int first = rows.Values.Min(card => card.transform.GetSiblingIndex());
+            foreach (var card in rows.Values)
+            {
+                if (card.transform.GetSiblingIndex() != first) card.transform.SetSiblingIndex(first);
+                first++;
+            }
         }
 
         private static void BeforeShowHardpoints(Aircraft ___aircraft)
@@ -138,6 +266,11 @@ namespace Japensou.NuclearOption.Kr67Family
         {
             var sets = manager ? manager.hardpointSets : null;
             if (sets == null) return -1;
+            if (HasCenterPair(sets))
+            {
+                AppendAvailable(sets[sets.Length-1],sets.FirstOrDefault(set=>set.name==DonorWingGroups[1]));
+                return -1;
+            }
             int first = Array.FindIndex(sets,set=>set.name==ExtraGroups[0]);
             if (first < 2 || !sets.Skip(first).Take(ExtraGroups.Length).Select(set=>set.name).SequenceEqual(ExtraGroups)) return -1;
 
@@ -180,11 +313,13 @@ namespace Japensou.NuclearOption.Kr67Family
         private static void AddIndicators(PylonIndicator __instance)
         {
             GameManager.GetLocalAircraft(out var aircraft);
-            if (!aircraft || !Krb67aPlugin.IsDelta(aircraft.definition)) return;
-            var original = (Array)Indicators.GetValue(__instance);
+            if (!aircraft || !aircraft.definition) return;
             var sets = aircraft.weaponManager.hardpointSets;
-            var wing = sets.Where(set=>ExtraGroups.Contains(set.name)).ToArray();
-            if (original.Length != 9 || wing.Length != ExtraGroups.Length) return;
+            bool center = HasCenterPair(sets);
+            if (!center && !Krb67aPlugin.IsDelta(aircraft.definition)) return;
+            var original = (Array)Indicators.GetValue(__instance);
+            var wing = center ? new[]{sets[sets.Length-1]} : sets.Where(set=>ExtraGroups.Contains(set.name)).ToArray();
+            if (original == null || original.Length != 9 || (!center && wing.Length != ExtraGroups.Length)) return;
             int start = Kr67BStores.FirstStation(sets);
             var groups = start < 0 ? wing : wing.Concat(sets.Skip(start)).ToArray();
             int max = groups.SelectMany(g=>g.hardpoints).Max(p=>p.HardpointIndex);
@@ -199,7 +334,9 @@ namespace Japensou.NuclearOption.Kr67Family
                     var marker = UnityEngine.Object.Instantiate(outer,outer.transform.parent,false);
                     marker.name = aircraft.definition.code + " hardpoint " + point.HardpointIndex;
                     Vector2 span = outer.rectTransform.anchoredPosition-inner.rectTransform.anchoredPosition;
-                    if (group < wing.Length)
+                    if (center)
+                        marker.rectTransform.anchoredPosition = inner.rectTransform.anchoredPosition + span*.5f;
+                    else if (group < wing.Length)
                         marker.rectTransform.anchoredPosition = outer.rectTransform.anchoredPosition + span*(group+1)*.65f;
                     else
                     {

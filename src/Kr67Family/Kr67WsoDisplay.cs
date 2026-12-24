@@ -584,7 +584,8 @@ namespace Japensou.NuclearOption.Kr67Family
             var power = aircraft.GetPowerSupply();
             Readout(353, 173, 230, "POWER", power ? Percent(power.GetCharge()) : "--");
             var countermeasures = aircraft.countermeasureManager;
-            Readout(353, 203, 230, "FLARES", countermeasures != null ? Percent(countermeasures.GetFlareAmmoProportion()) : "--");
+            Readout(353, 203, 230, "FLARES", countermeasures != null && countermeasures.TryGetFlareEjector(out var flares) && flares
+                ? flares.GetAmmo().ToString(CultureInfo.InvariantCulture) : "--");
 
             canvas.Line(16, 237, 584, 237, canvas.Dim);
             float fuel = aircraft.NetworkfuelLevel;

@@ -13,7 +13,53 @@ using Object = UnityEngine.Object;
 
 namespace Japensou.NuclearOption.Kr67Family
 {
-    [BepInPlugin("jp.kr67ifritfamily.ngad", "KR-67 Ifrit Family", "0.2.24")]
+    // Stock raises its deployment event before the ejector consumes the round.
+    // Bind once per display and sample the actual remaining count after physics.
+    internal sealed class IfritFlareDisplay : MonoBehaviour
+    {
+        private static readonly Action<WeaponCMStatus> Refresh =
+            AccessTools.MethodDelegate<Action<WeaponCMStatus>>(AccessTools.Method(typeof(WeaponCMStatus), "RefreshFlares"));
+        private Aircraft aircraft;
+        private WeaponCMStatus status;
+        private int previous;
+        private float next;
+
+        internal static void Bind(WeaponCMStatus __instance, Aircraft __0)
+        {
+            var binding = __instance.GetComponent<IfritFlareDisplay>();
+            var key = __0 && __0.definition ? __0.definition.jsonKey : null;
+            switch (key)
+            {
+                case "Multirole1":
+                case "JP_KR67_B": case "JP_KR67_NGAD": case "JP_KR67_U":
+                case "JP_KRB67_A": case "JP_KRB67_B": case "JP_KR67_X2":
+                case "JP_KR67_Z": case "JP_KR67_EKT":
+                    if (!binding) binding = __instance.gameObject.AddComponent<IfritFlareDisplay>();
+                    binding.status = __instance;
+                    binding.aircraft = __0;
+                    binding.previous = -1;
+                    binding.next = 0f;
+                    binding.enabled = true;
+                    break;
+                default:
+                    if (binding) binding.enabled = false;
+                    break;
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (!status || !aircraft || !status.isActiveAndEnabled || Time.unscaledTime < next) return;
+            next = Time.unscaledTime + .08f;
+            var manager = aircraft.countermeasureManager;
+            if (manager == null || !manager.TryGetFlareEjector(out var ejector) || !ejector) return;
+            int remaining = ejector.GetAmmo();
+            if (previous == remaining) return;
+            Refresh(status);
+            previous = remaining;
+        }
+    }
+    [BepInPlugin("jp.kr67ifritfamily.ngad", "KR-67 Ifrit Family", "0.2.25")]
     [BepInDependency("com.nikkorap.blueprinter")]
     [BepInDependency("fs20vortexfamily", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("jp.nuclearoption.mercatorvtol", BepInDependency.DependencyFlags.SoftDependency)]
@@ -43,6 +89,8 @@ namespace Japensou.NuclearOption.Kr67Family
             }
             instance = this;
             var harmony = new Harmony(Info.Metadata.GUID);
+            harmony.Patch(AccessTools.Method(typeof(WeaponCMStatus), "Initialize", new[] { typeof(Aircraft) }),
+                postfix: new HarmonyMethod(typeof(IfritFlareDisplay), nameof(IfritFlareDisplay.Bind)));
             Kr67Refueling.Install(harmony, Logger);
             NgadFlightControls.Install(harmony);
 #if KR67Z_LAB
@@ -476,7 +524,7 @@ namespace Japensou.NuclearOption.Kr67Family
             // Offsets in aircraft coordinates, measured against the underside
             // of the fixed wing at all three LODs. Move the native carrier
             // with its mount, collision geometry and damage attachment.
-            var inner = new Vector3(-.383f, -.035f, -.55f);
+            var inner = new Vector3(-.383f, -.016f, -.55f);
             var outer = new Vector3(.164f, .05f, -2.17f);
             var root = aircraft.transform;
             var mounts = aircraft.weaponManager.hardpointSets.SelectMany(set => set.hardpoints).ToArray();
