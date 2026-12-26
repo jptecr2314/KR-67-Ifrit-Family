@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     internal enum Kr67WsoMfdKey { Up, Down, Left, Right, Open, Back }
 

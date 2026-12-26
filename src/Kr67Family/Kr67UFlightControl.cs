@@ -8,7 +8,7 @@ using NuclearOption.Networking;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Japensou.NuclearOption.Kr67Family.Unmanned
+namespace JpT.NuclearOption.Kr67Family.Unmanned
 {
     internal static class Kr67UFlightControl
     {
@@ -103,6 +103,21 @@ namespace Japensou.NuclearOption.Kr67Family.Unmanned
         {
             // FS-20 may have wrapped the same native store. Preserve its result
             // on all airframes without our own KR-67U component.
+            // Match only the pitch hook from the active Vortex plugin. Its namespace can change.
+            private static bool IsVortexRate(MethodInfo method)
+            {
+                var owner = method.DeclaringType;
+                if (owner?.Name != "Fq20FlightControl" || method.Name != "TargetRate" ||
+                    !method.IsStatic || method.ReturnType != typeof(float) ||
+                    !BepInEx.Bootstrap.Chainloader.PluginInfos.TryGetValue("fs20vortexfamily", out var plugin) ||
+                    !plugin.Instance || owner.Assembly != plugin.Instance.GetType().Assembly)
+                    return false;
+                var args = method.GetParameters();
+                return args.Length == 4 && args[0].ParameterType == typeof(float) &&
+                    args[1].ParameterType == typeof(Aircraft) && args[2].ParameterType == typeof(ControlInputs) &&
+                    args[3].ParameterType == typeof(ControlsFilter.FlyByWire);
+            }
+
             [HarmonyAfter("fs20vortexfamily")]
             private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
             {
@@ -116,8 +131,7 @@ namespace Japensou.NuclearOption.Kr67Family.Unmanned
                     if (i > 0 && store.opcode == OpCodes.Stfld && Equals(store.operand, field) &&
                         code[i - 1].opcode == OpCodes.Call && code[i - 1].operand is MethodInfo blend &&
                         ((blend.DeclaringType == typeof(Mathf) && blend.Name == nameof(Mathf.Lerp)) ||
-                         (blend.DeclaringType?.FullName == "Japensou.NuclearOption.VortexConventional.Fq20FlightControl" &&
-                          blend.Name == "TargetRate")))
+                         IsVortexRate(blend)))
                     {
                         var loadAircraft = new CodeInstruction(OpCodes.Ldarg_1);
                         loadAircraft.labels.AddRange(store.labels);

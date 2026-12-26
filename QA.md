@@ -1,8 +1,3 @@
-# KR-67 Ifrit Family 0.1.14
+# KR-67 Ifrit Family 0.1.15
 
-Nuclear Option 0.35.4, Steam 27635720, BepInEx 5.4.23.6 and Blueprinter 2.2.2. See qa.json for hashes. The previous release retains its own report.
-
-- The KR-67B and KRB-67B Tac Screen values matched the IR station at 72, 70, 70 and 68 before any manual refresh.
-- Three X2 loopback runs on ::1 completed 252, 254 and 254 checks, including late boarding, disconnect, reconnect, map, radar, rear displays, manual and automatic sweep, four individual releases and station rearm. No game or BepInEx exceptions appeared in those logs. In two runs the rear SYS field fell from 72 to 70 after a pilot flare command even though the native percentage remained zero. The last run sampled the authority again after rearm and reconnect and both read 72.
-- An earlier build recorded 76 exceptions while rejoining. With the family absent, one synthetic Map press in GameWorld before MissionManager client startup reproduced the same three top frames. The native control logged one GridLabels.Maximize, 45 GridLabels.GetGridPosition and 47 network time errors via VirtualMFD.Update. The loading flag was already true. This identifies a timing window independent of the mod, not a reason to suppress global game exceptions.
-- These were instrumented sessions in batch mode. The front readout was checked through the UI component and the WSO through the actual SYS readout and active atlas tiles. No visual approval of the final front cockpit pixels, physical key test, full ground service, dedicated server or internet session is implied. The eight-variant editor run used the previous local r8 on the same game build.
+NOMM 5.6.0 passed a local update from 0.1.14 and a clean install. Disabling and enabling the family preserved the test configuration. The four plugin DLLs retain their individual versions. See [qa.json](qa.json) for SHA-256 checksums. Multiplayer remains unverified.

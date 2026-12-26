@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     internal sealed class Kr67WsoCockpitGeometry
     {

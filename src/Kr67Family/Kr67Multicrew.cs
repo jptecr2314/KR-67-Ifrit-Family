@@ -1,3 +1,4 @@
+using JpT.NuclearOption.Kr67Family.Networking;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -12,7 +13,7 @@ using NuclearOption.Networking;
 using UnityEngine;
 using Channel = Mirage.Channel;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     internal enum Kr67CrewOp : byte
     {
@@ -20,8 +21,12 @@ namespace Japensou.NuclearOption.Kr67Family
         Refused, PilotActionResult, GuestActionResult, QueueCrew, CancelQueue, QueueState,
         EjectRear, RearEjectionCanopy, CrewLoss, CrewEjected
     }
+}
 
-    internal struct Kr67CrewMessage
+namespace JpT.NuclearOption.Kr67Family.Networking
+{
+    // Mirage protocol 3 uses message ID 41391. The full type name determines this ID.
+    internal struct KR67CrewOpsPacket
     {
         internal Kr67CrewOp Operation;
         internal uint Aircraft;
@@ -30,7 +35,10 @@ namespace Japensou.NuclearOption.Kr67Family
         internal uint Target;
         internal uint ExpectedTarget;
     }
+}
 
+namespace JpT.NuclearOption.Kr67Family
+{
     public sealed partial class Kr67Multicrew : MonoBehaviour
     {
         private sealed class Seat
@@ -72,10 +80,10 @@ namespace Japensou.NuclearOption.Kr67Family
         {
             // Both tandem assemblies can be installed independently. Use one service per game process.
             if (AppDomain.CurrentDomain.GetData(ServiceKey) is MonoBehaviour running && running) return;
-            int id = MessagePacker.GetId<Kr67CrewMessage>();
-            if (MessagePacker.MessageTypes.TryGetValue(id, out Type type) && type != typeof(Kr67CrewMessage))
+            int id = MessagePacker.GetId<KR67CrewOpsPacket>();
+            if (MessagePacker.MessageTypes.TryGetValue(id, out Type type) && type != typeof(KR67CrewOpsPacket))
             {
-                logger.LogWarning(type.FullName == typeof(Kr67CrewMessage).FullName
+                logger.LogWarning(type.FullName == typeof(KR67CrewOpsPacket).FullName
                     ? "The earlier KR-67 Multicrew DLL is still loaded. Remove it to use the crew service included in the family."
                     : "KR-67 crew registration skipped because the Mirage message ID is already in use.");
                 return;
@@ -101,7 +109,7 @@ namespace Japensou.NuclearOption.Kr67Family
         private void Initialize(ConfigFile config, Harmony harmony)
         {
             windowKey = config.Bind("Crew", "Menu key", KeyCode.F8, "Open the KR-67 two-seat crew panel in multiplayer.");
-            Writer<Kr67CrewMessage>.Write = (w, m) =>
+            Writer<KR67CrewOpsPacket>.Write = (w, m) =>
             {
                 w.WriteByte(Protocol);
                 w.WriteByte((byte)m.Operation);
@@ -111,11 +119,11 @@ namespace Japensou.NuclearOption.Kr67Family
                 w.WriteUInt32(m.Target);
                 w.WriteUInt32(m.ExpectedTarget);
             };
-            Reader<Kr67CrewMessage>.Read = r =>
+            Reader<KR67CrewOpsPacket>.Read = r =>
             {
                 if (!r.CanReadBytes(15)) throw new FormatException("Truncated KR-67 multicrew message.");
                 byte version = r.ReadByte();
-                var message = new Kr67CrewMessage
+                var message = new KR67CrewOpsPacket
                 {
                     Operation = (Kr67CrewOp)r.ReadByte(),
                     Aircraft = r.ReadUInt32(),
@@ -138,7 +146,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 postfix: new HarmonyMethod(typeof(Kr67Multicrew), nameof(AdvertiseCrew)));
             harmony.Patch(AccessTools.Method(typeof(NetworkManagerNuclearOption), "HandleWaitingSceneProgressMessage"),
                 prefix: new HarmonyMethod(typeof(Kr67Multicrew), nameof(ReadCrewAdvertisement)));
-            MessagePacker.RegisterMessage<Kr67CrewMessage>();
+            MessagePacker.RegisterMessage<KR67CrewOpsPacket>();
             Instance = this;
         }
 
@@ -202,10 +210,10 @@ namespace Japensou.NuclearOption.Kr67Family
             return true;
         }
 
-        private static Kr67CrewMessage Message(Kr67CrewOp op, uint aircraft = 0, uint lease = 0, byte action = 0, uint target = 0) =>
-            new Kr67CrewMessage { Operation = op, Aircraft = aircraft, Lease = lease, Action = action, Target = target };
+        private static KR67CrewOpsPacket Message(Kr67CrewOp op, uint aircraft = 0, uint lease = 0, byte action = 0, uint target = 0) =>
+            new KR67CrewOpsPacket { Operation = op, Aircraft = aircraft, Lease = lease, Action = action, Target = target };
 
-        private static void Reply(INetworkPlayer peer, Kr67CrewMessage message)
+        private static void Reply(INetworkPlayer peer, KR67CrewOpsPacket message)
         {
             if (Connected(peer)) peer.Send(message, Channel.Reliable);
         }
@@ -308,7 +316,7 @@ namespace Japensou.NuclearOption.Kr67Family
             }
         }
 
-        private void OnServerMessage(INetworkPlayer sender, Kr67CrewMessage msg)
+        private void OnServerMessage(INetworkPlayer sender, KR67CrewOpsPacket msg)
         {
             if (GameManager.gameState != GameState.Multiplayer || !PlayerFor(sender, out Player player)) return;
             var server = NetworkManagerNuclearOption.i.Server;
@@ -412,7 +420,7 @@ namespace Japensou.NuclearOption.Kr67Family
             Reply(guest, Message(Kr67CrewOp.GuestSeat, aircraftId, seat.Lease, radarState, queueRequest));
         }
 
-        private void OnClientMessage(INetworkPlayer sender, Kr67CrewMessage msg)
+        private void OnClientMessage(INetworkPlayer sender, KR67CrewOpsPacket msg)
         {
             if (sender != host || !Connected(sender)) return;
             switch (msg.Operation)
@@ -555,13 +563,13 @@ namespace Japensou.NuclearOption.Kr67Family
                 seats.Clear();
                 crewQueue.Clear();
                 serverHandler = server.MessageHandler;
-                serverHandler.RegisterHandler<Kr67CrewMessage>(OnServerMessage, allowUnauthenticated: false);
+                serverHandler.RegisterHandler<KR67CrewOpsPacket>(OnServerMessage, allowUnauthenticated: false);
             }
             if (client != null && client.IsConnected && client.MessageHandler != null && client.MessageHandler != clientHandler)
             {
                 crewLosses.Clear();
                 clientHandler = client.MessageHandler;
-                clientHandler.RegisterHandler<Kr67CrewMessage>(OnClientMessage, allowUnauthenticated: false);
+                clientHandler.RegisterHandler<KR67CrewOpsPacket>(OnClientMessage, allowUnauthenticated: false);
             }
             INetworkPlayer currentHost = client != null && client.IsConnected ? client.Player : null;
             if (host != currentHost)

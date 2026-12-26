@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     internal sealed class Krb67aDamageDisplay : MonoBehaviour
     {

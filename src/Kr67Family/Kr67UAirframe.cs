@@ -5,7 +5,7 @@ using Mirage;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Japensou.NuclearOption.Kr67Family.Unmanned
+namespace JpT.NuclearOption.Kr67Family.Unmanned
 {
     public sealed class Kr67UUnmanned : MonoBehaviour
     {

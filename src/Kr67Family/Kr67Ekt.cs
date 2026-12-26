@@ -7,10 +7,10 @@ using NuclearOption.Jobs;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-using Piece = Japensou.NuclearOption.Kr67Family.Kr67X2.Piece;
-using Channel = Japensou.NuclearOption.Kr67Family.Kr67X2.Channel;
+using Piece = JpT.NuclearOption.Kr67Family.Kr67X2.Piece;
+using Channel = JpT.NuclearOption.Kr67Family.Kr67X2.Channel;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     public sealed class Kr67Ekt : MonoBehaviour
     {

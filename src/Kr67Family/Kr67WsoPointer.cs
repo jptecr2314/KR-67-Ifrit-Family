@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // All coordinates are in the Ifrit's authored airframe, independent of world origin and camera zoom.
     internal sealed class Kr67WsoPointer

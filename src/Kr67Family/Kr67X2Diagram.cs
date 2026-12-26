@@ -2,7 +2,7 @@ using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // A skin for the native gauge. Its app still owns placement, WING readout,
     // HUD visibility, input and fading. No player/global aircraft lookups.

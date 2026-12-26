@@ -1,6 +1,6 @@
-# Building the v0.1.14 plugins
+# Building the 0.1.15 plugins
 
-Use PowerShell 7 on Windows, Nuclear Option 0.35 with BepInEx 5, and csc.exe from Microsoft.Net.Compilers.Toolset 4.8.0 (net472). Set $game to the game directory, $csc to the compiler executable and $out to an empty folder outside the game. For the authored resource inputs, extract the [v0.1.12 family ZIP](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.12/KR-67-Ifrit-Family.zip) to a private staging directory. Its SHA-256 is 4fb1beb0f1151765fffea96cd988d32fa846f97f4b149d73ebd70e12e8f92976. Set $assets to that extracted BepInEx/plugins directory. The scripts verify 32 non-code inputs against tools/kr67-family/ifrit-resources.sha256. They never read the older binaries. Run the following from the source root.
+Use PowerShell 7 on Windows, Nuclear Option 0.35 with BepInEx 5, and csc.exe from Microsoft.Net.Compilers.Toolset 4.8.0 (net472). Set $game to the game directory, $csc to the compiler executable and $out to an empty folder outside the game. For the authored resource inputs, extract the [v0.1.12 family ZIP](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.12/KR-67-Ifrit-Family.zip) to an empty staging directory. Its SHA-256 is 4fb1beb0f1151765fffea96cd988d32fa846f97f4b149d73ebd70e12e8f92976. Set $assets to that extracted BepInEx/plugins directory. The scripts verify 32 non-code inputs against tools/kr67-family/ifrit-resources.sha256. They never read the older binaries. Run the following from the source root.
 
 ~~~powershell
 $env:KR67_ASSET_ROOT = $assets

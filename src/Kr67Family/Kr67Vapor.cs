@@ -4,9 +4,9 @@ using System.Linq;
 using HarmonyLib;
 using NuclearOption.Jobs;
 using UnityEngine;
-using Cloud = Japensou.NuclearOption.VortexConventional.Fs20TVaporEnvelope;
+using Cloud = JpT.NuclearOption.VortexConventional.Fs20TVaporEnvelope;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // Visuals only. Read a completed job once per wing part, even when a part owns multiple skins.
     public sealed class Kr67Vapor : MonoBehaviour

@@ -1,13 +1,18 @@
 {
-  "version": "0.1.14",
-  "build": 27635720,
-  "assembly": "675E0DC4BCFBDA736A83A52C03D519CB88C238F940F6CFCEA5C9026A3468E55C",
-  "blueprinter": "2.2.2",
-  "sha256": "a275b3c362b0b4038e3a27bb5b283afbef4725a0f216d3d8ea3893585e76d88d",
-  "dlls": {
-    "Kr67B.dll": "d06266239bdecaf234d07fd60da73efc516af308e50294dcf97c800f83385730",
-    "Kr67Ngad.dll": "c6a6dfcd79f973f01ea1d8368ea046efb95988befec0c46a5aa5dc8c298d455b",
-    "Kr67U.dll": "33d7b30aaa01b854491b5b0b7b98e51482c2717bb18a41d0539f5bcc42685fc8",
-    "Krb67a.dll": "6163959ea48a547d83081a32e8c44ce8407c201892deba9b23dcb05f25ffca93"
-  }
+  "version": "0.1.15",
+  "package": "kr67ifritfamily",
+  "downloadUrl": "https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.15/KR-67-Ifrit-Family.zip",
+  "archiveSha256": "f71045d5db95b21507edb702d09b4448824f4368815e60b7e74967d67d017ced",
+  "artifacts": {
+    "BepInEx/plugins/Kr67B/Kr67B.dll": "bd1d6c390bf436ff480f3759e5812ed2e55ba2e9240477eb1b2e189f728a24f3",
+    "BepInEx/plugins/Kr67Ngad/Kr67Ngad.dll": "a039b077f2e145a727f57f9b1681e974b5ea12765dc0d9f2527b4f65e5206d7f",
+    "BepInEx/plugins/Kr67U/Kr67U.dll": "6b757414b13a949c9008b799dbe5ba599c7a292c62397a5b5fa36514227352a3",
+    "BepInEx/plugins/Krb67a/Krb67a.dll": "ddd6c8f0723678396621ffc4090034516eb113de783028f313167a31e654b5bf",
+    "images/krb-67b-wso.png": "878bc57ca4fe7e9c93cedf407b921ac7c5368af54fe857e14010976c6b5fe51d"
+  },
+  "checks": [
+    "NOMM 5.6.0 local update from 0.1.14",
+    "Clean installation and disable/enable cycle"
+  ],
+  "multiplayer": "Unverified"
 }

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 using System;
 using System.Linq;
 
-namespace Japensou.NuclearOption.Kr67Family.Unmanned
+namespace JpT.NuclearOption.Kr67Family.Unmanned
 {
     public sealed class Kr67UJamming : MonoBehaviour
     {

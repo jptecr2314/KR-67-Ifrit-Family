@@ -3,11 +3,11 @@ using System.Linq;
 using BepInEx;
 using BepInEx.Bootstrap;
 using HarmonyLib;
-using Japensou.NuclearOption.Kr67Family.Unmanned;
+using JpT.NuclearOption.Kr67Family.Unmanned;
 using Mirage;
 using UnityEngine;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     [BepInPlugin("jp.kr67ifritfamily.unmanned", "KR-67U Ifrit", "0.1.1")]
     [BepInDependency("com.nikkorap.blueprinter")]

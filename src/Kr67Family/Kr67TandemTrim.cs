@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // All dimensions in the KB01 airframe. Both views share one closed sweep,
     // with a narrow outer band and a deeper bevel on the cabin side.

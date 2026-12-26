@@ -1,7 +1,7 @@
 #if KR67Z_LAB
 using System;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // Fictional game balance, independent of the shared world atmosphere.
     internal static class Kr67ZProfile

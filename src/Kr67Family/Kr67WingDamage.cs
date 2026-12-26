@@ -4,9 +4,9 @@ using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 using Object = UnityEngine.Object;
-using Piece = Japensou.NuclearOption.Kr67Family.Kr67X2.Piece;
+using Piece = JpT.NuclearOption.Kr67Family.Kr67X2.Piece;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // The game assigns damage IDs in Awake order. Keep the donor hierarchy
     // intact through registration and change only the native attachment.

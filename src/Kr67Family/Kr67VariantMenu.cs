@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
-using Japensou.NuclearOption.VortexConventional;
+using JpT.NuclearOption.VortexConventional;
 using NuclearOption.MissionEditorScripts.Buttons;
 using NuclearOption.Networking;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     public sealed class Kr67VariantMenu : MonoBehaviour
     {
@@ -35,6 +35,8 @@ namespace Japensou.NuclearOption.Kr67Family
 
         internal static void Install(Harmony harmony)
         {
+            harmony.Patch(AccessTools.Method(typeof(AircraftSelectionButton),"UpdateOwned"),
+                postfix: new HarmonyMethod(typeof(Kr67VariantMenu),nameof(AfterCount)));
             harmony.Patch(AccessTools.Method(typeof(AircraftInventoryMenu), nameof(AircraftInventoryMenu.Initialize)),
                 postfix: new HarmonyMethod(typeof(Kr67VariantMenu), nameof(AfterInitialize)) { priority = Priority.Last });
             harmony.Patch(AccessTools.Method(typeof(AircraftInventoryMenu), nameof(AircraftInventoryMenu.Refresh)),
@@ -161,8 +163,39 @@ namespace Japensou.NuclearOption.Kr67Family
                 row.Setup(player.OwnsAirframe(row.definition, true), selection.CanFlyAircraft(row.definition));
                 row.SetActive(selected == row.definition);
             }
+            ShowStock();
             launcher.SetActive(rows.Any(row => row.definition == selected));
             launcher.GetComponent<ShowHoverText>().SetText("KR-67A Ifrit\nSelect variant");
+        }
+
+        private static readonly AccessTools.FieldRef<AircraftSelectionButton,Text> Owned =
+            AccessTools.FieldRefAccess<AircraftSelectionButton,Text>("ownedValue");
+        private static readonly AccessTools.FieldRef<AircraftSelectionButton,Text> Supply =
+            AccessTools.FieldRefAccess<AircraftSelectionButton,Text>("supplyValue");
+
+        private static void AfterCount(AircraftSelectionButton __instance)
+        {
+            if (__instance.definition && __instance.definition.jsonKey==Kr67NgadPlugin.DonorKey)
+            {
+                var menu=__instance.GetComponentInParent<Kr67VariantMenu>(true);
+                if(menu && menu.launcher==__instance) menu.ShowStock();
+            }
+        }
+
+        private void ShowStock()
+        {
+            if(!launcher || !player || !player.HQ || !launcher.definition) return;
+            int n=IfritStock.Enabled ? player.OwnedAirframes.Count(c=>IfritStock.Family(c.Definition)) :
+                player.OwnedAirframeTypeCount(launcher.definition,true);
+            SetCount(Owned(launcher),n);
+            SetCount(Supply(launcher),player.HQ.GetUnitSupply(launcher.definition));
+        }
+
+        private static void SetCount(Text label,int count)
+        {
+            if (!label) return;
+            label.text=count>0 ? count.ToString() : "0";
+            label.enabled=count>0;
         }
 
         private void Open(HoverText hover)

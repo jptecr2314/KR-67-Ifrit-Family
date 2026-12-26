@@ -9,7 +9,7 @@ using NuclearOption.SavedMission;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     [BepInPlugin("jp.kr67ifritfamily.krb67a", "KRB-67", "0.1.29")]
     [BepInDependency("com.nikkorap.blueprinter")]

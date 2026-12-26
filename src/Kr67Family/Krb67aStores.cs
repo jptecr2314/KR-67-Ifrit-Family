@@ -6,7 +6,7 @@ using NuclearOption.SavedMission;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     internal static class Krb67aStores
     {

@@ -3,7 +3,7 @@ using System.IO;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // The record stream is transient. Only authored parts, anchors on the
     // installed aircraft and edits to those anchors come from the package.

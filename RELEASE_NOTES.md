@@ -1,28 +1,32 @@
-**Take the back seat with a friend or let the AI fly while you work the radar, weapons and countermeasures.** The KR-67B, KRB-67B and KR-67-X2 each have a dedicated WSO station with three displays.
+**Fly the Ifrit with a second crew member, or take the back seat while an AI pilot flies.** On the KR-67B, KRB-67B and KR-67-X2, the weapons systems officer can track contacts, designate targets, manage countermeasures and fire from the same loadout as the pilot.
 
-[**Download all eight variants**](https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.14/KR-67-Ifrit-Family.zip) · [Aircraft and crew guide](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.14/README.md)
+![KRB-67B rear cockpit with tactical and stores displays](images/krb-67b-wso.png)
 
-![KRB-67B rear cockpit with tactical, stores and aircraft status displays](https://raw.githubusercontent.com/jptecr2314/KR-67-Ifrit-Family/v0.1.14/images/krb-67b-wso.png)
+## What's new in 0.1.15
 
-## Know how many flares you have left
+**Shared faction stock is on by default.** The KR-67A and its eight variants draw from one pool per faction. If your faction has two KR-67As and three KR-67Bs, the selector shows five aircraft available across the family. Taking one X2 leaves four. Each variant keeps its own price, and purchased or reserved aircraft stay with the model you chose.
 
-The pilot’s Tac Screen now checks the dispenser after it fires, so a burst no longer leaves the old number on screen. The WSO’s **SYS** page shows the number of flares remaining. A missing dispenser appears as two dashes. This fixes the misleading **0%** indication with a full dispenser.
+Open **F1 → Faction aircraft stock** and choose **Separate** to use individual inventories. With BepInEx Configuration Manager, use **Inventory → Shared airframe stock**. The host sets the stock mode for the session.
 
-## Three wing stations per side
+## How to fly
 
-The **KR-67EKT** and **KR-67-X2** have three pairs of wing pylons. Look for **Inner Wing Pylons**, **Middle Wing Pylons** and **Outer Wing Pylons** in the loadout menu. On the X2, use Nuclear Option’s swing-wing controls to choose an intermediate angle or return to automatic sweep. The pilot controls the wings.
+- Open **KR-67A** in the aircraft selector. Use **F1** to choose which variants appear.
+- For solo WSO play, choose a two-seater, select **WSO** and click **Fly**. Hold **Alt** to interact with the rear displays.
+- For a two-player crew, choose **Pilot** and **WSO** on the same aircraft. The pilot selects the loadout and clicks **Fly**. **F8** opens the crew panel by default.
 
 ## Installation
 
-Replace the previous family package in NOMM or merge the included BepInEx folder into your game directory. Install BepInEx and Blueprinter separately. Use the same version on both ends of a multiplayer session.
+Use Nuclear Option **0.35 Cold Front**, BepInEx **5** and Blueprinter **2.2.0 or newer**. Blueprinter **2.2.2** is recommended. Install the dependencies separately.
+
+Close the game. In NOMM, update the existing **KR-67 Ifrit Family** entry or import **KR-67-Ifrit-Family.zip** and enable it once. For manual installation, extract the **BepInEx** folder into the game directory. Keep all four plugins together and remove duplicate manual installations from the active plugins folder.
 
 <details>
-<summary>Tested setup and limits</summary>
+<summary>Compatibility and limits</summary>
 
-Nuclear Option 0.35.4 (Steam build 27635720), BepInEx 5.4.23.6 and Blueprinter 2.2.2. On both the KR-67B and KRB-67B, the pilot’s readout matched the dispenser at 72, 70 and 68 flares without a forced refresh. On the X2, a pilot and WSO connected over local UDP, tested radar, map, wing sweep, ammunition and rearming, then reconnected to the same aircraft. The rear SYS display reported 72 flares instead of 0%.
-
-In two further runs, the pilot dispensed two flares and the WSO saw 72 → 70. After rearming and reconnecting, both stations showed 72. These are instrumented local checks, not a two-PC Steam test.
-
-**Known game issue** — Wait until the mission has loaded before opening the map when reconnecting. With this mod absent, opening the map during terrain loading reproduced the same GridLabels and VirtualMFD errors seen in the earlier X2 run. No global map controls were changed.
+The FS-20 Vortex Family and Mercator Family are optional refueling providers. The Ifrit uses a single left-side probe when both are present. Use matching versions on the host and all clients. Multiplayer compatibility for this release is unverified.
 
 </details>
+
+Jp.T
+
+*AI tools assisted with development, artwork, testing and documentation. The cockpit image is an in-game capture.*

@@ -9,7 +9,7 @@ using NuclearOption.Networking;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // Keep every definition registered for missions, inventory, network IDs and
     // aircraft already flying. The base A is the permanent entry point.
@@ -25,6 +25,8 @@ namespace Japensou.NuclearOption.Kr67Family
         internal static readonly ConfigEntry<bool>[] Options = new ConfigEntry<bool>[Keys.Length];
         internal static int Revision { get; private set; }
 
+        internal static void Invalidate() => ++Revision;
+
         internal static void Install(Kr67NgadPlugin plugin, Harmony harmony)
         {
             for (int i = 0; i < Keys.Length; ++i)
@@ -33,6 +35,7 @@ namespace Japensou.NuclearOption.Kr67Family
                     "Show in your KR-67A selector and allow automatic AI deployment when playing solo or hosting. Existing and mission-placed aircraft stay in the game. Other players keep their own display preferences.");
                 Options[i].SettingChanged += (_, __) => ++Revision;
             }
+            IfritStock.Install(plugin);
             plugin.gameObject.AddComponent<IfritOptionsPanel>();
             harmony.Patch(AccessTools.Method(typeof(FactionHQ), "DeployAIAircraft"),
                 transpiler: new HarmonyMethod(typeof(IfritVariants), nameof(FilterDeployment)));
@@ -75,6 +78,7 @@ namespace Japensou.NuclearOption.Kr67Family
     {
         private GameObject overlay;
         private readonly Text[] states = new Text[IfritVariants.Keys.Length];
+        private Text pool;
         private Font font;
         private bool oldVisible;
         private CursorLockMode oldLock;
@@ -88,11 +92,14 @@ namespace Japensou.NuclearOption.Kr67Family
         private void Start()
         {
             if (Chainloader.PluginInfos.ContainsKey("com.bepis.bepinex.configurationmanager"))
-                enabled = false;
+                external = true;
         }
 
+        private bool external;
         private void Update()
         {
+            IfritStock.Tick();
+            if (external) return;
             if (Input.GetKeyDown(KeyCode.F1)) Toggle();
             if (!overlay || !overlay.activeSelf) return;
             if (Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
@@ -129,6 +136,8 @@ namespace Japensou.NuclearOption.Kr67Family
                 states[i].text = on ? "ON" : "OFF";
                 states[i].color = on ? Teal : Muted;
             }
+            pool.text=(IfritStock.Locked?"HOST  ":"")+(IfritStock.Enabled?"SHARED":"SEPARATE");
+            pool.color=IfritStock.Enabled?Teal:Muted;
             revision = IfritVariants.Revision;
         }
 
@@ -177,7 +186,7 @@ namespace Japensou.NuclearOption.Kr67Family
             shade.anchorMin = Vector2.zero;
             shade.anchorMax = Vector2.one;
             Click(shade,new Color(0,0,0,.54f),Close);
-            var panel = Box(overlay.transform,"Variants",0,0,480,548);
+            var panel = Box(overlay.transform,"Variants",0,0,480,594);
             panel.anchorMin = panel.anchorMax = panel.pivot = Vector2.one * .5f;
             panel.gameObject.AddComponent<Image>().color = new Color(.037f,.068f,.087f,.99f);
             Caption(panel,"KR-67   /   IFRIT FAMILY",24,17,320,21,Color.white);
@@ -197,13 +206,20 @@ namespace Japensou.NuclearOption.Kr67Family
                 states[i]=Caption(row,"State",370,5,59,15,Teal);
             }
             Caption(panel,"Affects your selector and AI when solo or hosting.",24,440,440,15,Muted);
-            var all = Box(panel,"Show all",24,486,132,40);
+            var stock=Box(panel,"Faction stock",24,478,432,39);
+            Click(stock,Surface,()=>{
+                if (!IfritStock.Locked) IfritStock.Shared.Value=!IfritStock.Shared.Value;
+                Refresh();
+            });
+            Caption(stock,"Faction aircraft stock",14,5,259,17,Color.white);
+            pool=Caption(stock,"Stock mode",282,5,147,15,Teal);
+            var all = Box(panel,"Show all",24,532,132,40);
             Click(all,Surface,()=>SetAll(true));
             Caption(all,"Show all",30,6,100,16,Color.white);
-            var none = Box(panel,"A only",165,486,132,40);
+            var none = Box(panel,"A only",165,532,132,40);
             Click(none,Surface,()=>SetAll(false));
             Caption(none,"A only",40,6,90,16,Color.white);
-            var done = Box(panel,"Done",306,486,150,40);
+            var done = Box(panel,"Done",306,532,150,40);
             Click(done,new Color(.04f,.35f,.31f),Close);
             Caption(done,"Done   [F1]",31,6,114,16,Color.white);
         }

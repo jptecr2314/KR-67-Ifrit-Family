@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace Japensou.NuclearOption.Kr67Family.Unmanned
+namespace JpT.NuclearOption.Kr67Family.Unmanned
 {
     internal static class Kr67UCamera
     {

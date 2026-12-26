@@ -8,7 +8,7 @@ using NuclearOption.Jobs;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // All coordinates in x2.wing are in the unfolded aircraft frame. Parts are
     // unparented by the game, so every pivot and renderer must follow its owner.

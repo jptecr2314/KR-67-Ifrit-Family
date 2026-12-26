@@ -1,3 +1,4 @@
+using JpT.NuclearOption.Kr67Family.Networking;
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
@@ -6,7 +7,7 @@ using NuclearOption.Networking;
 using NuclearOption.UIStyleSystem;
 using UnityEngine;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     public sealed partial class Kr67Multicrew
     {
@@ -17,7 +18,7 @@ namespace Japensou.NuclearOption.Kr67Family
             internal Player Player;
         }
 
-        private readonly Dictionary<uint, Kr67CrewMessage> crewLosses = new Dictionary<uint, Kr67CrewMessage>();
+        private readonly Dictionary<uint, KR67CrewOpsPacket> crewLosses = new Dictionary<uint, KR67CrewOpsPacket>();
         private static Func<FactionHQ, Color> feedFactionColor;
 
         private static void InstallCrewDeathFeed(Harmony harmony)
@@ -48,7 +49,7 @@ namespace Japensou.NuclearOption.Kr67Family
             service.SendFeedMetadata(__instance, loss);
         }
 
-        private void SendFeedMetadata(MessageManager messages, Kr67CrewMessage message)
+        private void SendFeedMetadata(MessageManager messages, KR67CrewOpsPacket message)
         {
             var local = messages.Server.LocalPlayer;
             foreach (var observer in Observers(messages.Identity))
@@ -64,7 +65,7 @@ namespace Japensou.NuclearOption.Kr67Family
             }
         }
 
-        private void ReceiveCrewLoss(Kr67CrewMessage message)
+        private void ReceiveCrewLoss(KR67CrewOpsPacket message)
         {
             if (message.Aircraft != 0 && message.Lease != 0 && message.Target != 0 && message.Lease != message.Target)
                 crewLosses[message.Aircraft] = message;
@@ -120,7 +121,7 @@ namespace Japensou.NuclearOption.Kr67Family
                 SendFeedMetadata(messages, Message(Kr67CrewOp.CrewEjected, plane.persistentID.Id, target: player.NetId));
         }
 
-        private void ReceiveCrewEjection(Kr67CrewMessage message)
+        private void ReceiveCrewEjection(KR67CrewOpsPacket message)
         {
             if (!UnitRegistry.TryGetPersistentUnit(new PersistentID { Id = message.Aircraft }, out var unit) ||
                 !(unit.definition is AircraftDefinition definition) || VariantCode(definition) == 0) return;

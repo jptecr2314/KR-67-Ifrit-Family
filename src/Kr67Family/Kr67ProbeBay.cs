@@ -4,7 +4,7 @@ using HarmonyLib;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // Cockpit-local coordinates shared by the native, tandem and unmanned noses.
     // Clip only the exterior skin, retaining its exact paint, normals and tangents.

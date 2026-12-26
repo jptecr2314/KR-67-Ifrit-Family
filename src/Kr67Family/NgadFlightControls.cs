@@ -1,13 +1,13 @@
 using System;
 using HarmonyLib;
-using Japensou.NuclearOption.VortexConventional;
+using JpT.NuclearOption.VortexConventional;
 using UnityEngine;
 using FlyByWire = ControlsFilter.FlyByWire;
 
 #if FS32SV_RUNTIME
-namespace Japensou.NuclearOption.Fs32SV
+namespace JpT.NuclearOption.Fs32SV
 #else
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 #endif
 {
     public sealed class NgadFlightControls : MonoBehaviour

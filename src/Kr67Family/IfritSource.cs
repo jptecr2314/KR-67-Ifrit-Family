@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // One short-lived snapshot per required donor part, in aircraft coordinates.
     // No global reference to the installed game's vertex buffers survives assembly.

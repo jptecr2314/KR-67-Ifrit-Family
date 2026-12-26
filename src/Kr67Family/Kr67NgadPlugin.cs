@@ -11,7 +11,7 @@ using Mirage;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // Stock raises its deployment event before the ejector consumes the round.
     // Bind once per display and sample the actual remaining count after physics.

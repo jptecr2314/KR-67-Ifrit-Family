@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using NuclearOption.SavedMission;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     internal static class Kr67Loadouts
     {

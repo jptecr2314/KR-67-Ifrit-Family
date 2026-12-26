@@ -12,11 +12,11 @@ $repo = (Resolve-Path "$PSScriptRoot/../..").Path
 $managed = Join-Path $Runtime 'NuclearOption_Data/Managed'
 $core = if ($BepInExCore) { (Resolve-Path -LiteralPath $BepInExCore).Path } else { Join-Path $Runtime 'BepInEx/core' }
 $plugin = Join-Path $Output 'BepInEx/plugins/Kr67Ngad'
-$references = @('mscorlib','netstandard','System','System.Core','Assembly-CSharp','UnityEngine','UnityEngine.CoreModule','UnityEngine.AudioModule','UnityEngine.TextRenderingModule','UnityEngine.InputLegacyModule','UnityEngine.PhysicsModule','UnityEngine.ImageConversionModule','UnityEngine.UI','UnityEngine.UIModule','Mirage','UnityEngine.AssetBundleModule','UnityEngine.ParticleSystemModule','Unity.Mathematics','Unity.Burst') |
+$references = @('mscorlib','netstandard','System','System.Core','Assembly-CSharp','UnityEngine','UnityEngine.CoreModule','UnityEngine.AudioModule','UnityEngine.TextRenderingModule','UnityEngine.InputLegacyModule','UnityEngine.PhysicsModule','UnityEngine.ImageConversionModule','UnityEngine.UI','UnityEngine.UIModule','Mirage','Mirage.SocketLayer','UnityEngine.AssetBundleModule','UnityEngine.ParticleSystemModule','Unity.Mathematics','Unity.Burst') |
     ForEach-Object { "/reference:$managed/$_.dll" }
 $references += @("/reference:$core/BepInEx.dll", "/reference:$core/0Harmony.dll")
 New-Item -ItemType Directory -Force -Path $plugin | Out-Null
-$sources = @('IfritSource.cs','IfritRecipe.cs','Kr67Loadouts.cs','Kr67Vapor.cs','Kr67VaporVolume.cs','Kr67NgadPlugin.cs','Kr67Refueling.cs','Kr67ProbeBay.cs','NgadFlightModel.cs','NgadFlightControls.cs','IfritVariants.cs','Kr67VariantMenu.cs','NgadMiddleStations.cs','NgadPylonIndicator.cs') |
+$sources = @('IfritSource.cs','IfritRecipe.cs','Kr67Loadouts.cs','Kr67Vapor.cs','Kr67VaporVolume.cs','Kr67NgadPlugin.cs','Kr67Refueling.cs','Kr67ProbeBay.cs','NgadFlightModel.cs','NgadFlightControls.cs','IfritVariants.cs','IfritStock.cs','Kr67VariantMenu.cs','NgadMiddleStations.cs','NgadPylonIndicator.cs') |
     ForEach-Object { "$repo/src/Kr67Family/$_" }
 $sources += @("$repo/src/Fs20VariantOverlayLayout.cs", "$repo/src/Fs20FlightEnvelope.cs", "$repo/src/Fs20TVaporEnvelope.cs")
 $ExperimentZ = $true

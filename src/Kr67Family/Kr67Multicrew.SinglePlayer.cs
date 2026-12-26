@@ -5,7 +5,7 @@ using NuclearOption;
 using NuclearOption.Networking;
 using UnityEngine;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     public sealed partial class Kr67Multicrew
     {

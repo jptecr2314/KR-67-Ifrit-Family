@@ -7,7 +7,7 @@ using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // The tanker owns the radio, probe, fuel accounting and network authority.
     // Only add receiver eligibility and fit its hardware to the Ifrit cheek.

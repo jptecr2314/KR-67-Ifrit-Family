@@ -8,7 +8,7 @@ using UnityEngine.UI;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     /// <summary>Owns the local operator's instruments for the duration of one seat assignment.</summary>
     internal sealed class Kr67WsoDisplay : IDisposable

@@ -1,10 +1,11 @@
+using JpT.NuclearOption.Kr67Family.Networking;
 using System.Collections.Generic;
 using System.Linq;
 using Mirage;
 using NuclearOption.Networking;
 using UnityEngine;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     public sealed partial class Kr67Multicrew
     {
@@ -92,7 +93,7 @@ namespace Japensou.NuclearOption.Kr67Family
             queueStatus = null;
         }
 
-        private void ApplyQueueState(Kr67CrewMessage state)
+        private void ApplyQueueState(KR67CrewOpsPacket state)
         {
             if (!IsQueued || state.Lease != queueSequence) return;
             queueReplyDeadline = 0;
@@ -142,7 +143,7 @@ namespace Japensou.NuclearOption.Kr67Family
             queueStatus = "No crew queue response. Check the host's multicrew version.";
         }
 
-        private void EnqueueCrew(INetworkPlayer sender, Player player, Kr67CrewMessage request)
+        private void EnqueueCrew(INetworkPlayer sender, Player player, KR67CrewOpsPacket request)
         {
             if (crewQueue.TryGetValue(sender, out CrewQueueEntry previous))
                 DropQueueEntry(previous, CrewQueueReason.None, notifyEntry: false);

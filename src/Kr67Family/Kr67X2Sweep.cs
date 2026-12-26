@@ -3,7 +3,7 @@ using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // The game handles pilot mapping, Auto/Manual handoff, action messages and
     // customAxis1 replication. The two articulated X2 rigs own the actual motion.

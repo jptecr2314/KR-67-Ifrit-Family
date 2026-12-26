@@ -7,7 +7,7 @@ using Mirage;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Japensou.NuclearOption.Kr67Family
+namespace JpT.NuclearOption.Kr67Family
 {
     // Single-seat high-speed Ifrit. Uses the native airframe and standard UVs.
     public sealed class Kr67Z : MonoBehaviour
