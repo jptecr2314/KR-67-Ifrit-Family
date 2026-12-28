@@ -38,8 +38,8 @@ namespace JpT.NuclearOption.Kr67Family
         {
             return aircraft && aircraft.Identity.IsSpawned && aircraft.LocalSim && aircraft.definition &&
                 (aircraft.HasAuthority && aircraft.Player && aircraft.Player.IsLocalPlayer ||
-                 aircraft.IsServer && Kr67Multicrew.IsSinglePlayerWso(aircraft)) &&
-                (aircraft.definition.jsonKey == "JP_KR67_B" || aircraft.definition.jsonKey == "JP_KRB67_B" || aircraft.definition.jsonKey == "JP_KR67_X2");
+                 aircraft.IsServer && Kr67Multicrew.IsAiWso(aircraft)) &&
+                Kr67Multicrew.TandemDefinition(aircraft.definition);
         }
 
         internal static bool CanSelectTarget(Aircraft aircraft, Unit target)
@@ -99,7 +99,7 @@ namespace JpT.NuclearOption.Kr67Family
                 case Kr67WsoAction.Fire:
                     if (!weapons || !CanSelectStation(weapons.currentWeaponStation)) return false;
                     var selected = weapons.currentWeaponStation;
-                    if (selected.Number != argument || selected.SafetyIsOn(aircraft) ||
+                    if (selected.Ammo <= 0 || selected.Number != argument || selected.SafetyIsOn(aircraft) ||
                         !selected.Ready() || selected.SalvoInProgress) return false;
                     // Use one selected target for a WSO release. The normal HUD
                     // target list can otherwise ask WeaponManager to fire a salvo.
@@ -107,7 +107,7 @@ namespace JpT.NuclearOption.Kr67Family
                     if (targets.Count > 1 || (targets.Count == 1 && !CanSelectTarget(aircraft, targets[0]))) return false;
                     uint activeTarget = targets.Count == 1 ? targets[0].NetId : 0;
                     if (activeTarget != expectedTarget) return false;
-                    if (Kr67Multicrew.IsSinglePlayerWso(aircraft)) weapons.Fire();
+                    if (Kr67Multicrew.IsAiWso(aircraft)) weapons.Fire();
                     else aircraft.pilots[0].Fire();
                     return true;
 
@@ -127,7 +127,7 @@ namespace JpT.NuclearOption.Kr67Family
 
                 case Kr67WsoAction.ToggleRadar:
                     if (!aircraft.radar) return false;
-                    if (Kr67Multicrew.IsSinglePlayerWso(aircraft)) SetRadar(aircraft, !aircraft.radar.activated);
+                    if (Kr67Multicrew.IsAiWso(aircraft)) SetRadar(aircraft, !aircraft.radar.activated);
                     else aircraft.CmdToggleRadar();
                     return true;
 

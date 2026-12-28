@@ -19,13 +19,14 @@ namespace JpT.NuclearOption.Kr67Family
     {
         List, Listed, Available, Open, Close, Join, Leave, PilotSeat, GuestSeat, Closed, RequestAction, RunAction,
         Refused, PilotActionResult, GuestActionResult, QueueCrew, CancelQueue, QueueState,
-        EjectRear, RearEjectionCanopy, CrewLoss, CrewEjected
+        EjectRear, RearEjectionCanopy, CrewLoss, CrewEjected, RequestAiPilot,
+        CrewList, Candidate, QuickMatch, Invite, Accept, Decline
     }
 }
 
 namespace JpT.NuclearOption.Kr67Family.Networking
 {
-    // Mirage protocol 3 uses message ID 41391. The full type name determines this ID.
+    // The full type name determines the message ID. The payload carries the protocol version.
     internal struct KR67CrewOpsPacket
     {
         internal Kr67CrewOp Operation;
@@ -45,12 +46,36 @@ namespace JpT.NuclearOption.Kr67Family
         {
             internal Aircraft Aircraft;
             internal INetworkPlayer Pilot, Guest;
+            internal AiSortie Ai;
             internal uint Lease;
-            internal float NextCommand, NextJammer;
+            internal float NextJammer;
+            private readonly Dictionary<Kr67WsoAction, float> repeatAfter = new Dictionary<Kr67WsoAction, float>();
+            private float credits = 4f, lastRefill;
+
+            internal bool TryCommand(Kr67WsoAction action, float now)
+            {
+                // Several distinct inputs can arrive in a single network update.
+                // Allow a burst of four but keep the sustained rate at ten per second.
+                const float interval = .10f;
+                if (repeatAfter.TryGetValue(action, out float until) && now < until) return false;
+                credits = Mathf.Min(4f, credits + (now - lastRefill) / interval);
+                lastRefill = now;
+                if (credits < 1f) return false;
+                credits -= 1f;
+                repeatAfter[action] = now + interval;
+                return true;
+            }
+
+            internal void ResetCommands()
+            {
+                repeatAfter.Clear();
+                credits = 4f;
+                lastRefill = NextJammer = 0;
+            }
         }
 
-        private const byte Protocol = 3;
-        private const string CrewReadyMessage = "KR-67 multicrew 3 ready";
+        private const byte Protocol = 4;
+        private const string CrewReadyMessage = "KR-67 multicrew 4 ready";
         private const string ServiceKey = "jp.kr67ifritfamily.embedded-crew";
         private static readonly AccessTools.FieldRef<NetworkIdentity, HashSet<INetworkPlayer>> Observers =
             AccessTools.FieldRefAccess<NetworkIdentity, HashSet<INetworkPlayer>>("observers");
@@ -78,13 +103,13 @@ namespace JpT.NuclearOption.Kr67Family
 
         internal static void Install(BaseUnityPlugin owner, ConfigFile config, ManualLogSource logger)
         {
-            // Both tandem assemblies can be installed independently. Use one service per game process.
+            // Only one service may own the Ifrit packet type.
             if (AppDomain.CurrentDomain.GetData(ServiceKey) is MonoBehaviour running && running) return;
             int id = MessagePacker.GetId<KR67CrewOpsPacket>();
             if (MessagePacker.MessageTypes.TryGetValue(id, out Type type) && type != typeof(KR67CrewOpsPacket))
             {
                 logger.LogWarning(type.FullName == typeof(KR67CrewOpsPacket).FullName
-                    ? "The earlier KR-67 Multicrew DLL is still loaded. Remove it to use the crew service included in the family."
+                    ? "The earlier KR-67 Multicrew DLL is still loaded. Remove the duplicate copy."
                     : "KR-67 crew registration skipped because the Mirage message ID is already in use.");
                 return;
             }
@@ -173,7 +198,7 @@ namespace JpT.NuclearOption.Kr67Family
         }
 
         private static bool Tandem(Aircraft plane) => plane && plane.definition &&
-            (plane.definition.jsonKey == "JP_KR67_B" || plane.definition.jsonKey == "JP_KRB67_B" || plane.definition.jsonKey == "JP_KR67_X2");
+            Kr67Multicrew.TandemDefinition(plane.definition);
 
         private static bool LiveSeat(Aircraft plane) =>
             Tandem(plane) && plane.Identity.IsSpawned && !plane.disabled && plane.cockpit && !plane.cockpit.IsDetached() && plane.pilots != null &&
@@ -183,10 +208,15 @@ namespace JpT.NuclearOption.Kr67Family
             LiveSeat(plane) && PlayerFor(peer, out Player player) && player.Aircraft == plane &&
             plane.Player == player && plane.Identity.Owner == peer;
 
+        private static bool ValidPilot(Seat seat) => seat.Ai == null ? PilotOwns(seat.Pilot, seat.Aircraft) :
+            LiveSeat(seat.Aircraft) && seat.Aircraft.IsServer && seat.Aircraft.LocalSim && !seat.Aircraft.Player &&
+            seat.Ai.Aircraft == seat.Aircraft;
+
         private static bool CanBoard(INetworkPlayer peer, Seat seat) =>
-            peer != seat.Pilot && PilotOwns(seat.Pilot, seat.Aircraft) && PlayerFor(peer, out Player player) &&
+            peer != seat.Pilot && ValidPilot(seat) && PlayerFor(peer, out Player player) &&
+            (seat.Ai == null || seat.Ai.Player == player) &&
             !player.Aircraft && player.HQ && player.HQ == seat.Aircraft.NetworkHQ &&
-            Observers(seat.Aircraft.Identity).Contains(peer);
+            (peer.IsHost || Observers(seat.Aircraft.Identity).Contains(peer));
 
         private static Aircraft FindAircraft(NetworkWorld world, uint id) =>
             id != 0 && world != null && world.TryGetIdentity(id, out NetworkIdentity identity) && identity
@@ -252,6 +282,13 @@ namespace JpT.NuclearOption.Kr67Family
             notice = "Left rear seat.";
         }
 
+        internal void ToggleJammer()
+        {
+            jammerRequested = !jammerRequested;
+            if (jammerRequested) nextJammer = 0f;
+            else RequestAction(Kr67WsoAction.JammerOff);
+        }
+
         internal void RequestAction(Kr67WsoAction action, uint argument = 0)
         {
             if (TrySinglePlayerWsoAction(action, argument)) return;
@@ -278,8 +315,11 @@ namespace JpT.NuclearOption.Kr67Family
             Kr67WsoView.Exit();
         }
 
+        private uint operatorId;
+
         private void ClearPilot()
         {
+            operatorId = 0;
             var plane = ClientAircraft(pilotAircraft);
             if (plane) Kr67WsoControls.Release(plane);
             pilotSeatOpen = false;
@@ -289,6 +329,7 @@ namespace JpT.NuclearOption.Kr67Family
         private void Close(uint aircraftId, Seat seat)
         {
             seats.Remove(aircraftId);
+            seat.Ai?.EndControl();
             var closed = Message(Kr67CrewOp.Closed, aircraftId, seat.Lease);
             Reply(seat.Guest, closed);
             Reply(seat.Pilot, closed);
@@ -296,12 +337,12 @@ namespace JpT.NuclearOption.Kr67Family
 
         private void ReleaseGuest(uint aircraftId, Seat seat)
         {
+            if (seat.Ai != null) { Close(aircraftId, seat); return; }
             var closed = Message(Kr67CrewOp.Closed, aircraftId, seat.Lease);
             var guest = seat.Guest;
             seat.Guest = null;
             seat.Lease = 0;
-            seat.NextCommand = 0;
-            seat.NextJammer = 0;
+            seat.ResetCommands();
             Reply(guest, closed);
             Reply(seat.Pilot, Message(Kr67CrewOp.PilotSeat, aircraftId));
         }
@@ -311,7 +352,7 @@ namespace JpT.NuclearOption.Kr67Family
             foreach (var entry in seats.ToArray())
             {
                 Seat seat = entry.Value;
-                if (!PilotOwns(seat.Pilot, seat.Aircraft)) Close(entry.Key, seat);
+                if (!ValidPilot(seat)) Close(entry.Key, seat);
                 else if (seat.Guest != null && !CanBoard(seat.Guest, seat)) ReleaseGuest(entry.Key, seat);
             }
         }
@@ -377,10 +418,15 @@ namespace JpT.NuclearOption.Kr67Family
                         if (now < usingSeat.NextJammer) return;
                         usingSeat.NextJammer = now + .25f;
                     }
-                    else if (action != Kr67WsoAction.JammerOff)
+                    else if (action != Kr67WsoAction.JammerOff && !usingSeat.TryCommand(action, now)) return;
+                    if (usingSeat.Ai != null)
                     {
-                        if (now < usingSeat.NextCommand) return;
-                        usingSeat.NextCommand = now + .10f;
+                        var aircraft = usingSeat.Aircraft;
+                        bool accepted = Kr67WsoControls.Execute(aircraft, action, msg.Target, msg.ExpectedTarget);
+                        if (accepted && aircraft.weaponManager) usingSeat.Ai.WsoSelection.Capture(aircraft.weaponManager);
+                        if (action != Kr67WsoAction.JammerOn || !accepted)
+                            Reply(sender, Message(Kr67CrewOp.GuestActionResult, msg.Aircraft, msg.Lease, msg.Action, accepted ? 1u : 0u));
+                        break;
                     }
                     msg.Operation = Kr67CrewOp.RunAction;
                     Reply(usingSeat.Pilot, msg);
@@ -392,6 +438,15 @@ namespace JpT.NuclearOption.Kr67Family
                         msg.Operation = Kr67CrewOp.GuestActionResult;
                         Reply(responding.Guest, msg);
                     }
+                    break;
+                case Kr67CrewOp.QuickMatch:
+                case Kr67CrewOp.Invite:
+                case Kr67CrewOp.Accept:
+                case Kr67CrewOp.Decline:
+                    HandleCrewChoice(sender, player, msg);
+                    break;
+                case Kr67CrewOp.RequestAiPilot:
+                    ReserveAiPilot(sender, player, msg);
                     break;
                 case Kr67CrewOp.QueueCrew:
                     EnqueueCrew(sender, player, msg);
@@ -411,7 +466,8 @@ namespace JpT.NuclearOption.Kr67Family
             seat.Guest = guest;
             if (++nextLease == 0) ++nextLease;
             seat.Lease = nextLease;
-            Reply(seat.Pilot, Message(Kr67CrewOp.PilotSeat, aircraftId, seat.Lease));
+            if (seat.Pilot != null && PlayerFor(guest, out var operatorPlayer))
+                Reply(seat.Pilot, Message(Kr67CrewOp.PilotSeat, aircraftId, seat.Lease, target: operatorPlayer.NetId));
             // Cold Front only sends radar toggles to current observers. Give a
             // newly seated WSO the server state without issuing a pilot command.
             // GuestSeat's unused action byte stays zero for older hosts/no radar.
@@ -440,6 +496,7 @@ namespace JpT.NuclearOption.Kr67Family
                     }
                     pilotAircraft = msg.Aircraft;
                     pilotLease = msg.Lease;
+                    operatorId = msg.Target;
                     pilotSeatOpen = true;
                     waitingUntil = 0;
                     notice = msg.Lease == 0 ? "Rear seat open to your team." : "WSO aboard.";
@@ -461,6 +518,10 @@ namespace JpT.NuclearOption.Kr67Family
                         waitingUntil = 0;
                         StartCoroutine(BoardRearSeat(msg.Aircraft, msg.Lease, msg.Action));
                     }
+                    break;
+                case Kr67CrewOp.CrewList:
+                case Kr67CrewOp.Candidate:
+                    ReceiveRoster(msg);
                     break;
                 case Kr67CrewOp.QueueState:
                     ApplyQueueState(msg);
@@ -560,8 +621,11 @@ namespace JpT.NuclearOption.Kr67Family
             var client = manager ? manager.Client : null;
             if (server != null && server.Active && server.MessageHandler != null && server.MessageHandler != serverHandler)
             {
+                foreach (var existing in seats.Values) existing.Ai?.EndControl();
+                if (GameManager.gameState == GameState.Multiplayer) aiSorties.Clear();
                 seats.Clear();
                 crewQueue.Clear();
+                rosterDirty = false;
                 serverHandler = server.MessageHandler;
                 serverHandler.RegisterHandler<KR67CrewOpsPacket>(OnServerMessage, allowUnauthenticated: false);
             }
@@ -587,12 +651,16 @@ namespace JpT.NuclearOption.Kr67Family
             }
             if (server == null || !server.Active)
             {
+                foreach (var existing in seats.Values) existing.Ai?.EndControl();
+                if (GameManager.gameState == GameState.Multiplayer) aiSorties.Clear();
                 seats.Clear();
                 crewQueue.Clear();
+                rosterDirty = false;
             }
-            else if (Time.unscaledTime >= nextSweep && (seats.Count > 0 || crewQueue.Count > 0))
+            else if (Time.unscaledTime >= nextSweep && (seats.Count > 0 || crewQueue.Count > 0 || aiSorties.Count > 0))
             {
                 nextSweep = Time.unscaledTime + .2f;
+                foreach (var lost in aiSorties.Keys.Where(a => !a).ToArray()) aiSorties.Remove(lost);
                 SweepSeats();
                 SweepCrewQueue();
             }
@@ -613,7 +681,7 @@ namespace JpT.NuclearOption.Kr67Family
             UpdateSinglePlayerWso();
             ReadRearEjectionInput();
             bool windowAvailable = SinglePlayerWsoAircraft || GameManager.gameState == GameState.Multiplayer && CrewHostReady;
-            if (windowAvailable && Input.GetKeyDown(windowKey.Value))
+            if (windowAvailable && Application.isFocused && !global::NuclearOption.MissionEditorScripts.InputFieldChecker.InsideInputField && !GameplayUI.GameIsPaused && Input.GetKeyDown(windowKey.Value))
                 SetWindow(!windowOpen);
             else if (windowOpen && !windowAvailable) SetWindow(false);
         }
@@ -665,13 +733,13 @@ namespace JpT.NuclearOption.Kr67Family
         {
             if (GameManager.GetLocalPlayer(out Player player) && Tandem(player.Aircraft))
             {
-                GUILayout.Label(pilotLease != 0 ? "Pilot · WSO aboard" : "Pilot");
+                GUILayout.Label(pilotLease != 0 ? "Pilot · WSO " + CrewName(operatorId) : "Pilot");
                 GUILayout.Label("Opening the rear seat delegates weapon systems to a teammate.");
                 if (GUILayout.Button(pilotSeatOpen ? "Close rear seat" : "Open rear seat")) SetSeatOpen(!pilotSeatOpen);
             }
             else if (WsoAircraft)
             {
-                GUILayout.Label(WsoAircraft.definition.code + " · WSO");
+                GUILayout.Label("WSO · Pilot " + (WsoAircraft.Player ? CrewName(WsoAircraft.Player.NetId) : "AI"));
                 DrawControls(WsoAircraft);
                 if (GUILayout.Button("Focus MFDs")) SetWindow(false);
                 if (GUILayout.Button("Eject")) RequestRearEjection();
@@ -688,7 +756,8 @@ namespace JpT.NuclearOption.Kr67Family
                 foreach (uint aircraftId in available.OrderBy(value => value))
                 {
                     Aircraft plane = ClientAircraft(aircraftId);
-                    if (plane && GUILayout.Button("Join " + plane.definition.code + "  #" + aircraftId)) Join(aircraftId);
+                    if (plane && plane.Player && GUILayout.Button("Join " + CrewName(plane.Player.NetId) + " · " + plane.definition.code))
+                        Join(aircraftId);
                 }
                 GUILayout.EndScrollView();
             }
@@ -712,11 +781,7 @@ namespace JpT.NuclearOption.Kr67Family
             bool buttons = GUI.enabled;
             GUI.enabled = buttons && (jammerRequested || Kr67WsoControls.CanUseCountermeasure(plane, Kr67WsoAction.JammerOn));
             if (GUILayout.Button(jammerRequested ? "Stop jamming" : "Start jamming"))
-            {
-                jammerRequested = !jammerRequested;
-                if (jammerRequested) nextJammer = 0f;
-                else RequestAction(Kr67WsoAction.JammerOff);
-            }
+                ToggleJammer();
             GUI.enabled = buttons;
             GUILayout.EndHorizontal();
 
@@ -762,3 +827,4 @@ namespace JpT.NuclearOption.Kr67Family
         }
     }
 }
+

@@ -44,6 +44,8 @@ namespace JpT.NuclearOption.Kr67Family
             else if (axes.z > 0 && previous.z <= 0) Handle(Kr67WsoMfdKey.Open);
         }
 
+        internal void Activate(int monitor, float x, float y) => display.Activate(monitor, x, y);
+
         internal void Select(int monitor, int page)
         {
             screen = monitor;

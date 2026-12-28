@@ -1,18 +1,20 @@
 {
-  "version": "0.1.15",
+  "version": "0.1.16",
   "package": "kr67ifritfamily",
-  "downloadUrl": "https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.15/KR-67-Ifrit-Family.zip",
-  "archiveSha256": "f71045d5db95b21507edb702d09b4448824f4368815e60b7e74967d67d017ced",
+  "downloadUrl": "https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.16/KR-67-Ifrit-Family.zip",
+  "archiveSha256": "62a2d99b8a44540ddb1acfb65c48b0f6756ce8e20ffb9d91c3fe4ff11c347c76",
   "artifacts": {
-    "BepInEx/plugins/Kr67B/Kr67B.dll": "bd1d6c390bf436ff480f3759e5812ed2e55ba2e9240477eb1b2e189f728a24f3",
+    "BepInEx/plugins/Kr67B/Kr67B.dll": "37392689409483a70050d6a3fe36d770a785f14737706b99cc65aedb82cdb23d",
     "BepInEx/plugins/Kr67Ngad/Kr67Ngad.dll": "a039b077f2e145a727f57f9b1681e974b5ea12765dc0d9f2527b4f65e5206d7f",
     "BepInEx/plugins/Kr67U/Kr67U.dll": "6b757414b13a949c9008b799dbe5ba599c7a292c62397a5b5fa36514227352a3",
-    "BepInEx/plugins/Krb67a/Krb67a.dll": "ddd6c8f0723678396621ffc4090034516eb113de783028f313167a31e654b5bf",
+    "BepInEx/plugins/Krb67a/Krb67a.dll": "7902b52caf8189e3dee6c77e7cae53e65e3acf6016b39ba8c48b64c23606b20b",
     "images/krb-67b-wso.png": "878bc57ca4fe7e9c93cedf407b921ac7c5368af54fe857e14010976c6b5fe51d"
   },
   "checks": [
-    "NOMM 5.6.0 local update from 0.1.14",
-    "Clean installation and disable/enable cycle"
+    "Offline AI flights with all three WSO variants",
+    "Private dedicated UDP sessions with simulated latency",
+    "Plugin and resource checksums verified against the tested package",
+    "NOMM update from 0.1.15 via local catalog, preserving the enabled state, path and configuration"
   ],
-  "multiplayer": "Unverified"
+  "multiplayer": "Automated local sessions only"
 }

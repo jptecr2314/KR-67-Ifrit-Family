@@ -534,6 +534,31 @@ namespace JpT.NuclearOption.Kr67Family
             else canvas.Text(320, 184, 257, 33, "NO TARGET", 21, canvas.Dim);
         }
 
+        private static RectInt StoreCell(int count, int i)
+        {
+            int columns = count <= 6 ? 2 : count <= 12 ? 3 : 4;
+            int pitch = 576 / columns;
+            int row = count <= 6 ? 60 : 45;
+            return new RectInt(15 + i % columns * pitch, 100 + i / columns * row, pitch - 6, row - 4);
+        }
+
+        internal void Activate(int screen, float x, float y)
+        {
+            if (!Interactive || !aircraft || (uint)screen >= pages.Length || pages[screen] != 2) return;
+            if (x >= 416 && x < 585 && y >= 50 && y < 91)
+            {
+                Kr67WsoView.ReleaseStore(aircraft);
+                return;
+            }
+            int count = Mathf.Min(aircraft.weaponStations?.Count ?? 0, 16);
+            for (int i = 0; i < count; i++)
+                if (StoreCell(count, i).Contains(new Vector2Int((int)x, (int)y)))
+                {
+                    Kr67WsoView.SelectStore(aircraft.weaponStations[i]);
+                    return;
+                }
+        }
+
         private void DrawStores()
         {
             var current = aircraft.weaponManager ? aircraft.weaponManager.currentWeaponStation : null;
@@ -541,21 +566,21 @@ namespace JpT.NuclearOption.Kr67Family
             canvas.Text(22, 52, 387, 37, current?.WeaponInfo ? current.WeaponInfo.weaponName.ToUpperInvariant() : "NO STATION",
                 23, RearMfdCanvas.White);
             bool safe = current == null || current.SafetyIsOn(aircraft);
-            canvas.Text(416, 52, 160, 37, safe ? "SMS SAFE" : "SMS ARMED", 21,
-                safe ? canvas.Dim : canvas.Green, RearMfdCanvas.Align.Right);
+            bool ready = Kr67WsoView.CanRelease(aircraft, current);
+            canvas.Box(416, 50, 169, 41, ready ? canvas.Green : canvas.Rule);
+            canvas.Text(416, 52, 160, 37, !Kr67WsoControls.CanSelectStation(current) ? "PILOT" :
+                safe ? "SAFE" : ready ? "RELEASE" : "WAIT", 21,
+                ready ? canvas.Green : canvas.Dim, RearMfdCanvas.Align.Right);
 
             var stations = aircraft.weaponStations;
             int count = Mathf.Min(stations?.Count ?? 0, 16);
             if (count == 0) canvas.Text(23, 109, 530, 34, "NO STORES LOADED", 21, canvas.Dim);
-            int columns = count <= 6 ? 2 : count <= 12 ? 3 : 4;
-            int pitch = 576 / columns;
-            int row = count <= 6 ? 60 : 45;
             for (int i = 0; i < count; i++)
             {
                 var station = stations[i];
                 if (station == null) continue;
-                int x = 15 + (i % columns) * pitch;
-                int y = 100 + (i / columns) * row;
+                var cell = StoreCell(count, i);
+                int x = cell.x, y = cell.y, pitch = cell.width + 6, row = cell.height + 4;
                 int title = row == 60 ? 24 : 17;
                 bool active = station == current;
                 Color32 tint = active ? canvas.Green : canvas.Dim;

@@ -21,7 +21,7 @@ namespace JpT.NuclearOption.Kr67Family
             "Upper / Flight", "Upper / Tactical", "Upper / Stores", "Upper / Systems",
             "Lower / Flight", "Lower / Tactical", "Lower / Stores", "Lower / Systems",
             "Upper display", "Lower display", "Previous tab", "Next tab", "Open tab",
-            "Previous tab", "Next tab", "Back", "Open tab", "Upper / Flight", "Lower / Systems",
+            "Previous tab", "Next tab", "Back", "Open tab", "Flares", "Toggle jammer",
             "Upper page  ·  Scroll", "Lower page  ·  Scroll"
         };
         private static readonly Vector3 Eye = new Vector3(0,1.34f,4.68f);
@@ -84,6 +84,13 @@ namespace JpT.NuclearOption.Kr67Family
             hover = Hit(direction);
             if (pressed >= 0 && Time.unscaledTime >= releaseAt) Animate(-1);
             if (right) { navigation.Handle(Kr67WsoMfdKey.Back); return; }
+            for (int i = 0; i < 2; ++i)
+            {
+                if (!ScreenHit(i, direction, out Vector2 uv)) continue;
+                if (scroll != 0) { navigation.Step(i, scroll < 0 ? -1 : 1); return; }
+                if (left && uv.y < 296) { navigation.Activate(i, uv.x, uv.y); return; }
+                break;
+            }
             if (hover < 0 || (!left && scroll == 0)) return;
             if (hover >= 19)
             {
@@ -98,7 +105,13 @@ namespace JpT.NuclearOption.Kr67Family
                 return;
             }
             else if (hover < 8) navigation.Select(hover / 4, hover % 4);
-            else if (hover == 17 || hover == 18) navigation.Select(hover - 17, hover == 17 ? 0 : 3);
+            else if (hover == 17 || hover == 18) 
+            {
+                var crew = Kr67Multicrew.Instance;
+                if (!crew) return;
+                if (hover == 17) crew.RequestAction(Kr67WsoAction.Flare);
+                else crew.ToggleJammer();
+            }
             else navigation.Handle(hover switch {
                 8 => Kr67WsoMfdKey.Left, 9 => Kr67WsoMfdKey.Right,
                 10 or 13 => Kr67WsoMfdKey.Up, 11 or 14 => Kr67WsoMfdKey.Down,
@@ -108,19 +121,30 @@ namespace JpT.NuclearOption.Kr67Family
         }
 
         // Surface positions measured on the two clipped display quads, in canvas coordinates.
+        internal static bool ScreenHit(int i, Vector3 d, out Vector2 point, float margin = 0)
+        {
+            point = default;
+            if (d.z <= 0) return false;
+            bool upper = i == 0, status = i == 2;
+            float bottom = status ? 1.192f - .045f * .983f : upper ? .9011f : .6081f;
+            float height = status ? .090f * .983f : upper ? .2075f : .2705f;
+            float slope = status ? .184f/.983f : (upper ? .0479f : .1691f) / height;
+            float depth = status ? 5.741f - .045f * .184f : upper ? 5.6419f : 5.3977f;
+            float denom = d.z - slope*d.y;
+            if (denom <= 0) return false;
+            var p = Eye + d * ((depth - Eye.z + slope*(Eye.y-bottom)) / denom);
+            float width = status ? .448f : upper ? .638f : .686f;
+            point = new Vector2((p.x/width + .5f)*600, 330*(1-(p.y-bottom)/height));
+            return Mathf.Abs(p.x) <= width*.5f + margin && p.y >= bottom-margin && p.y <= bottom+height+margin;
+        }
+
         private static int Hit(Vector3 d)
         {
             if (d.z <= 0) return -1;
             for (int i=0; i<2; i++)
             {
-                bool upper = i==0;
-                float bottom = upper ? .9011f : .6081f, height = upper ? .2075f : .2705f;
-                float slope = (upper ? .0479f : .1691f) / height;
-                float denom = d.z - slope*d.y;
-                if (denom <= 0) continue;
-                var p = Eye + d * (((upper ? 5.6419f : 5.3977f) - Eye.z + slope*(Eye.y-bottom)) / denom);
-                float x = (p.x/(upper ? .638f : .686f)+.5f)*600 - 15;
-                float y = 330*(1-(p.y-bottom)/height);
+                if (!ScreenHit(i, d, out Vector2 uv)) continue;
+                float x = uv.x - 15, y = uv.y;
                 if (y >= 296 && y <= 322 && x>=0 && x<580 && x%145 <135) return i*4+(int)(x/145);
             }
             if (d.y >= 0) return -1;
