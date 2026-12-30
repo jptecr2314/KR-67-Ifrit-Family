@@ -17,7 +17,7 @@ $references = @('mscorlib','netstandard','System','System.Core','Assembly-CSharp
 $references += @("/reference:$core/BepInEx.dll", "/reference:$core/0Harmony.dll")
 $references += @("/reference:$managed/Unity.Addressables.dll", "/reference:$managed/Unity.ResourceManager.dll")
 $sources = @('IfritSource.cs','IfritRecipe.cs','IfritChart.cs','IfritTexture.cs','Kr67Loadouts.cs','Krb67aPlugin.cs','Kr67X2.cs','Kr67X2Sweep.cs','Kr67X2Diagram.cs','Kr67Shutdown.cs','Kr67Ekt.cs','Kr67WingDamage.cs','Krb67aVisual.cs','Krb67aPaint.cs','Krb67aLiveries.cs','Krb67aStores.cs','Krb67aStructure.cs','Krb67aPylonFit.cs','Krb67aWingActuator.cs',
-    'X2Fracture.cs','Krb67aDamageDisplay.cs','Krb67aTipEffects.cs','Kr67BVisual.cs','Kr67TandemTrim.cs','Kr67BStores.cs') | ForEach-Object { "$repo/src/Kr67Family/$_" }
+    'X2Fracture.cs','Krb67aDamageDisplay.cs','Krb67aTipEffects.cs','Kr67BVisual.cs','TandemR4.cs','Kr67TandemTrim.cs','Kr67BStores.cs') | ForEach-Object { "$repo/src/Kr67Family/$_" }
 . "$PSScriptRoot/multicrew/embedded-inputs.ps1"
 $crewInputs = Get-Kr67CrewBuildInputs $repo $managed
 . "$PSScriptRoot/ifrit-resources.ps1"
@@ -32,3 +32,4 @@ try {
     Remove-Item -LiteralPath $work.FullName
 }
 Get-FileHash -LiteralPath "$plugin/Krb67a.dll"
+

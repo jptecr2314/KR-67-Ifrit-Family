@@ -23,6 +23,18 @@ namespace JpT.NuclearOption.Kr67Family
         private readonly TMP_Text[] cues = new TMP_Text[10];
         private bool physical, missileWarning, safeStore, ready;
         private PhysicalBearing bearingApp;
+        private PhysicalWeaponIndicator weaponApp;
+        private WeaponStation displayedStation;
+        private HUDOptions markerOptions;
+        private WeaponStation markerStation;
+        private bool markerSafe;
+        private int displayedAmmo;
+        private bool refreshWeapon;
+        // The native Refresh() only checks station identity, safety and colors.
+        // A release or a remote ammo update may arrive after the station event.
+        private static readonly System.Action<PhysicalWeaponIndicator> RefreshWeaponReadout =
+            AccessTools.MethodDelegate<System.Action<PhysicalWeaponIndicator>>(
+                AccessTools.Method(typeof(PhysicalWeaponIndicator), "OnStationFired"));
         private string targetIdentity, relative, fuel, maneuver, selected;
         private Unit target;
         private TrackingInfo track;
@@ -61,6 +73,8 @@ namespace JpT.NuclearOption.Kr67Family
             }
             instruments = null;
             bearingApp = null;
+            weaponApp = null;
+            displayedStation = null;
             physicalApps.Clear();
             flatApps.Clear();
             System.Array.Clear(cues, 0, cues.Length);
@@ -98,6 +112,7 @@ namespace JpT.NuclearOption.Kr67Family
                     app.gameObject.SetActive(true);
                     physicalApps.Add(app);
                     if (app is PhysicalBearing bearing) bearingApp = bearing;
+                    if (app is PhysicalWeaponIndicator weapon) weaponApp = weapon;
                     if (app is PhysicalSpeedGauge)
                         sample = AccessTools.Field(typeof(PhysicalSpeedGauge), "airspeedDisplay").GetValue(app) as TMP_Text;
                 }
@@ -163,27 +178,45 @@ namespace JpT.NuclearOption.Kr67Family
             return label;
         }
 
+        // The rear seat does not own CombatHUD. Mirror the pilot's station
+        // and safety events without changing pilot authority or reapplying
+        // the preset on ammo changes, which would reset manual HUD filters.
+        private void SyncMarkerProfile(WeaponStation station, bool safe)
+        {
+            var options = HUDOptions.i;
+            if (!options || options.listModes == null || options.listModes.Count <= (int)HUDOptions.HUDMode.LOG)
+                return;
+            if (options == markerOptions && station == markerStation && safe == markerSafe) return;
+            options.AutomaticToggle(station, safe);
+            markerOptions = options;
+            markerStation = station;
+            markerSafe = safe;
+        }
+
         private void Update()
         {
-            if (!aircraft || !Kr67WsoView.IsActive || Time.unscaledTime < nextReadout) return;
+            if (!aircraft || !Kr67WsoView.IsActive) return;
+            var weapons = aircraft.weaponManager;
+            var station = weapons ? weapons.currentWeaponStation : null;
+            if (station != null && !station.WeaponInfo) station = null;
+            if (station != displayedStation || (station != null && station.Ammo != displayedAmmo))
+            {
+                displayedStation = station;
+                displayedAmmo = station?.Ammo ?? 0;
+                refreshWeapon = true;
+            }
+            else if (Time.unscaledTime < nextReadout) return;
             nextReadout = Time.unscaledTime + .2f;
 
             int tracks = 0;
             foreach (Unit contact in Kr67WsoControls.Targets(aircraft)) ++tracks;
-            string radar = !aircraft.radar ? "RDR N/A" : aircraft.radar.activated ? "RDR ON" : "RDR STBY";
+            string radar = "RDR " + Kr67WsoControls.RadarLabel(aircraft);
             sensorStatus = $"{radar}   TRK {tracks:00}";
-            var cm = aircraft.countermeasureManager;
-            string flares = cm != null && cm.TryGetFlareEjector(out var bank) && bank ? bank.GetAmmo().ToString() : "--";
-            bool chaff = Kr67WsoControls.CanUseCountermeasure(aircraft, Kr67WsoAction.Chaff);
-            bool jammer = Kr67WsoControls.CanUseCountermeasure(aircraft, Kr67WsoAction.JammerOn);
-            string ecm = aircraft.GetECMIntensity() > .001f ? "ECM TX" : jammer ? "ECM STBY" : "ECM —";
-            countermeasures = $"[{Kr67WsoView.DefenseName}]  FLR {flares}   " + (chaff ? "CHF   " : "") + ecm;
+            countermeasures = Kr67WsoControls.DefenseReadout(aircraft);
 
             var warning = aircraft.GetMissileWarningSystem();
             missileWarning = warning && warning.IsWarning();
-            var weapons = aircraft.weaponManager;
-            var station = weapons ? weapons.currentWeaponStation : null;
-            if (station != null && station.WeaponInfo)
+            if (station != null)
             {
                 safeStore = station.SafetyIsOn(aircraft);
                 string shortName = station.WeaponInfo.shortName;
@@ -201,6 +234,7 @@ namespace JpT.NuclearOption.Kr67Family
                 storeStatus = "SAFE";
             }
 
+            SyncMarkerProfile(station, safeStore);
             bool metric = PlayerSettings.unitSystem == PlayerSettings.UnitSystem.Metric;
             string speed = Number(aircraft.speed * (metric ? 3.6f : Knots)) + (metric ? " KM/H" : " KT");
             string altitude = Number(aircraft.radarAlt * (metric ? 1f : Feet)) + (metric ? " M" : " FT");
@@ -275,13 +309,20 @@ namespace JpT.NuclearOption.Kr67Family
             var current = PhysicalHUDRoot.i;
             bool use3D = current && (!HUDModeManager.i || HUDModeManager.i.IsPhysical3D);
             var bus = aircraft.GetPowerSupply();
-            bool visible = !aircraft.disabled && aircraft.cockpit && !aircraft.cockpit.IsDetached() &&
+            bool overlayAllowed = !aircraft.disabled && aircraft.cockpit && !aircraft.cockpit.IsDetached() &&
                 !GameplayUI.UIHidden && !GameplayUI.GameIsPaused && !DynamicMap.mapMaximized &&
-                (!bus || bus.GetPowerAvailable() > .001f || bus.GetCharge() > .001f) &&
+                (!bus || bus.GetPowerAvailable() > .001f || bus.GetCharge() > .001f);
+            // The notch cue belongs to the shared overlay. Hide only WSO
+            // instruments while reading a display or using the panel cursor.
+            bool visible = overlayAllowed &&
                 !Input.GetKey(KeyCode.LeftAlt) && !Input.GetKey(KeyCode.RightAlt) && !LookingAtDisplay();
             if (current != root || physical != use3D || !instruments) Build(current, use3D);
-            if (instruments.activeSelf != visible) instruments.SetActive(visible);
-            if (!visible)
+            if (instruments.activeSelf != visible)
+            {
+                instruments.SetActive(visible);
+                refreshWeapon = true;
+            }
+            if (!overlayAllowed)
             {
                 if (use3D && current.HUDOverlayCamera && !maskedCamera)
                 {
@@ -292,10 +333,15 @@ namespace JpT.NuclearOption.Kr67Family
                 return;
             }
             RestoreOverlay();
-            if (!ready) return;
+            if (!visible || !ready) return;
             // The visor already provides a look bearing off boresight.
             if (bearingApp) bearingApp.gameObject.SetActive(Vector3.Dot(worldView.transform.forward, aircraft.transform.forward) > .94f);
             foreach (var app in physicalApps) if (app && app.isActiveAndEnabled) app.Refresh();
+            if (refreshWeapon && weaponApp && weaponApp.isActiveAndEnabled)
+            {
+                if (displayedStation != null) RefreshWeaponReadout(weaponApp);
+                refreshWeapon = false;
+            }
             foreach (var app in flatApps) if (app && app.isActiveAndEnabled) app.Refresh();
             if (cues[0] && sensorStatus != null)
             {

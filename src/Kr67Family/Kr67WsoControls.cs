@@ -34,6 +34,26 @@ namespace JpT.NuclearOption.Kr67Family
                 prefix: new HarmonyMethod(typeof(Kr67WsoControls), nameof(KeepWsoCountermeasure)));
         }
 
+        internal enum RadarMode : byte { Unknown, Standby, On, Failed, Missing }
+
+        internal static RadarMode ReadRadar(Aircraft plane)
+        {
+            if (!plane || !plane.radar) return RadarMode.Missing;
+            if (!plane.radar.IsOperational()) return RadarMode.Failed;
+            return plane.radar.activated ? RadarMode.On : RadarMode.Standby;
+        }
+
+        internal static string RadarLabel(Aircraft plane)
+        {
+            switch (Kr67Multicrew.RearRadar(plane))
+            {
+                case RadarMode.On: return "ON";
+                case RadarMode.Standby: return "STBY";
+                case RadarMode.Failed: return "FAIL";
+                default: return "N/A";
+            }
+        }
+
         internal static bool Owns(Aircraft aircraft)
         {
             return aircraft && aircraft.Identity.IsSpawned && aircraft.LocalSim && aircraft.definition &&
@@ -66,6 +86,17 @@ namespace JpT.NuclearOption.Kr67Family
         internal static bool CanUseCountermeasure(Aircraft aircraft, Kr67WsoAction action)
         {
             return FindCountermeasure(aircraft, action, out _);
+        }
+
+        // One legend for the visor and the narrow Ifrit annunciator. Selection is independent of emission.
+        internal static string DefenseReadout(Aircraft plane)
+        {
+            var cm = plane.countermeasureManager;
+            string flares = cm != null && cm.TryGetFlareEjector(out var bank) && bank ? bank.GetAmmo().ToString() : "--";
+            string chaff = CanUseCountermeasure(plane, Kr67WsoAction.Chaff) ? "  CHF" : "";
+            string ecm = plane.GetECMIntensity() > .001f ? "TX" :
+                CanUseCountermeasure(plane, Kr67WsoAction.JammerOn) ? "STBY" : "--";
+            return $"[{Kr67WsoView.DefenseName}]  FLR {flares}{chaff}  ECM {ecm}";
         }
 
         internal static bool Execute(Aircraft aircraft, Kr67WsoAction action, uint argument, uint expectedTarget)
@@ -126,7 +157,7 @@ namespace JpT.NuclearOption.Kr67Family
                     return true;
 
                 case Kr67WsoAction.ToggleRadar:
-                    if (!aircraft.radar) return false;
+                    if (!aircraft.radar || !aircraft.radar.IsOperational()) return false;
                     if (Kr67Multicrew.IsAiWso(aircraft)) SetRadar(aircraft, !aircraft.radar.activated);
                     else aircraft.CmdToggleRadar();
                     return true;

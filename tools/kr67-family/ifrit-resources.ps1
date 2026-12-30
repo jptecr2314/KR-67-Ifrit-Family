@@ -12,7 +12,20 @@ function Get-IfritInputs([string]$Root,[string]$Module,[string]$scratch) {
         if ($key.EndsWith('.bc7')) {
             $tmp = Join-Path $scratch ($hash + '.deflate')
             if (!(Test-Path -LiteralPath $tmp)) {
-                $inputFile = [IO.File]::OpenRead($path)
+                if ($key -ceq 'Krb67a/X2/liveries/bdf-maralto-body.bc7') {
+                    $patch = "$PSScriptRoot/maralto.bin"
+                    if ((Get-FileHash -LiteralPath $patch).Hash -ne 'ACA0949891E1C3E5AB4E40E800C2DB20DF81E9E79DA55B22765C0615F3FEBF65') { throw 'Invalid R4 X2 pigment delta' }
+                    $map = [IO.File]::ReadAllBytes($path)
+                    $blocks = [IO.File]::ReadAllBytes($patch)
+                    for ($i=0; $i -lt $blocks.Length; $i+=20) {
+                        $offset = [BitConverter]::ToInt32($blocks,$i)
+                        if ($offset -lt 13 -or ($offset-13)%16 -ne 0) { throw 'Unaligned BC7 block' }
+                        [Array]::Copy($blocks,$i+4,$map,$offset,16)
+                    }
+                    $inputFile = [IO.MemoryStream]::new($map,$false)
+                } else {
+                    $inputFile = [IO.File]::OpenRead($path)
+                }
                 try {
                     $dest = [IO.File]::Open($tmp, [IO.FileMode]::CreateNew)
                     try {
@@ -28,3 +41,4 @@ function Get-IfritInputs([string]$Root,[string]$Module,[string]$scratch) {
         "/resource:$path,Ifrit/$key"
     }
 }
+

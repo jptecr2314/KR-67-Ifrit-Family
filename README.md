@@ -1,8 +1,19 @@
-# KR-67 Ifrit Family 0.1.16
+# KR-67 Ifrit Family 0.1.17
 
-**Pick your pilot, take the back seat and run the mission from the cockpit.** On the **KR-67B**, **KRB-67B** and **KR-67-X2**, you can now invite a teammate by name, use Quick Match, or fly as WSO with an AI pilot in multiplayer.
+**If your Ifrit variants were missing when you opened the hangar, the selector now picks them up as soon as they finish loading.** Open the **KR-67A** tile to see the family. Your visibility settings still apply.
 
-![KRB-67B rear cockpit with tactical and stores displays](images/krb-67b-wso.png)
+![KRB-67B rear cockpit in flight](images/krb-67b-wso.png)
+
+## A new back seat for all three two-seaters
+
+The **KR-67B**, **KRB-67B** and **KR-67-X2** get a smoother canopy line and updated rear instruments. The two main displays use the Ifrit pilot's attitude indicator, radar symbols and engine gauges. The narrow display keeps your weapon, rounds remaining, countermeasures and fuel in sight as you change pages. The X2 also gets a paint correction around the canopy on **Mar Alto**.
+
+- **Share a target.** Left-click a tracked enemy on the map. Your pilot sees the same designation. Select empty space in the normal cockpit view to clear it.
+- **Read the radar.** Hold **Alt** and click **+** or **−** on TAC to zoom both tactical displays. This changes the display scale only. The highlighted contact stays selected. Brackets show the selected defense and the ECM indicator shows whether the jammer is transmitting.
+- **Plan the flight.** Open **NAV** on the map. Right-click to set a destination and **Shift + right-click** to append waypoints, up to 12. Use **ALL LEGS** or set altitude and speed for each leg. An AI pilot can follow the route after takeoff, orbit or return to base. A human pilot gets guidance and keeps control.
+- **Share the credit.** A two-player crew splits its share of score and personal pay evenly, whoever fired. A lone pilot or a WSO with an AI pilot keeps the full share. The faction receives its reward once.
+
+**Update the server and every client together.** Crew networking changed in 0.1.17. Keep all four Ifrit plugins on the same release.
 
 ## Flying as a crew
 
@@ -73,11 +84,9 @@ Open **F1 → Faction aircraft stock** and choose **Separate** to use individual
 
 The FS-20 Vortex Family and Mercator Family are optional refueling providers. The Ifrit uses one probe when both are present. FS-41 WSO is not required.
 
-Tested on Nuclear Option **0.35.4** with BepInEx **5.4.23.6** and Blueprinter **2.2.2**. Automated flights covered all three rear seats with an AI pilot. On a private UDP server with simulated latency, two KR-67B crews operated simultaneously and one WSO rejoined. The KRB-67B test covered live missile and flare consumption, radar, jamming and rear ejection. The X2 test covered crew selection and an AI pilot.
+This build targets Nuclear Option 0.35.4 with BepInEx 5.4.23.6 and Blueprinter 2.2.2. A graphics device is required for dedicated servers. Use Direct3D 11 and omit the `-nographics` flag.
 
-- Dedicated servers need graphics support to build the aircraft. Direct3D 11 worked. Starting with `-nographics` failed.
-- Two offline launches stopped in the Discord SDK at the menu. The KR-67B solo check passed with Rich Presence disabled in the test harness. This package does not change Discord.
-- These were automated local sessions. Play across separate PCs, physical controllers, terrain alerts and a loadout with chaff still need confirmation.
+The hangar fix handles aircraft that register late. If a variant never loads, check that all four DLLs are present, the variant is enabled and the mission allows it.
 
 See [credits and asset notices](NOTICES.md) for licensing and AI assistance.
 

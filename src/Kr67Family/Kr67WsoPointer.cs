@@ -88,7 +88,13 @@ namespace JpT.NuclearOption.Kr67Family
             {
                 if (!ScreenHit(i, direction, out Vector2 uv)) continue;
                 if (scroll != 0) { navigation.Step(i, scroll < 0 ? -1 : 1); return; }
-                if (left && uv.y < 296) { navigation.Activate(i, uv.x, uv.y); return; }
+                if (left)
+                {
+                    int page = Kr67WsoDisplay.PageAt(uv);
+                    if (page >= 0) navigation.Select(i, page);
+                    else navigation.Activate(i, uv.x, uv.y);
+                    return;
+                }
                 break;
             }
             if (hover < 0 || (!left && scroll == 0)) return;
@@ -144,8 +150,9 @@ namespace JpT.NuclearOption.Kr67Family
             for (int i=0; i<2; i++)
             {
                 if (!ScreenHit(i, d, out Vector2 uv)) continue;
-                float x = uv.x - 15, y = uv.y;
-                if (y >= 296 && y <= 322 && x>=0 && x<580 && x%145 <135) return i*4+(int)(x/145);
+                int page = Kr67WsoDisplay.PageAt(uv);
+                // Don't pass the ray through a blank patch of glass to the physical keys.
+                return page < 0 ? -1 : i * 4 + page;
             }
             if (d.y >= 0) return -1;
             for (int i=0;i<8;i++)

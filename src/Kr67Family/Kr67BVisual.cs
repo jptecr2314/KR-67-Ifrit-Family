@@ -23,7 +23,7 @@ namespace JpT.NuclearOption.Kr67Family
         {
             if (reader.ReadUInt32() != 0x3130424b) throw new InvalidDataException("Unknown KR-67B mesh format.");
             int count = ReadCount(reader, 64);
-            Vector3 hingePoint = ReadVector(reader);
+            ReadVector(reader); var hingePoint = new Vector3(0f,1.12f,3.43f);
             Vector3 seatOffset = ReadVector(reader);
             var root = aircraft.transform;
             var native = root.GetComponentsInChildren<MeshRenderer>(true).ToDictionaryUnique(x => x.name);
@@ -259,7 +259,7 @@ namespace JpT.NuclearOption.Kr67Family
             group.RecalculateBounds();
         }
 
-        private static void FitCanopyCollider(Canopy canopy, IEnumerable<Renderer> moving)
+        internal static void FitCanopyCollider(Canopy canopy, IEnumerable<Renderer> moving)
         {
             if (!(EjectionCollider(canopy) is BoxCollider box)) return;
             var points = moving.SelectMany(r => r.GetComponent<MeshFilter>().sharedMesh.vertices
@@ -531,4 +531,5 @@ namespace JpT.NuclearOption.Kr67Family
         private static string ReadString(BinaryReader r) => Encoding.UTF8.GetString(r.ReadBytes(r.ReadUInt16()));
     }
 }
+
 

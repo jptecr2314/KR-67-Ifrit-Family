@@ -12,6 +12,94 @@ namespace JpT.NuclearOption.Kr67Family
 {
     public sealed class Kr67VariantMenu : MonoBehaviour
     {
+        // A late definition can miss the native Initialize snapshot. Refresh only updates
+        // existing buttons. Recover this family's missing entries without re-initializing
+        // the inventory (which also subscribes to reserve notifications).
+        private sealed class LateRoster : MonoBehaviour
+        {
+            private static readonly string[] Keys = new[] { TandemKey, UnmannedKey, DeltaKey, DeltaTandemKey, Kr67NgadPlugin.Key, "JP_KR67_X2", "JP_KR67_EKT", Kr67Z.Key };
+            private const string Donor = "Multirole1";
+            private AircraftInventoryMenu owner;
+            private Player pilot;
+            private HoverText hover;
+            private List<AircraftSelectionButton> buttons;
+            private List<AircraftDefinition> snapshot;
+            private GameObject prefab;
+            private float next;
+            private readonly List<string> missing = new List<string>();
+            internal static void Bind(AircraftInventoryMenu menu, Player local, HoverText tip,
+                List<AircraftSelectionButton> current)
+            {
+                var pending = menu.GetComponent<LateRoster>();
+                if (pending) pending.enabled = false;
+                if (!local || current == null || !current.Exists(b => b && b.definition?.jsonKey == Donor)) return;
+                var original = (List<AircraftDefinition>)AccessTools.Field(typeof(AircraftInventoryMenu),"sortedAircraftList").GetValue(menu);
+                foreach (string key in Keys)
+                {
+                    if (key == Donor || original.Exists(d => d && d.jsonKey == key) ||
+                        current.Exists(b => b && b.definition?.jsonKey == key)) continue;
+                    if (!pending) pending = menu.gameObject.AddComponent<LateRoster>();
+                    if (!pending.enabled || !pending.owner)
+                    {
+                        pending.owner = menu;
+                        pending.pilot = local;
+                        pending.hover = tip;
+                        pending.snapshot = original;
+                        pending.buttons = current;
+                        pending.prefab = (GameObject)AccessTools.Field(typeof(AircraftInventoryMenu),"buttonPrefab").GetValue(menu);
+                        pending.missing.Clear();
+                        pending.enabled = true;
+                        pending.next = 0;
+                    }
+                    pending.missing.Add(key);
+                }
+            }
+
+            private void LateUpdate()
+            {
+                if (Time.unscaledTime < next) return;
+                next = Time.unscaledTime + .45f;
+                if (!owner || !pilot || !prefab || !owner.buttonsContainer || !owner.isActiveAndEnabled ||
+                    !owner.buttonsContainer.gameObject.activeInHierarchy || Encyclopedia.i == null ||
+                    Encyclopedia.i.aircraft == null || Encyclopedia.Lookup == null) return;
+                bool changed = false;
+                for (int i = missing.Count - 1; i >= 0; i--)
+                {
+                    string key = missing[i];
+                    if (!Encyclopedia.Lookup.TryGetValue(key, out var asset) ||
+                        !(asset is AircraftDefinition def) || !def || !def.unitPrefab ||
+                        !Encyclopedia.i.aircraft.Contains(def) || def.NotAllowed(MissionManager.AllowEventContent)) continue;
+                    if (!buttons.Exists(b => b && b.definition?.jsonKey == key))
+                    {
+                        var tile = Instantiate(prefab, owner.buttonsContainer);
+                        try
+                        {
+                            var button = tile.GetComponent<AircraftSelectionButton>();
+                            button.definition = def;
+                            button.Initialize(owner,pilot,hover);
+                            buttons.Add(button);
+                        }
+                        catch
+                        {
+                            Destroy(tile);
+                            enabled = false;
+                            throw;
+                        }
+                    }
+                    if (!snapshot.Contains(def)) snapshot.Add(def);
+                    missing.RemoveAt(i);
+                    changed = true;
+                }
+                if (missing.Count == 0) enabled = false;
+                if (!changed) return;
+                var selected = (AircraftDefinition)AccessTools.Field(typeof(AircraftInventoryMenu),"selectedType").GetValue(owner);
+                AfterInitialize(owner,buttons,pilot,hover,selected);
+                owner.Refresh();
+                Debug.Log("[Kr67VariantMenu] Recovered late hangar entries. Pending: " + missing.Count);
+            }
+        }
+
+
         private const string BaseLabel = "KR-67A";
         private const string TandemKey = "JP_KR67_B";
         private const string UnmannedKey = "JP_KR67_U";
@@ -47,7 +135,16 @@ namespace JpT.NuclearOption.Kr67Family
             Player ___localPlayer, HoverText ___hoverText, AircraftDefinition ___selectedType)
         {
             var menu = __instance.GetComponent<Kr67VariantMenu>();
-            if (menu) menu.ResetOverlay();
+            LateRoster.Bind(__instance,___localPlayer,___hoverText,___listAircraftButtons);
+            if (menu)
+            {
+                // Preserve reused native tiles before their old parent is retired.
+                if (menu.popup)
+                    foreach (var tile in ___listAircraftButtons)
+                        if (tile && tile.transform.IsChildOf(menu.popup))
+                            tile.transform.SetParent(__instance.buttonsContainer,false);
+                menu.ResetOverlay();
+            }
             var standard = ___listAircraftButtons.Find(button => button.definition?.jsonKey == Kr67NgadPlugin.DonorKey);
             var tandem = ___listAircraftButtons.Find(button => button.definition?.jsonKey == TandemKey);
             var ng = ___listAircraftButtons.Find(button => button.definition?.jsonKey == Kr67NgadPlugin.Key);
@@ -114,7 +211,7 @@ namespace JpT.NuclearOption.Kr67Family
                     inventory.OnAircraftButtonClick(row);
                     Close();
                 });
-                row.gameObject.AddComponent<Kr67VariantCancel>().Owner = this;
+                (row.GetComponent<Kr67VariantCancel>() ?? row.gameObject.AddComponent<Kr67VariantCancel>()).Owner = this;
             }
             Label(a).text = Label(launcher).text = BaseLabel;
             ApplyFilter();

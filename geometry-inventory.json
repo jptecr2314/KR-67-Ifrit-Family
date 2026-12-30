@@ -2720,5 +2720,136 @@
         "layout": 0
       }
     ]
+  },
+  "tandem-r4.bin": {
+    "sha256": "55ae0700181e071a25332ea9bf47537172af433af44acf7b4739dd57a5192a35",
+    "displacements": [
+      {
+        "part": "Multirole1",
+        "offsets": 1646
+      },
+      {
+        "part": "fuselage_F",
+        "offsets": 4284
+      },
+      {
+        "part": "cockpit",
+        "offsets": 2953
+      },
+      {
+        "part": "nose",
+        "offsets": 146
+      },
+      {
+        "part": "canopyFrame_F",
+        "offsets": 250
+      },
+      {
+        "part": "canopy_F",
+        "offsets": 256
+      },
+      {
+        "part": "canopy_F_int",
+        "offsets": 256
+      },
+      {
+        "part": "canopyFrame_F_int",
+        "offsets": 1504
+      },
+      {
+        "part": "canopyFrame_F_int_simple",
+        "offsets": 1339
+      },
+      {
+        "part": "canopyFrame_R",
+        "offsets": 354
+      },
+      {
+        "part": "canopy_R",
+        "offsets": 229
+      },
+      {
+        "part": "canopy_R_int",
+        "offsets": 229
+      },
+      {
+        "part": "canopyFrame_R_int_simple",
+        "offsets": 1636
+      },
+      {
+        "part": "fuselage_R",
+        "offsets": 634
+      },
+      {
+        "part": "engine_L",
+        "offsets": 81
+      },
+      {
+        "part": "engine_R",
+        "offsets": 81
+      },
+      {
+        "part": "gearbay_L",
+        "offsets": 698
+      },
+      {
+        "part": "gearbay_R",
+        "offsets": 698
+      },
+      {
+        "part": "intake_L",
+        "offsets": 170
+      },
+      {
+        "part": "intake_R",
+        "offsets": 170
+      },
+      {
+        "part": "wingRoot_L",
+        "offsets": 844
+      },
+      {
+        "part": "wingRoot_R",
+        "offsets": 844
+      },
+      {
+        "part": "delta/wingRoot_L",
+        "offsets": 844
+      },
+      {
+        "part": "delta/wingRoot_R",
+        "offsets": 844
+      },
+      {
+        "part": "delta/gearbay_L",
+        "offsets": 698
+      },
+      {
+        "part": "delta/gearbay_R",
+        "offsets": 698
+      },
+      {
+        "part": "delta/intake_L",
+        "offsets": 170
+      },
+      {
+        "part": "delta/intake_R",
+        "offsets": 170
+      }
+    ],
+    "trim": [
+      {
+        "vertices": 1648,
+        "triangles": 3292
+      },
+      {
+        "vertices": 2780,
+        "triangles": 5472
+      },
+      {
+        "vertices": 720,
+        "triangles": 1440
+      }
+    ]
   }
 }

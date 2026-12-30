@@ -35,6 +35,29 @@ namespace JpT.NuclearOption.Kr67Family
                 prefix: new HarmonyMethod(typeof(Kr67WsoView), nameof(AllowSpectatorAction)));
             harmony.Patch(AccessTools.Method(typeof(DynamicMap), "ShouldShowAirbase"),
                 postfix: new HarmonyMethod(typeof(Kr67WsoView), nameof(FilterSpawnIcons)));
+            harmony.Patch(AccessTools.Method(typeof(UnitMapIcon), nameof(UnitMapIcon.ClickIcon)),
+                prefix: new HarmonyMethod(typeof(Kr67WsoView), nameof(RearMapClick)));
+        }
+
+        // The stock icon selects a spectator camera when CombatHUD.aircraft is null.
+        // Send the same crew command as a sight designation, without claiming the pilot HUD.
+        private static bool RearMapClick(UnitMapIcon __instance)
+        {
+            if (!IsActive || !DynamicMap.mapMaximized) return true;
+            var map = DynamicMap.i;
+            var crew = Kr67Multicrew.Instance;
+            var plane = active.Aircraft;
+            if (!map || !map.IsCursorInMapRectangle() || !__instance.isActiveAndEnabled ||
+                !crew || !crew.MfdKeysAvailable || crew.WsoAircraft != plane ||
+                GameplayUI.GameIsPaused || InputFieldChecker.InsideInputField || RadialMenuIsVisible)
+                return false;
+
+            var target = __instance.unit;
+            if (!Kr67WsoControls.CanSelectTarget(plane, target) ||
+                (TargetListSelector.i && TargetListSelector.i.CheckExclusions(target))) return false;
+            crew.RequestAction(Kr67WsoAction.SelectTarget, target.NetId);
+            active?.SyncMapMarker();
+            return false;
         }
 
         private static void RearReticle(Aircraft __0, ref bool __1)
@@ -129,6 +152,34 @@ namespace JpT.NuclearOption.Kr67Family
             internal readonly Aircraft Aircraft;
             internal readonly Unit PreviousFollow;
             internal bool DisplacedByMap;
+            private UnitMapIcon rearMarker;
+
+            // Show only a confirmed weapon target. A map highlight alone is not a lock.
+            internal void SyncMapMarker()
+            {
+                var map = DynamicMap.i;
+                var targets = map && DynamicMap.mapMaximized && Aircraft && Aircraft.weaponManager
+                    ? Aircraft.weaponManager.GetTargetList() : null;
+                var target = targets != null && targets.Count == 1 ? targets[0] : null;
+                if (rearMarker && target && rearMarker.unit == target &&
+                    map.selectedIcons.Contains(rearMarker) && Kr67WsoControls.CanSelectTarget(Aircraft, target)) return;
+                ClearMapMarker();
+                if (!target || !map.TryGetIcon(target, out var icon) || !icon ||
+                    !icon.isActiveAndEnabled || map.selectedIcons.Contains(icon) ||
+                    !Kr67WsoControls.CanSelectTarget(Aircraft, target) ||
+                    (TargetListSelector.i && TargetListSelector.i.CheckExclusions(target))) return;
+                map.SelectIcon(target);
+                if (map.selectedIcons.Contains(icon)) rearMarker = icon;
+            }
+
+            private void ClearMapMarker()
+            {
+                var icon = rearMarker;
+                rearMarker = null;
+                var map = DynamicMap.i;
+                if (map && icon && icon.unit && map.selectedIcons.Contains(icon))
+                    map.DeselectIcon(icon.unit);
+            }
             private readonly Vector3 cockpitEye;
             private readonly Quaternion cockpitOrientation;
             private readonly Pilot rear;
@@ -272,6 +323,7 @@ namespace JpT.NuclearOption.Kr67Family
 
             internal void ReleasePresentation()
             {
+                ClearMapMarker();
                 pointer?.Dispose();
                 warnings?.Close();
                 warnings = null;
@@ -321,6 +373,7 @@ namespace JpT.NuclearOption.Kr67Family
                     DynamicMap.i.Minimize();
                 bool controlsAvailable = inputReady && !DynamicMap.mapMaximized;
                 ShowMap();
+                if (DynamicMap.mapMaximized || rearMarker) SyncMapMarker();
                 warnings?.Update();
                 bool alt = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
                 bool ready = controlsAvailable && Kr67Multicrew.Instance && Kr67Multicrew.Instance.MfdKeysAvailable;

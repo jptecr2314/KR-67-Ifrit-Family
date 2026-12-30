@@ -78,6 +78,7 @@ namespace JpT.NuclearOption.Kr67Family
                 using (var input = IfritRecipe.Open(directory, "tandem"))
                     Kr67BVisual.Assemble(aircraft, input, resources, directory);
 
+                TandemR4.Install(aircraft, resources, false, stock:true);
                 Kr67Loadouts.Adapt(parameters, preset => Kr67BStores.Normalize(aircraft, preset));
                 definition.name = definition.jsonKey = prefab.name = Key;
                 definition.code = "KR-67B";
@@ -113,3 +114,4 @@ namespace JpT.NuclearOption.Kr67Family
         }
     }
 }
+

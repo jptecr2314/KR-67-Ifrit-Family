@@ -161,6 +161,7 @@ namespace JpT.NuclearOption.Kr67Family
                     if (twoSeats) Kr67BStores.Add(aircraft, tandemPoints);
                     Kr67Loadouts.Adapt(parameters, preset => Krb67aStores.Normalize(aircraft.weaponManager, preset));
                 }
+                if (twoSeats) TandemR4.Install(aircraft, resources, !experimental);
                 copy.name = copy.jsonKey = prefab.name = key;
                 copy.code = copy.unitName = code;
                 copy.description = ektVersion ? "Forward-swept single-seat Ifrit with active canards at the cockpit chine." : experimental ? "Tandem experimental Ifrit with retracting outer wings, active foreplanes and a rear crew station." : twoSeats ? "Tandem-seat delta-wing Ifrit with extra intake and ventral stations, and interlocked side bays." :
@@ -266,3 +267,4 @@ namespace JpT.NuclearOption.Kr67Family
         private static void AfterSavedLoadout(WeaponManager __0, Loadout __result) => Krb67aStores.Normalize(__0, __result);
     }
 }
+

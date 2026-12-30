@@ -18,6 +18,7 @@ namespace JpT.NuclearOption.Kr67Family
             internal Airbase Airbase;
             internal readonly WeaponSelection PilotSelection = new WeaponSelection(), WsoSelection = new WeaponSelection();
             internal bool RunningAi, Controlled;
+            internal readonly Route Plan = new Route();
 
             internal void BeginControl()
             {
@@ -28,6 +29,7 @@ namespace JpT.NuclearOption.Kr67Family
 
             internal void EndControl()
             {
+                Plan.Clear();
                 Controlled = false;
                 Kr67WsoControls.Release(Aircraft);
                 if (Aircraft && Aircraft.weaponManager && !RunningAi) PilotSelection.Apply(Aircraft.weaponManager);

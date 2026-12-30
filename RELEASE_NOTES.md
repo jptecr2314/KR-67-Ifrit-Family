@@ -1,39 +1,31 @@
-**Pick your pilot, take the back seat and run the mission from the cockpit.** On the **KR-67B**, **KRB-67B** and **KR-67-X2**, you can now invite a teammate by name, use Quick Match, or fly as WSO with an AI pilot in multiplayer.
+**If your Ifrit variants were missing when you opened the hangar, the selector now picks them up as soon as they finish loading.** Open the **KR-67A** tile to see the family. Your visibility settings still apply.
 
-![KRB-67B rear cockpit with tactical and stores displays](https://raw.githubusercontent.com/jptecr2314/KR-67-Ifrit-Family/v0.1.16/images/krb-67b-wso.png)
+![KRB-67B rear cockpit in flight](https://raw.githubusercontent.com/jptecr2314/KR-67-Ifrit-Family/v0.1.17/images/krb-67b-wso.png)
 
-## Flying as a crew
+## A new back seat for all three two-seaters
 
-1. Open **KR-67A** in the aircraft selector and choose a two-seater. Both players pick the same variant and opposite roles on the same team.
-2. Invite your teammate and have them accept, or both opt into **Quick Match**. You can decline or cancel an invitation. The pilot picks the loadout and starts the flight.
-3. Prefer to join a flight in progress? The pilot can open the rear seat through **F8**. Choose **Find a rear seat** to board. After a disconnect, the pilot can reopen the seat for you.
+The **KR-67B**, **KRB-67B** and **KR-67-X2** get a smoother canopy line and updated rear instruments. The two main displays use the Ifrit pilot's attitude indicator, radar symbols and engine gauges. The narrow display keeps your weapon, rounds remaining, countermeasures and fuel in sight as you change pages. The X2 also gets a paint correction around the canopy on **Mar Alto**.
 
-For an AI pilot, choose **WSO** and select **Fly with AI Pilot** in multiplayer or **Fly** in single player. Normal faction stock and costs apply.
+- **Share a target.** Left-click a tracked enemy on the map. Your pilot sees the same designation. Select empty space in the normal cockpit view to clear it.
+- **Read the radar.** Hold **Alt** and click **+** or **−** on TAC to zoom both tactical displays. This changes the display scale only. The highlighted contact stays selected. Brackets show the selected defense and the ECM indicator shows whether the jammer is transmitting.
+- **Plan the flight.** Open **NAV** on the map. Right-click to set a destination and **Shift + right-click** to append waypoints, up to 12. Use **ALL LEGS** or set altitude and speed for each leg. An AI pilot can follow the route after takeoff, orbit or return to base. A human pilot gets guidance and keeps control.
+- **Share the credit.** A two-player crew splits its share of score and personal pay evenly, whoever fired. A lone pilot or a WSO with an AI pilot keeps the full share. The faction receives its reward once.
 
-## From the back seat
-
-- **Look and designate.** Use your configured view axes without holding Free Look. Left-click or press **Select** over a tracked contact to designate it. Aim at empty space and select again to clear it.
-- **Manage stores.** Keep **TAC** on one screen and **STRS** on the other. Hold **Alt**, click a station, then use **RELEASE** when ready. Selecting a station alone never fires it. Your mapped weapon controls and the native weapon wheel also work.
-- **Defend the aircraft.** Use the side console for flares and the jammer, or your mapped countermeasure controls to cycle through the equipment on board. The pilot keeps flight and weapon controls.
-- **Read the displays.** The helmet overlay clears when you look at any of the three screens and returns when you look away. The minimap follows your aircraft. Missile and terrain alerts use the cockpit warning system.
+**Update the server and every client together.** Crew networking changed in 0.1.17. Keep all four Ifrit plugins on the same release.
 
 ## Installation
 
-Use Nuclear Option **0.35 Cold Front**, BepInEx **5** and Blueprinter **2.2.0 or newer**. Blueprinter **2.2.2** is recommended. Install the dependencies separately.
+Download **KR-67-Ifrit-Family.zip** below. Update the existing family entry in NOMM or extract the included BepInEx folder into your game directory. Install BepInEx 5 and Blueprinter 2.2.0 or later separately. Blueprinter 2.2.2 is recommended. FS-20, Mercator and FS-41 WSO are optional.
 
-**Update the server and all clients together.** Close the game. In NOMM, update the existing **KR-67 Ifrit Family** entry or import **KR-67-Ifrit-Family.zip** and enable it once. For manual installation, extract the **BepInEx** folder into the game directory. Keep all four plugins together and remove duplicate manual installations from the active plugins folder.
+[Controls, crew setup and aircraft list](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.17/README.md)
 
 <details>
-<summary>Tested setup and known limits</summary>
+<summary>Testing and limitations</summary>
 
-Tested on Nuclear Option **0.35.4** with BepInEx **5.4.23.6** and Blueprinter **2.2.2**. Automated flights covered all three rear seats with an AI pilot. On a private UDP server with simulated latency, two KR-67B crews operated simultaneously and one WSO rejoined. The KRB-67B test covered live missile and flare consumption, radar, jamming and rear ejection. The X2 test covered crew selection and an AI pilot.
+Tested on Nuclear Option 0.35.4 with BepInEx 5.4.23.6 and Blueprinter 2.2.2. The Ifrit menu recovered in both load orders with delayed registration. The fix applies to the Ifrit menu only.
 
-- Dedicated servers need graphics support to build the aircraft. Direct3D 11 worked. Starting with `-nographics` failed.
-- Two offline launches stopped in the Discord SDK at the menu. The KR-67B solo check passed with Rich Presence disabled in the test harness. This package does not change Discord.
-- These were automated local sessions. Play across separate PCs, physical controllers, terrain alerts and a loadout with chaff still need confirmation.
+The release ZIP was tested with an AI pilot in the X2 and an automated KR-67B crew on a private local server with simulated lag and a change of WSO. Public servers, mixed versions and third-party hangar UI mods remain unverified. [Test details](https://github.com/jptecr2314/KR-67-Ifrit-Family/blob/v0.1.17/QA.md)
 
 </details>
 
 Jp.T
-
-*AI tools assisted with development, artwork, testing and documentation. The cockpit image is an in-game capture.*

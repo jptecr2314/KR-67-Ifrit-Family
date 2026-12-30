@@ -12,6 +12,7 @@ using Mirage.Serialization;
 using NuclearOption.Networking;
 using UnityEngine;
 using Channel = Mirage.Channel;
+using RadarMode = JpT.NuclearOption.Kr67Family.Kr67WsoControls.RadarMode;
 
 namespace JpT.NuclearOption.Kr67Family
 {
@@ -20,7 +21,7 @@ namespace JpT.NuclearOption.Kr67Family
         List, Listed, Available, Open, Close, Join, Leave, PilotSeat, GuestSeat, Closed, RequestAction, RunAction,
         Refused, PilotActionResult, GuestActionResult, QueueCrew, CancelQueue, QueueState,
         EjectRear, RearEjectionCanopy, CrewLoss, CrewEjected, RequestAiPilot,
-        CrewList, Candidate, QuickMatch, Invite, Accept, Decline
+        CrewList, Candidate, QuickMatch, Invite, Accept, Decline, RadarChanged, NavOrder, NavUpdate, CrewKill
     }
 }
 
@@ -47,7 +48,12 @@ namespace JpT.NuclearOption.Kr67Family
             internal Aircraft Aircraft;
             internal INetworkPlayer Pilot, Guest;
             internal AiSortie Ai;
+            internal readonly Route Suggestions = new Route();
+            internal Route Plan => Ai?.Plan ?? Suggestions;
+            internal float NavWindow;
+            internal int NavCount;
             internal uint Lease;
+            internal RadarMode LastRadar;
             internal float NextJammer;
             private readonly Dictionary<Kr67WsoAction, float> repeatAfter = new Dictionary<Kr67WsoAction, float>();
             private float credits = 4f, lastRefill;
@@ -74,8 +80,8 @@ namespace JpT.NuclearOption.Kr67Family
             }
         }
 
-        private const byte Protocol = 4;
-        private const string CrewReadyMessage = "KR-67 multicrew 4 ready";
+        private const byte Protocol = 5;
+        private const string CrewReadyMessage = "KR-67 multicrew 5 ready";
         private const string ServiceKey = "jp.kr67ifritfamily.embedded-crew";
         private static readonly AccessTools.FieldRef<NetworkIdentity, HashSet<INetworkPlayer>> Observers =
             AccessTools.FieldRefAccess<NetworkIdentity, HashSet<INetworkPlayer>>("observers");
@@ -85,6 +91,7 @@ namespace JpT.NuclearOption.Kr67Family
         private INetworkPlayer host, advertisedHost;
         private uint nextLease, pilotAircraft, pilotLease, guestAircraft, guestLease;
         private uint guestDesignatedTarget;
+        private RadarMode guestRadar;
         private float nextSweep, waitingUntil, nextJammer;
         private bool pilotSeatOpen, windowOpen, jammerRequested, previousCursorVisible;
         private bool guestBoarding;
@@ -99,6 +106,28 @@ namespace JpT.NuclearOption.Kr67Family
         internal bool MfdKeysAvailable => !windowOpen;
         internal static Kr67Multicrew Instance { get; private set; }
         internal Aircraft WsoAircraft => guestAircraft != 0 ? ClientAircraft(guestAircraft) : SinglePlayerWsoAircraft;
+
+        // An observer may still have a working local component after losing the nose
+        // on the server. Keep damage reports scoped to the current seat reservation.
+        internal static RadarMode RearRadar(Aircraft plane)
+        {
+            var local = Kr67WsoControls.ReadRadar(plane);
+            var crew = Instance;
+            if (!crew || !plane || crew.guestLease == 0 || crew.guestAircraft != plane.NetId ||
+                plane.IsServer || plane.LocalSim) return local;
+            if (crew.guestRadar == RadarMode.Missing || crew.guestRadar == RadarMode.Failed)
+                return crew.guestRadar;
+            return local;
+        }
+
+        private void ReceiveRadar(Aircraft plane, byte value)
+        {
+            if (value > (byte)RadarMode.Missing) return;
+            guestRadar = (RadarMode)value;
+            if (!plane || plane.LocalSim || plane.IsServer || !plane.radar || !plane.radar.IsOperational()) return;
+            if (guestRadar == RadarMode.On || guestRadar == RadarMode.Standby)
+                plane.radar.activated = guestRadar == RadarMode.On;
+        }
         private bool CrewHostReady => Connected(host) && (host.IsHost || advertisedHost == host);
 
         internal static void Install(BaseUnityPlugin owner, ConfigFile config, ManualLogSource logger)
@@ -167,6 +196,7 @@ namespace JpT.NuclearOption.Kr67Family
             InstallCrewEjection(harmony);
             InstallCrewDeathFeed(harmony);
             InstallSinglePlayerWso(harmony);
+            InstallNavigation(harmony);
             harmony.Patch(AccessTools.Method(typeof(NetworkManagerNuclearOption), "OnServerAuthenticated"),
                 postfix: new HarmonyMethod(typeof(Kr67Multicrew), nameof(AdvertiseCrew)));
             harmony.Patch(AccessTools.Method(typeof(NetworkManagerNuclearOption), "HandleWaitingSceneProgressMessage"),
@@ -307,7 +337,10 @@ namespace JpT.NuclearOption.Kr67Family
 
         private void ClearGuest()
         {
+            rearRoute.Clear();
+            rearHasAi = false;
             guestAircraft = guestLease = 0;
+            guestRadar = RadarMode.Unknown;
             guestDesignatedTarget = 0;
             guestBoarding = false;
             jammerRequested = false;
@@ -319,6 +352,7 @@ namespace JpT.NuclearOption.Kr67Family
 
         private void ClearPilot()
         {
+            pilotRoute.Clear();
             operatorId = 0;
             var plane = ClientAircraft(pilotAircraft);
             if (plane) Kr67WsoControls.Release(plane);
@@ -354,6 +388,14 @@ namespace JpT.NuclearOption.Kr67Family
                 Seat seat = entry.Value;
                 if (!ValidPilot(seat)) Close(entry.Key, seat);
                 else if (seat.Guest != null && !CanBoard(seat.Guest, seat)) ReleaseGuest(entry.Key, seat);
+                else if (seat.Guest != null)
+                {
+                    AdvanceRoute(seat.Aircraft, seat.Plan, seat);
+                    var mode = Kr67WsoControls.ReadRadar(seat.Aircraft);
+                    if (seat.LastRadar == mode) continue;
+                    seat.LastRadar = mode;
+                    Reply(seat.Guest, Message(Kr67CrewOp.RadarChanged, entry.Key, seat.Lease, (byte)mode));
+                }
             }
         }
 
@@ -363,6 +405,11 @@ namespace JpT.NuclearOption.Kr67Family
             var server = NetworkManagerNuclearOption.i.Server;
             switch (msg.Operation)
             {
+                case Kr67CrewOp.NavOrder:
+                    if (seats.TryGetValue(msg.Aircraft, out var nav) && nav.Guest == sender &&
+                        nav.Lease != 0 && nav.Lease == msg.Lease && CanBoard(sender, nav))
+                        AcceptOrder(nav, msg);
+                    break;
                 case Kr67CrewOp.Open:
                     Aircraft plane = FindAircraft(server.World, msg.Aircraft);
                     if (!PilotOwns(sender, plane))
@@ -463,6 +510,8 @@ namespace JpT.NuclearOption.Kr67Family
 
         private void GrantSeat(uint aircraftId, Seat seat, INetworkPlayer guest, uint queueRequest = 0)
         {
+            seat.Plan.Clear();
+            seat.NavCount = 0;
             seat.Guest = guest;
             if (++nextLease == 0) ++nextLease;
             seat.Lease = nextLease;
@@ -470,10 +519,10 @@ namespace JpT.NuclearOption.Kr67Family
                 Reply(seat.Pilot, Message(Kr67CrewOp.PilotSeat, aircraftId, seat.Lease, target: operatorPlayer.NetId));
             // Cold Front only sends radar toggles to current observers. Give a
             // newly seated WSO the server state without issuing a pilot command.
-            // GuestSeat's unused action byte stays zero for older hosts/no radar.
-            byte radarState = seat.Aircraft && seat.Aircraft.radar
-                ? (byte)(seat.Aircraft.radar.activated ? 2 : 1) : (byte)0;
-            Reply(guest, Message(Kr67CrewOp.GuestSeat, aircraftId, seat.Lease, radarState, queueRequest));
+            seat.LastRadar = Kr67WsoControls.ReadRadar(seat.Aircraft);
+            var grant = Message(Kr67CrewOp.GuestSeat, aircraftId, seat.Lease, (byte)seat.LastRadar, queueRequest);
+            grant.ExpectedTarget = seat.Ai != null ? 1u : 0u;
+            Reply(guest, grant);
         }
 
         private void OnClientMessage(INetworkPlayer sender, KR67CrewOpsPacket msg)
@@ -481,6 +530,12 @@ namespace JpT.NuclearOption.Kr67Family
             if (sender != host || !Connected(sender)) return;
             switch (msg.Operation)
             {
+                case Kr67CrewOp.NavUpdate:
+                    if (msg.Lease != 0 && msg.Lease == guestLease && msg.Aircraft == guestAircraft)
+                        ReceiveNav(rearRoute, msg);
+                    else if (msg.Lease != 0 && msg.Lease == pilotLease && msg.Aircraft == pilotAircraft)
+                        ReceiveNav(pilotRoute, msg);
+                    break;
                 case Kr67CrewOp.Available:
                     if (msg.Aircraft != 0) available.Add(msg.Aircraft);
                     break;
@@ -491,6 +546,7 @@ namespace JpT.NuclearOption.Kr67Family
                 case Kr67CrewOp.PilotSeat:
                     if (pilotAircraft != msg.Aircraft || pilotLease != msg.Lease)
                     {
+                        pilotRoute.Clear();
                         var previous = ClientAircraft(pilotAircraft);
                         if (previous) Kr67WsoControls.Release(previous);
                     }
@@ -500,6 +556,10 @@ namespace JpT.NuclearOption.Kr67Family
                     pilotSeatOpen = true;
                     waitingUntil = 0;
                     notice = msg.Lease == 0 ? "Rear seat open to your team." : "WSO aboard.";
+                    break;
+                case Kr67CrewOp.RadarChanged:
+                    if (guestLease != 0 && msg.Aircraft == guestAircraft && msg.Lease == guestLease)
+                        ReceiveRadar(ClientAircraft(guestAircraft), msg.Action);
                     break;
                 case Kr67CrewOp.GuestSeat:
                     if (msg.Target != 0 && pendingQueuedBoard != msg.Target)
@@ -513,10 +573,13 @@ namespace JpT.NuclearOption.Kr67Family
                     {
                         guestAircraft = msg.Aircraft;
                         guestLease = msg.Lease;
+                        rearRoute.Clear();
+                        rearHasAi = msg.ExpectedTarget == 1;
                         guestBoarding = true;
                         available.Clear();
                         waitingUntil = 0;
-                        StartCoroutine(BoardRearSeat(msg.Aircraft, msg.Lease, msg.Action));
+                        guestRadar = (RadarMode)msg.Action;
+                        StartCoroutine(BoardRearSeat(msg.Aircraft, msg.Lease));
                     }
                     break;
                 case Kr67CrewOp.CrewList:
@@ -532,6 +595,9 @@ namespace JpT.NuclearOption.Kr67Family
                     break;
                 case Kr67CrewOp.CrewLoss:
                     ReceiveCrewLoss(msg);
+                    break;
+                case Kr67CrewOp.CrewKill:
+                    pendingCrewKill = msg;
                     break;
                 case Kr67CrewOp.CrewEjected:
                     ReceiveCrewEjection(msg);
@@ -567,7 +633,7 @@ namespace JpT.NuclearOption.Kr67Family
             }
         }
 
-        private IEnumerator BoardRearSeat(uint aircraftId, uint lease, byte radarState)
+        private IEnumerator BoardRearSeat(uint aircraftId, uint lease)
         {
             float deadline = Time.unscaledTime + 3f;
             while (guestAircraft == aircraftId && guestLease == lease && !ClientAircraft(aircraftId) &&
@@ -580,8 +646,7 @@ namespace JpT.NuclearOption.Kr67Family
                 notice = "The aircraft is no longer available.";
                 yield break;
             }
-            if (!replica.LocalSim && !replica.IsServer && replica.radar && (radarState == 1 || radarState == 2))
-                replica.radar.activated = radarState == 2;
+            ReceiveRadar(replica, (byte)guestRadar);
             // The stock selector destroys its preview and restores camera settings at frame end.
             Airbase returnBase = Kr67CrewSelector.HideForBoarding();
             if (returnBase) yield return null;
@@ -632,6 +697,7 @@ namespace JpT.NuclearOption.Kr67Family
             if (client != null && client.IsConnected && client.MessageHandler != null && client.MessageHandler != clientHandler)
             {
                 crewLosses.Clear();
+                pendingCrewKill = default;
                 clientHandler = client.MessageHandler;
                 clientHandler.RegisterHandler<KR67CrewOpsPacket>(OnClientMessage, allowUnauthenticated: false);
             }
@@ -641,6 +707,7 @@ namespace JpT.NuclearOption.Kr67Family
                 ClearGuest();
                 ClearPilot();
                 crewLosses.Clear();
+                pendingCrewKill = default;
                 available.Clear();
                 ClearLocalQueue();
                 waitingUntil = 0;
@@ -679,6 +746,7 @@ namespace JpT.NuclearOption.Kr67Family
             }
             UpdateLocalQueue();
             UpdateSinglePlayerWso();
+            UpdateNavigation();
             ReadRearEjectionInput();
             bool windowAvailable = SinglePlayerWsoAircraft || GameManager.gameState == GameState.Multiplayer && CrewHostReady;
             if (windowAvailable && Application.isFocused && !global::NuclearOption.MissionEditorScripts.InputFieldChecker.InsideInputField && !GameplayUI.GameIsPaused && Input.GetKeyDown(windowKey.Value))
@@ -707,6 +775,7 @@ namespace JpT.NuclearOption.Kr67Family
 
         private void OnDestroy()
         {
+            navigation.Dispose();
             SetWindow(false);
             if (SinglePlayerWsoAircraft) LeaveSinglePlayerWso();
             ClearGuest();
@@ -777,7 +846,9 @@ namespace JpT.NuclearOption.Kr67Family
             GUILayout.BeginHorizontal();
             ActionButton("Flares", Kr67WsoAction.Flare, Kr67WsoControls.CanUseCountermeasure(plane, Kr67WsoAction.Flare));
             ActionButton("Chaff", Kr67WsoAction.Chaff, Kr67WsoControls.CanUseCountermeasure(plane, Kr67WsoAction.Chaff));
-            ActionButton(plane.radar && plane.radar.activated ? "Radar · ON" : "Radar · OFF", Kr67WsoAction.ToggleRadar, plane.radar);
+            var mode = RearRadar(plane);
+            ActionButton("Radar · " + Kr67WsoControls.RadarLabel(plane), Kr67WsoAction.ToggleRadar,
+                mode == RadarMode.On || mode == RadarMode.Standby);
             bool buttons = GUI.enabled;
             GUI.enabled = buttons && (jammerRequested || Kr67WsoControls.CanUseCountermeasure(plane, Kr67WsoAction.JammerOn));
             if (GUILayout.Button(jammerRequested ? "Stop jamming" : "Start jamming"))

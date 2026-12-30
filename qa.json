@@ -1,20 +1,20 @@
 {
-  "version": "0.1.16",
+  "version": "0.1.17",
   "package": "kr67ifritfamily",
-  "downloadUrl": "https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.16/KR-67-Ifrit-Family.zip",
-  "archiveSha256": "62a2d99b8a44540ddb1acfb65c48b0f6756ce8e20ffb9d91c3fe4ff11c347c76",
+  "downloadUrl": "https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.17/KR-67-Ifrit-Family.zip",
+  "archiveSha256": "353ba8d580d192a905efb80d8371604d4d1aa06efb815dad609dda8cd5bebf1e",
   "artifacts": {
-    "BepInEx/plugins/Kr67B/Kr67B.dll": "37392689409483a70050d6a3fe36d770a785f14737706b99cc65aedb82cdb23d",
-    "BepInEx/plugins/Kr67Ngad/Kr67Ngad.dll": "a039b077f2e145a727f57f9b1681e974b5ea12765dc0d9f2527b4f65e5206d7f",
+    "BepInEx/plugins/Kr67B/Kr67B.dll": "628430f6284e5d4bca62300e200ac8cf52588c9e880e4fc9585123da5d006880",
+    "BepInEx/plugins/Kr67Ngad/Kr67Ngad.dll": "8f724f01a5e9eea5a7bf0c7cedb0c59b35940d14867554b2933d7b528d7be0a1",
     "BepInEx/plugins/Kr67U/Kr67U.dll": "6b757414b13a949c9008b799dbe5ba599c7a292c62397a5b5fa36514227352a3",
-    "BepInEx/plugins/Krb67a/Krb67a.dll": "7902b52caf8189e3dee6c77e7cae53e65e3acf6016b39ba8c48b64c23606b20b",
-    "images/krb-67b-wso.png": "878bc57ca4fe7e9c93cedf407b921ac7c5368af54fe857e14010976c6b5fe51d"
+    "BepInEx/plugins/Krb67a/Krb67a.dll": "f008fabf51e11c1a28b45745352f33d00b704cd74c97b9e2530f496303430e82",
+    "images/krb-67b-wso.png": "260ee5930b08606749913671469dfd5638136c7207c0ec132b1ed72d5be4550e"
   },
   "checks": [
-    "Offline AI flights with all three WSO variants",
-    "Private dedicated UDP sessions with simulated latency",
-    "Plugin and resource checksums verified against the tested package",
-    "NOMM update from 0.1.15 via local catalog, preserving the enabled state, path and configuration"
+    "Late hangar registration in two plugin orders, 16 roster checks",
+    "Offline KR-67-X2 rear cockpit with AI pilot",
+    "Private KR-67B session with one automated crew, simulated delay and a replacement WSO",
+    "NOMM update from 0.1.16 via a local catalog, preserving enabled state, path and configuration"
   ],
   "multiplayer": "Automated local sessions only"
 }
