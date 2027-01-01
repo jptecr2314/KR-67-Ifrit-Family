@@ -244,7 +244,7 @@ namespace JpT.NuclearOption.Kr67Family
             UpdateTrack(assigned, metric);
             selected = "DES " + (nativeTargets?.Count ?? 0).ToString("00") +
                 (station != null ? "   STA " + station.Number.ToString("00") : "");
-            float kg = aircraft.GetFuelQuantity();
+            Kr67Multicrew.RearFuel(aircraft, out float kg, out _);
             fuel = "FUEL " + Number(kg * (metric ? 1f : 2.2046226f)) + (metric ? " KG" : " LB");
             float sound = LevelInfo.GetSpeedOfSound(aircraft.GlobalPosition().y);
             float load = Vector3.Dot(aircraft.pilots[1].GetAccel() + Vector3.up, aircraft.transform.up);

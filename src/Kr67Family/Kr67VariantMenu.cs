@@ -17,7 +17,7 @@ namespace JpT.NuclearOption.Kr67Family
         // the inventory (which also subscribes to reserve notifications).
         private sealed class LateRoster : MonoBehaviour
         {
-            private static readonly string[] Keys = new[] { TandemKey, UnmannedKey, DeltaKey, DeltaTandemKey, Kr67NgadPlugin.Key, "JP_KR67_X2", "JP_KR67_EKT", Kr67Z.Key };
+            private static readonly string[] Keys = new[] { TandemKey, "JP_KR67_E", UnmannedKey, DeltaKey, DeltaTandemKey, Kr67NgadPlugin.Key, "JP_KR67_X2", "JP_KR67_EKT", Kr67Z.Key };
             private const string Donor = "Multirole1";
             private AircraftInventoryMenu owner;
             private Player pilot;
@@ -147,6 +147,7 @@ namespace JpT.NuclearOption.Kr67Family
             }
             var standard = ___listAircraftButtons.Find(button => button.definition?.jsonKey == Kr67NgadPlugin.DonorKey);
             var tandem = ___listAircraftButtons.Find(button => button.definition?.jsonKey == TandemKey);
+            var strit = ___listAircraftButtons.Find(button => button.definition?.jsonKey == "JP_KR67_E");
             var ng = ___listAircraftButtons.Find(button => button.definition?.jsonKey == Kr67NgadPlugin.Key);
             var delta = ___listAircraftButtons.Find(button => button.definition?.jsonKey == DeltaKey);
             var deltaTandem = ___listAircraftButtons.Find(button => button.definition?.jsonKey == DeltaTandemKey);
@@ -154,13 +155,13 @@ namespace JpT.NuclearOption.Kr67Family
             var x2 = ___listAircraftButtons.Find(button => button.definition?.jsonKey == "JP_KR67_X2");
             var unmanned = ___listAircraftButtons.Find(button => button.definition?.jsonKey == UnmannedKey);
             var canvas = __instance.GetComponentInParent<Canvas>(true);
-            if (!standard || (!tandem && !ng && !delta && !deltaTandem && !unmanned && !x2 && !ekt) || !canvas) return;
+            if (!standard || (!tandem && !strit && !ng && !delta && !deltaTandem && !unmanned && !x2 && !ekt) || !canvas) return;
             if (!menu) menu = __instance.gameObject.AddComponent<Kr67VariantMenu>();
 #if KR67Z_LAB
             var z = ___listAircraftButtons.Find(button => button.definition?.jsonKey == Kr67Z.Key);
-            menu.Build(__instance, canvas.rootCanvas, standard, ___localPlayer, ___hoverText, tandem, ng, delta, deltaTandem, unmanned, x2, z, ekt);
+            menu.Build(__instance, canvas.rootCanvas, standard, ___localPlayer, ___hoverText, tandem, strit, ng, delta, deltaTandem, unmanned, x2, z, ekt);
 #else
-            menu.Build(__instance, canvas.rootCanvas, standard, ___localPlayer, ___hoverText, tandem, ng, delta, deltaTandem, unmanned, x2, ekt);
+            menu.Build(__instance, canvas.rootCanvas, standard, ___localPlayer, ___hoverText, tandem, strit, ng, delta, deltaTandem, unmanned, x2, ekt);
 #endif
             menu.Refresh(___selectedType);
         }

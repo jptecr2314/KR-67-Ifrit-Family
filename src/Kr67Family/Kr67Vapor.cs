@@ -30,7 +30,7 @@ namespace JpT.NuclearOption.Kr67Family
         {
             switch (__instance.definition?.jsonKey)
             {
-                case "JP_KR67_Z": case "JP_KR67_EKT": case "JP_KR67_X2": case "JP_KR67_B": case "JP_KR67_U": case "JP_KRB67_A": case "JP_KRB67_B": case Kr67NgadPlugin.Key:
+                case "JP_KR67_Z": case "JP_KR67_EKT": case "JP_KR67_X2": case "JP_KR67_B": case "JP_KR67_E": case "JP_KR67_U": case "JP_KRB67_A": case "JP_KRB67_B": case Kr67NgadPlugin.Key:
                     if (!__instance.TryGetComponent<Kr67Vapor>(out _))
                         __instance.gameObject.AddComponent<Kr67Vapor>().plane = __instance;
                     break;

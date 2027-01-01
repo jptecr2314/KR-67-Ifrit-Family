@@ -15,7 +15,7 @@ namespace JpT.NuclearOption.Kr67Family
             if (GameManager.gameState != GameState.SinglePlayer && GameManager.gameState != GameState.Multiplayer) return;
             if (!__instance || !(__instance.parentUnit is Aircraft owner)) return;
             var definition = owner.definition;
-            if (!definition || (definition.jsonKey != "JP_KR67_B" &&
+            if (!definition || (definition.jsonKey != "JP_KR67_B" && definition.jsonKey != "JP_KR67_E" &&
                 definition.jsonKey != "JP_KR67_X2" && definition.jsonKey != "JP_KRB67_A" && definition.jsonKey != "JP_KRB67_B")) return;
 
             var manager = CameraStateManager.i;

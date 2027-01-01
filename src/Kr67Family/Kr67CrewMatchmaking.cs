@@ -82,6 +82,7 @@ namespace JpT.NuclearOption.Kr67Family
                 case "JP_KR67_B": return 1;
                 case "JP_KRB67_B": return 2;
                 case "JP_KR67_X2": return 3;
+                case "JP_KR67_E": return 4;
                 default: return 0;
             }
         }
@@ -198,7 +199,7 @@ namespace JpT.NuclearOption.Kr67Family
         {
             if (crewQueue.TryGetValue(sender, out CrewQueueEntry previous))
                 DropQueueEntry(previous, CrewQueueReason.None, notifyEntry: false);
-            if (request.Aircraft < 1 || request.Aircraft > 3 || request.Lease == 0 || request.Action > 1 ||
+            if (request.Aircraft < 1 || request.Aircraft > 4 || request.Lease == 0 || request.Action > 1 ||
                 !player.HQ || player.Aircraft || seats.Values.Any(seat => seat.Guest == sender))
             {
                 Reply(sender, Message(Kr67CrewOp.QueueState, lease: request.Lease, target: (uint)CrewQueueReason.Unavailable));

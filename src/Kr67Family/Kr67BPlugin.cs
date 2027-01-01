@@ -11,17 +11,18 @@ using Object = UnityEngine.Object;
 
 namespace JpT.NuclearOption.Kr67Family
 {
-    [BepInPlugin("jp.kr67ifritfamily.tandem", "KR-67B Ifrit", "0.1.20")]
+    [BepInPlugin("jp.kr67ifritfamily.tandem", "KR-67B Ifrit", "0.1.24")]
     [BepInDependency("com.nikkorap.blueprinter")]
     public sealed class Kr67BPlugin : BaseUnityPlugin
     {
         public const string Key = "JP_KR67_B";
+        internal const string Strit = "JP_KR67_E";
         private const string DonorKey = "Multirole1";
         private const int PrefabHash = 0x67670005;
         private static readonly AccessTools.FieldRef<Hangar, AircraftDefinition[]> Allowed =
             AccessTools.FieldRefAccess<Hangar, AircraftDefinition[]>("availableAircraft");
         private static Kr67BPlugin instance;
-        private AircraftDefinition donor, variant;
+        private AircraftDefinition donor, variant, strit;
 
         private void Awake()
         {
@@ -32,42 +33,50 @@ namespace JpT.NuclearOption.Kr67Family
             harmony.Patch(AccessTools.Method(typeof(Hangar), "Awake"), postfix: new HarmonyMethod(typeof(Kr67BPlugin), nameof(ExtendHangar)));
             harmony.Patch(AccessTools.Method(typeof(LiveryMetaData), nameof(LiveryMetaData.CheckAircraft)),
                 postfix: new HarmonyMethod(typeof(Kr67BPlugin), nameof(AllowDonorLiveries)));
-            Kr67BStores.Install(harmony, Key);
+            Kr67BStores.Install(harmony, Strit);
             Kr67BPylonIndicator.Install(harmony);
             Kr67Multicrew.Install(this, Config, Logger);
         }
 
         private static void RegisterAfterBlueprinter(Encyclopedia __0)
         {
-            if (instance.variant) return;
-            try { instance.Register(__0); }
+            try
+            {
+                if (!instance.variant) instance.variant = instance.Register(__0, Key, PrefabHash, false);
+                if (!instance.strit) instance.strit = instance.Register(__0, Strit, 0x67670104, true);
+                foreach (var hangar in Resources.FindObjectsOfTypeAll<Hangar>()) ExtendHangar(hangar);
+            }
             catch (Exception ex) { instance.Logger.LogError(ex); }
         }
 
         private static void AllowDonorLiveries(LiveryMetaData __instance, AircraftDefinition __0, ref bool __result)
         {
-            if (!__result && instance.variant && __0 == instance.variant)
+            if (!__result && __0 && (__0 == instance.variant || __0 == instance.strit))
                 __result = __instance.CheckAircraft(instance.donor);
         }
 
         private static void ExtendHangar(Hangar __instance)
         {
             var definitions = Allowed(__instance);
-            if (instance.variant && definitions != null && definitions.Contains(instance.donor) && !definitions.Contains(instance.variant))
-                Allowed(__instance) = definitions.Append(instance.variant).ToArray();
+            if (definitions == null || !definitions.Contains(instance.donor)) return;
+            if (instance.variant && !definitions.Contains(instance.variant)) definitions = definitions.Append(instance.variant).ToArray();
+            if (instance.strit && !definitions.Contains(instance.strit)) definitions = definitions.Append(instance.strit).ToArray();
+            Allowed(__instance) = definitions;
         }
 
-        private void Register(Encyclopedia catalog)
+        private AircraftDefinition Register(Encyclopedia catalog, string key, int hash, bool expanded)
         {
             donor = catalog.aircraft.Single(x => x && x.jsonKey == DonorKey);
-            if (Encyclopedia.Lookup.ContainsKey(Key) || catalog.IndexLookup.OfType<UnitDefinition>().Any(x =>
-                x && x.unitPrefab && x.unitPrefab.TryGetComponent<NetworkIdentity>(out var id) && id.PrefabHash == PrefabHash))
+            if (Encyclopedia.Lookup.ContainsKey(key) || catalog.IndexLookup.OfType<UnitDefinition>().Any(x =>
+                x && x.unitPrefab && x.unitPrefab.TryGetComponent<NetworkIdentity>(out var id) && id.PrefabHash == hash))
                 throw new InvalidOperationException("The KR-67B definition or prefab hash is already registered.");
 
-            var holder = new GameObject("KR-67B template");
+            var holder = new GameObject(key+" template");
             holder.SetActive(false);
             DontDestroyOnLoad(holder);
             var definition = Instantiate(donor);
+            // Clean airframe only, relative to the stock Ifrit. See RADAR.md.
+            definition.radarSize = (donor.radarSize / 0.0015f) * 0.0020f;
             var parameters = Instantiate(donor.aircraftParameters);
             var resources = new List<Object>();
             try
@@ -76,30 +85,34 @@ namespace JpT.NuclearOption.Kr67Family
                 var aircraft = prefab.GetComponent<Aircraft>();
                 const string directory = IfritRecipe.Cabin;
                 using (var input = IfritRecipe.Open(directory, "tandem"))
-                    Kr67BVisual.Assemble(aircraft, input, resources, directory);
+                    Kr67BVisual.Assemble(aircraft, input, resources, directory, vanilla: !expanded);
 
                 TandemR4.Install(aircraft, resources, false, stock:true);
-                Kr67Loadouts.Adapt(parameters, preset => Kr67BStores.Normalize(aircraft, preset));
-                definition.name = definition.jsonKey = prefab.name = Key;
-                definition.code = "KR-67B";
-                definition.unitName = "KR-67B Ifrit";
-                definition.description = "Tandem-seat Ifrit with additional intake, ventral and wingtip stations. Ventral loads interlock the side weapon bays.";
+                Kr67Loadouts.Adapt(parameters, preset => { if (expanded) Kr67BStores.Normalize(aircraft, preset); });
+                definition.mass = aircraft.GetComponentsInChildren<UnitPart>(true).Sum(part => part.GetMass());
+                var info = donor.aircraftInfo;
+                definition.aircraftInfo = new AircraftInfo { emptyWeight = definition.mass, maxWeight = info.maxWeight,
+                    maxSpeed = info.maxSpeed, stallSpeed = info.stallSpeed, maneuverability = info.maneuverability };
+                definition.name = definition.jsonKey = prefab.name = key;
+                definition.code = expanded ? "KR-67E" : "KR-67B";
+                definition.unitName = expanded ? "KR-67E Strit" : "KR-67B Ifrit";
+                definition.description = !expanded ? "Tandem Ifrit with a WSO and the original KR-67A weapon stations and presets." : "Tandem-seat Ifrit with additional intake, ventral and wingtip stations. Ventral loads interlock the side weapon bays.";
                 definition.value = donor.value + 5f;
                 parameters.aircraftName = definition.unitName;
                 definition.aircraftParameters = parameters;
                 definition.unitPrefab = prefab;
                 ((Unit)aircraft).definition = definition;
-                prefab.GetComponent<NetworkIdentity>().PrefabHash = PrefabHash;
+                prefab.GetComponent<NetworkIdentity>().PrefabHash = hash;
                 prefab.SetActive(true);
                 ((INetworkDefinition)definition).LookupIndex = catalog.IndexLookup.Count;
                 catalog.IndexLookup.Add(definition);
-                Encyclopedia.Lookup.Add(Key, definition);
+                Encyclopedia.Lookup.Add(key, definition);
                 catalog.aircraft.Add(definition);
             }
             catch
             {
-                if (Encyclopedia.Lookup.TryGetValue(Key, out var entry) && entry == definition)
-                    Encyclopedia.Lookup.Remove(Key);
+                if (Encyclopedia.Lookup.TryGetValue(key, out var entry) && entry == definition)
+                    Encyclopedia.Lookup.Remove(key);
                 catalog.IndexLookup.Remove(definition);
                 catalog.aircraft.Remove(definition);
                 Destroy(holder);
@@ -108,9 +121,8 @@ namespace JpT.NuclearOption.Kr67Family
                 foreach (var resource in resources) Destroy(resource);
                 throw;
             }
-            variant = definition;
-            foreach (var hangar in Resources.FindObjectsOfTypeAll<Hangar>()) ExtendHangar(hangar);
-            Logger.LogInfo($"Registered {variant.unitName}: {donor.value} -> {variant.value} million.");
+            Logger.LogInfo($"Registered {definition.unitName}: {definition.value} million.");
+            return definition;
         }
     }
 }

@@ -414,7 +414,8 @@ namespace JpT.NuclearOption.Kr67Family
             canvas.Text(180,91,233,39,"["+Kr67WsoView.DefenseName+"]  ECM "+(tx?"TX":Kr67WsoControls.CanUseCountermeasure(aircraft,Kr67WsoAction.JammerOn)?"STBY":"--"),22,tx?RearMfdCanvas.Black:canvas.Green,Center);
             var power=aircraft.GetPowerSupply();
             canvas.Text(436,7,152,32,"FUEL   KG",19,Edge,Center);
-            canvas.Text(436,40,152,48,Number(aircraft.GetFuelQuantity()),31,FuelInk,Center);
+            Kr67Multicrew.RearFuel(aircraft, out float remaining, out _);
+            canvas.Text(436,40,152,48,Number(remaining),31,FuelInk,Center);
             canvas.Text(432,92,158,37,"PWR "+(power?Percent(power.GetCharge()):"--"),20,canvas.Green,Center);
         }
 
@@ -613,7 +614,7 @@ namespace JpT.NuclearOption.Kr67Family
 
         private void DrawSystems()
         {
-            float fuel=aircraft.GetFuelLevel();
+            Kr67Multicrew.RearFuel(aircraft, out _, out float fuel);
             var inputs=aircraft.GetInputs();
             float throttle=inputs==null?float.NaN:inputs.throttle;
             float mass=aircraft.GetMass();

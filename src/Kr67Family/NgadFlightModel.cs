@@ -132,7 +132,7 @@ namespace JpT.NuclearOption.Kr67Family
             Visible(surface) = hinge.gameObject;
             LiftNormal(part) = hinge;
             Split(surface) = NgadTrailingControl.MaxSplit;
-            SplitDrag(surface) = outer ? .016f : .022f;
+            SplitDrag(surface) = outer ? .022f : .029f;
             Upper(surface) = AirfoilFrame(hinge, root, "NGAD split upper reference");
             Lower(surface) = AirfoilFrame(hinge, root, "NGAD split lower reference");
             part.gameObject.AddComponent<NgadTrailingControl>().Bind(hinge, sign, outer);

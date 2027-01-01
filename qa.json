@@ -1,20 +1,190 @@
 {
-  "version": "0.1.17",
+  "version": "0.1.18.1",
   "package": "kr67ifritfamily",
-  "downloadUrl": "https://github.com/jptecr2314/KR-67-Ifrit-Family/releases/download/v0.1.17/KR-67-Ifrit-Family.zip",
-  "archiveSha256": "353ba8d580d192a905efb80d8371604d4d1aa06efb815dad609dda8cd5bebf1e",
-  "artifacts": {
-    "BepInEx/plugins/Kr67B/Kr67B.dll": "628430f6284e5d4bca62300e200ac8cf52588c9e880e4fc9585123da5d006880",
-    "BepInEx/plugins/Kr67Ngad/Kr67Ngad.dll": "8f724f01a5e9eea5a7bf0c7cedb0c59b35940d14867554b2933d7b528d7be0a1",
-    "BepInEx/plugins/Kr67U/Kr67U.dll": "6b757414b13a949c9008b799dbe5ba599c7a292c62397a5b5fa36514227352a3",
-    "BepInEx/plugins/Krb67a/Krb67a.dll": "f008fabf51e11c1a28b45745352f33d00b704cd74c97b9e2530f496303430e82",
-    "images/krb-67b-wso.png": "260ee5930b08606749913671469dfd5638136c7207c0ec132b1ed72d5be4550e"
+  "archiveSha256": "843CAE3189C76FFE41D5DFB3DBA39F14AD365874C5C940DA44C0B8BB6EB388FB",
+  "plugins": {
+    "Kr67B.dll": "AED97B26B279FE62C7853F61BFA4DCD2BCC78B0C43D3D86A1A891765D5393F18",
+    "Kr67Ngad.dll": "ABB71CBD838952BBC4EDA50FA521EBBE1882C2476239DEF4D28272A311D93369",
+    "Kr67U.dll": "A56FA5D433877951CCBB8B90F82EBA496E6F5CB43723C483B4F77138A5E758ED",
+    "Krb67a.dll": "001563B91DC4B5F11CA3BFEEC99578EC3E3BEA853CE5F48438A9D06992FCCD77"
   },
-  "checks": [
-    "Late hangar registration in two plugin orders, 16 roster checks",
-    "Offline KR-67-X2 rear cockpit with AI pilot",
-    "Private KR-67B session with one automated crew, simulated delay and a replacement WSO",
-    "NOMM update from 0.1.16 via a local catalog, preserving enabled state, path and configuration"
+  "game": "0.35.4",
+  "build": 27635720,
+  "gameAssembly": "675E0DC4BCFBDA736A83A52C03D519CB88C238F940F6CFCEA5C9026A3468E55C",
+  "flightPackage": "8362122B504DCF0A9378A56A1FB6B552955D1F3258E30652DFB3CEE1C76B24F1",
+  "baseline": "FEBBCC1BB2FE9B067C56A52430EF834F54C9A128B43D5E72A1E554EA5FD55D54",
+  "pullBefore": {
+    "Multirole1": {
+      "speedChange": -38.55,
+      "climb": 347.38,
+      "peakAngle": 27.2,
+      "fuel": 2.76,
+      "specificEnergyLoss": 2452.8
+    },
+    "JP_KR67_NGAD": {
+      "speedChange": -32.1,
+      "climb": 314.92,
+      "peakAngle": 23.2,
+      "fuel": 2.74,
+      "specificEnergyLoss": 1936.5
+    },
+    "JP_KRB67_A": {
+      "speedChange": -35.91,
+      "climb": 281.38,
+      "peakAngle": 22.5,
+      "fuel": 2.76,
+      "specificEnergyLoss": 2726.9
+    },
+    "JP_KR67_Z": {
+      "speedChange": -24.67,
+      "climb": 443.78,
+      "peakAngle": 22.9,
+      "fuel": 2.76,
+      "specificEnergyLoss": -66.9
+    },
+    "JP_KR67_EKT": {
+      "speedChange": -41.09,
+      "climb": 342.93,
+      "peakAngle": 28.1,
+      "fuel": 2.76,
+      "specificEnergyLoss": 2830.4
+    },
+    "JP_KRB67_B": {
+      "speedChange": -31.27,
+      "climb": 271.04,
+      "peakAngle": 18.4,
+      "fuel": 2.76,
+      "specificEnergyLoss": 2185.6
+    },
+    "JP_KR67_X2": {
+      "speedChange": -39.17,
+      "climb": 274.83,
+      "peakAngle": 27.5,
+      "fuel": 2.76,
+      "specificEnergyLoss": 3251.3
+    },
+    "JP_KR67_B": {
+      "speedChange": -38.8,
+      "climb": 335.18,
+      "peakAngle": 28.3,
+      "fuel": 2.76,
+      "specificEnergyLoss": 2597.8
+    },
+    "JP_KR67_E": {
+      "speedChange": -39.03,
+      "climb": 337.21,
+      "peakAngle": 28.3,
+      "fuel": 2.76,
+      "specificEnergyLoss": 2607.9
+    },
+    "JP_KR67_U": {
+      "speedChange": -45.06,
+      "climb": 352.7,
+      "peakAngle": 27.6,
+      "fuel": 2.76,
+      "specificEnergyLoss": 3242.2
+    }
+  },
+  "pullAfter": {
+    "Multirole1": {
+      "speedChange": -38.55,
+      "climb": 347.38,
+      "peakAngle": 27.2,
+      "fuel": 2.76,
+      "specificEnergyLoss": 2452.8
+    },
+    "JP_KR67_NGAD": {
+      "speedChange": -33.46,
+      "climb": 310.63,
+      "peakAngle": 23.3,
+      "fuel": 2.74,
+      "specificEnergyLoss": 2168.8
+    },
+    "JP_KRB67_A": {
+      "speedChange": -36.38,
+      "climb": 280.62,
+      "peakAngle": 22.5,
+      "fuel": 2.76,
+      "specificEnergyLoss": 2798.0
+    },
+    "JP_KR67_Z": {
+      "speedChange": -24.67,
+      "climb": 443.78,
+      "peakAngle": 22.9,
+      "fuel": 2.76,
+      "specificEnergyLoss": -66.9
+    },
+    "JP_KR67_EKT": {
+      "speedChange": -41.09,
+      "climb": 342.93,
+      "peakAngle": 28.1,
+      "fuel": 2.76,
+      "specificEnergyLoss": 2830.4
+    },
+    "JP_KRB67_B": {
+      "speedChange": -31.96,
+      "climb": 269.85,
+      "peakAngle": 18.4,
+      "fuel": 2.76,
+      "specificEnergyLoss": 2293.1
+    },
+    "JP_KR67_X2": {
+      "speedChange": -39.17,
+      "climb": 274.83,
+      "peakAngle": 27.5,
+      "fuel": 2.76,
+      "specificEnergyLoss": 3251.3
+    },
+    "JP_KR67_B": {
+      "speedChange": -38.8,
+      "climb": 335.18,
+      "peakAngle": 28.3,
+      "fuel": 2.76,
+      "specificEnergyLoss": 2597.8
+    },
+    "JP_KR67_E": {
+      "speedChange": -38.8,
+      "climb": 335.09,
+      "peakAngle": 28.3,
+      "fuel": 2.76,
+      "specificEnergyLoss": 2598.3
+    },
+    "JP_KR67_U": {
+      "speedChange": -45.06,
+      "climb": 352.7,
+      "peakAngle": 27.6,
+      "fuel": 2.76,
+      "specificEnergyLoss": 3242.2
+    }
+  },
+  "zBurnKg": [
+    141.72,
+    255.1
   ],
-  "multiplayer": "Automated local sessions only"
+  "pilotAndRearKg": [
+    [
+      3268.13013,
+      3268.13
+    ],
+    [
+      2886.66968,
+      2886.67
+    ],
+    [
+      0.540008843,
+      0.54
+    ]
+  ],
+  "fullRoll": [
+    "roll=287.7 finalRate=-275.7 detached= knots=800 phase Multirole1 1 speed=392.77 dv=-18.25 dh=-19.62 fuel=0.76 mass=20139 peak=2.5 split=0.6 end=0.4 calls=120 lost=0 disabled=False",
+    "roll=288.3 finalRate=-277.4 detached= knots=800 phase JP_KRB67_A 1 speed=393.04 dv=-17.88 dh=-16.80 fuel=0.76 mass=21039 peak=3.2 split=0.0 end=0.0 calls=120 lost=0 disabled=False",
+    "roll=306.9 finalRate=-293.5 detached= knots=800 phase JP_KRB67_B 1 speed=393.23 dv=-17.66 dh=-15.45 fuel=0.76 mass=21364 peak=2.5 split=0.0 end=0.0 calls=120 lost=0 disabled=False",
+    "roll=328.7 finalRate=-312.6 detached= knots=1000 phase Multirole1 1 speed=477.90 dv=-33.28 dh=-18.91 fuel=0.76 mass=20139 peak=2.3 split=0.5 end=0.4 calls=120 lost=0 disabled=False",
+    "roll=136.4 finalRate=-134.9 detached= knots=1000 phase JP_KRB67_A 1 speed=493.44 dv=-17.71 dh=-10.89 fuel=0.76 mass=21039 peak=1.2 split=0.0 end=0.0 calls=120 lost=0 disabled=False",
+    "roll=133.6 finalRate=-131.4 detached= knots=1000 phase JP_KRB67_B 1 speed=493.29 dv=-17.79 dh=-5.28 fuel=0.76 mass=21364 peak=1.3 split=0.0 end=0.0 calls=120 lost=0 disabled=False",
+    "roll=137.1 finalRate=137.1 detached= knots=900 phase JP_KRB67_A 1 speed=447.96 dv=-13.10 dh=-5.55 fuel=0.76 mass=21039 peak=1.2 split=0.0 end=0.0 calls=120 lost=0 disabled=False",
+    "roll=150.5 finalRate=150.5 detached= knots=900 phase JP_KRB67_B 1 speed=447.80 dv=-13.26 dh=-6.83 fuel=0.76 mass=21364 peak=1.2 split=0.0 end=0.0 calls=120 lost=0 disabled=False",
+    "roll=135.4 finalRate=125.9 detached= knots=1000 phase JP_KRB67_A 1 speed=493.38 dv=-17.70 dh=-6.20 fuel=0.76 mass=21039 peak=1.1 split=0.0 end=0.0 calls=120 lost=0 disabled=False",
+    "roll=128.6 finalRate=125.5 detached= knots=1000 phase JP_KRB67_B 1 speed=493.52 dv=-17.56 dh=-6.85 fuel=0.76 mass=21364 peak=1.2 split=0.0 end=0.0 calls=120 lost=0 disabled=False"
+  ]
 }

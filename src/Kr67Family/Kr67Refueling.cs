@@ -14,7 +14,7 @@ namespace JpT.NuclearOption.Kr67Family
     internal static class Kr67Refueling
     {
         private static readonly HashSet<string> Keys = new HashSet<string> {
-            "Multirole1", "JP_KR67_B", "JP_KRB67_A", "JP_KRB67_B", "JP_KR67_NGAD",
+            "Multirole1", "JP_KR67_B", "JP_KR67_E", "JP_KRB67_A", "JP_KRB67_B", "JP_KR67_NGAD",
             "JP_KR67_EKT", "JP_KR67_X2", "JP_KR67_U", "JP_KR67_Z"
         };
 

@@ -21,7 +21,7 @@ namespace JpT.NuclearOption.Kr67Family
         private static void BeforeStart(PylonIndicator __instance)
         {
             GameManager.GetLocalAircraft(out var aircraft);
-            if (!aircraft || !aircraft.definition || aircraft.definition.jsonKey != Kr67BPlugin.Key) return;
+            if (!aircraft || !aircraft.definition || aircraft.definition.jsonKey != Kr67BPlugin.Strit) return;
             var original = (Array)Sets.GetValue(__instance);
             if (original.Length != 9) return;
             var groups = aircraft.weaponManager.hardpointSets;
@@ -35,7 +35,7 @@ namespace JpT.NuclearOption.Kr67Family
                     var inner = ((Image[])Images.GetValue(original.GetValue(port ? 6 : 2)))[0];
                     var outer = ((Image[])Images.GetValue(original.GetValue(port ? 7 : 1)))[0];
                     var marker = Object.Instantiate(inner, inner.transform.parent, false);
-                    marker.name = "KR-67B hardpoint " + station.HardpointIndex;
+                    marker.name = "KR-67E hardpoint " + station.HardpointIndex;
                     Vector2 step = (outer.rectTransform.anchoredPosition - inner.rectTransform.anchoredPosition);
                     float separation = Mathf.Max(step.magnitude, inner.rectTransform.rect.height);
                     float lateral = group == 3 ? 2f : group == 0 ? -.3f : -.8f;

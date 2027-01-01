@@ -207,7 +207,7 @@ namespace JpT.NuclearOption.Kr67Family
             switch (___aircraft.definition.jsonKey)
             {
                 case "JP_KR67_X2": case "JP_KR67_EKT": case "JP_KR67_NGAD":
-                case "JP_KR67_U": case "JP_KR67_Z": case "JP_KR67_B":
+                case "JP_KR67_U": case "JP_KR67_Z": case "JP_KR67_B": case "JP_KR67_E":
                 case "JP_KRB67_A": case "JP_KRB67_B": break;
                 default: return;
             }

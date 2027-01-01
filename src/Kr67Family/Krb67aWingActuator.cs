@@ -35,10 +35,22 @@ namespace JpT.NuclearOption.Kr67Family
         private static void UpdateElevon(ControlSurface __instance, Aircraft ___aircraft,
             ref PtrAllocation<ControlSurfaceFields> ___JobFields)
         {
-            if (!___aircraft || !__instance.TryGetComponent<Krb67aWingActuator>(out var actuator)) return;
+            if (!___aircraft || !___JobFields.IsCreated || !___aircraft.definition) return;
+            string model = ___aircraft.definition.jsonKey;
+            if (model != Krb67aPlugin.Key && model != Krb67aPlugin.TandemKey) return;
+            bool inner = __instance.TryGetComponent<Krb67aWingActuator>(out var actuator);
             ref var surface=ref ___JobFields.Ref();
             ref var inputs=ref surface.controlInputs;
             float eas=___aircraft.speed*Mathf.Sqrt(Mathf.Max(0,___aircraft.airDensity)/1.225f);
+            // Limit roll on the delta's own job copy. Keep full travel at normal
+            // dynamic pressures, leave the pilot input and damage thresholds alone.
+            if (eas > 388f && !surface.IsDetached && (inner || surface.rollRange != 0f))
+            {
+                float relief = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(388f, 438f, eas));
+                float limit = Mathf.Lerp(1f, .25f, relief);
+                inputs.roll = Mathf.Clamp(inputs.roll, -limit, limit);
+            }
+            if (!inner) return;
             bool gearDown=surface.gearState==LandingGear.GearState.LockedExtended || surface.gearState==LandingGear.GearState.Extending;
             float target=0f;
             if (gearDown && !surface.IsDetached)

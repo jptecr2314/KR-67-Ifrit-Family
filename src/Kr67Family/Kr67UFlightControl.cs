@@ -274,14 +274,28 @@ namespace JpT.NuclearOption.Kr67Family.Unmanned
                     drone.Owner != player.Owner) return false;
                 if (TryHandOffToAi(drone, player)) return false;
 
-                if (CanRecoverOnGround(drone))
+                // A disabled aircraft can keep streaming transforms until its wreck despawns.
+                // End remote ownership after the disable acknowledgement has gone out.
+                bool parked = CanRecoverOnGround(drone);
+                if (parked)
                     drone.ReturnToInventory();
                 else
                     drone.DisableUnit();
 
                 if (player.Aircraft == drone) player.RemoveAircraft(drone);
+                if (!parked && drone && drone.disabled && !player.IsLocalPlayer &&
+                    drone.Owner != null && drone.Owner == player.Owner && drone.isActiveAndEnabled)
+                    drone.StartCoroutine(ReturnWreck(drone, player));
                 return false;
             }
+        }
+
+        private static System.Collections.IEnumerator ReturnWreck(Aircraft drone, Player formerPilot)
+        {
+            yield return new WaitForSecondsRealtime(.75f);
+            if (drone && drone.IsServer && drone.disabled && formerPilot &&
+                formerPilot.Aircraft != drone && drone.Owner != null && drone.Owner == formerPilot.Owner)
+                drone.Identity.RemoveClientAuthority();
         }
 
         [HarmonyPatch(typeof(Aircraft), nameof(Aircraft.UnitDisabled))]

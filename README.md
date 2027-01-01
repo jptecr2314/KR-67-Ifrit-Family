@@ -1,19 +1,29 @@
-# KR-67 Ifrit Family 0.1.17
+# KR-67 Ifrit Family 0.1.18.1
+
+**KR-67B or KR-67E Strit?** Choose the B for the original Ifrit's seven weapon groups with a WSO. The Strit carries the previous B's four extra groups. Both have their own visibility switches under **Variants**. Existing B missions still select the B. Recreate extended loadouts on the Strit.
+
+The rear displays and helmet now use the simulating pilot's fuel reading in multiplayer. A dash means the reading is unavailable. Run the same build on the host and both seats.
+
+The deltas and NG shed more speed in hard turns above 12 degrees of angle of attack. The Z uses extra fuel above 480 m/s, rising to 1.8 times normal burn at 1,200 m/s under full power. Airbrakes respond to partial input with power on. The Z also reduces thrust while braking. In multiplayer only, the Z gradually reduces thrust above 760 m/s and adds drag at high speed. Avoid prolonged steep dives.
+
+The KR-67NG now has a simulated stealth coating that cuts its clean radar signature by 60% compared with the uncoated NG. The rounded clean value is 0.0010, one third below the stock KR-67A with the same internal load. External weapons and racks keep their full signature.
+
+Radar signatures now scale from the stock KR-67A. The U and Z keep the original signature. The X2 follows actual wing travel, with a slight peak around half sweep. External stores keep their normal effects.
 
 **If your Ifrit variants were missing when you opened the hangar, the selector now picks them up as soon as they finish loading.** Open the **KR-67A** tile to see the family. Your visibility settings still apply.
 
 ![KRB-67B rear cockpit in flight](images/krb-67b-wso.png)
 
-## A new back seat for all three two-seaters
+## A new back seat for all four two-seaters
 
-The **KR-67B**, **KRB-67B** and **KR-67-X2** get a smoother canopy line and updated rear instruments. The two main displays use the Ifrit pilot's attitude indicator, radar symbols and engine gauges. The narrow display keeps your weapon, rounds remaining, countermeasures and fuel in sight as you change pages. The X2 also gets a paint correction around the canopy on **Mar Alto**.
+The **KR-67B**, **KR-67E Strit**, **KRB-67B** and **KR-67-X2** get a smoother canopy line and updated rear instruments. The two main displays use the Ifrit pilot's attitude indicator, radar symbols and engine gauges. The narrow display keeps your weapon, rounds remaining, countermeasures and fuel in sight as you change pages. The X2 also gets a paint correction around the canopy on **Mar Alto**.
 
 - **Share a target.** Left-click a tracked enemy on the map. Your pilot sees the same designation. Select empty space in the normal cockpit view to clear it.
 - **Read the radar.** Hold **Alt** and click **+** or **−** on TAC to zoom both tactical displays. This changes the display scale only. The highlighted contact stays selected. Brackets show the selected defense and the ECM indicator shows whether the jammer is transmitting.
 - **Plan the flight.** Open **NAV** on the map. Right-click to set a destination and **Shift + right-click** to append waypoints, up to 12. Use **ALL LEGS** or set altitude and speed for each leg. An AI pilot can follow the route after takeoff, orbit or return to base. A human pilot gets guidance and keeps control.
 - **Share the credit.** A two-player crew splits its share of score and personal pay evenly, whoever fired. A lone pilot or a WSO with an AI pilot keeps the full share. The faction receives its reward once.
 
-**Update the server and every client together.** Crew networking changed in 0.1.17. Keep all four Ifrit plugins on the same release.
+**Update the server and every client together.** The Strit has its own crew slot. Keep all four Ifrit plugins on the same release.
 
 ## Flying as a crew
 
@@ -41,7 +51,8 @@ Use Nuclear Option **0.35 Cold Front**, BepInEx **5** and Blueprinter **2.2.0 or
 | Aircraft | Configuration | Base price |
 | --- | --- | ---: |
 | **KR-67A** | Original single-seat Ifrit | 126 M |
-| **KR-67B** | Tandem Ifrit with a dedicated WSO cockpit and extra pylons | 131 M |
+| **KR-67B** | Tandem WSO with stock KR-67A loadouts | 131 M |
+| **KR-67E Strit** | Tandem WSO with intake, ventral and wingtip stations | 131 M |
 | **KR-67NG** | Tailless wing, split control surfaces and thrust vectoring | 200 M |
 | **KRB-67A** | Single-seat delta with four pairs of underwing pylons and wingtip stations | 145 M |
 | **KRB-67B** | Delta wing with the tandem cockpit, WSO systems and additional pylons | 150 M |
@@ -72,13 +83,13 @@ The pilot retains flight control. If the WSO ejects, the pilot can continue flyi
 
 ## Air-to-air refueling
 
-The original Ifrit and all eight variants can use a retractable probe on the left side of the nose. For buddy refueling, equip a friendly FS-20 with the paired refueling pods. For tanker support, include a friendly KC-75 in the mission. Hold **REFUEL** in the radial menu to access the commands.
+The original Ifrit and all nine variants can use a retractable probe on the left side of the nose. For buddy refueling, equip a friendly FS-20 with the paired refueling pods. For tanker support, include a friendly KC-75 in the mission. Hold **REFUEL** in the radial menu to access the commands.
 
 ## Faction stock
 
-**Shared faction stock is on by default.** The KR-67A and its eight variants draw from one pool per faction. If your faction has two KR-67As and three KR-67Bs, the selector shows five aircraft available across the family. Taking one X2 leaves four. Each variant keeps its own price, and purchased or reserved aircraft stay with the model you chose.
+**Shared faction stock is on by default.** The KR-67A and its nine variants draw from one pool per faction. If your faction has two KR-67As and three KR-67Bs, the selector shows five aircraft available across the family. Taking one X2 leaves four. Each variant keeps its own price, and purchased or reserved aircraft stay with the model you chose.
 
-Open **F1 → Faction aircraft stock** and choose **Separate** to use individual inventories. With BepInEx Configuration Manager, use **Inventory → Shared airframe stock**. The host sets the stock mode for the session.
+In BepInEx Configuration Manager, open **KR-67 Ifrit Family**. Use **Variants** to hide individual aircraft. Disable **Inventory → Shared airframe stock** to use individual inventories. The Ifrit no longer captures F1. Without a manager, close the game and edit the same settings in `BepInEx/config/jp.kr67ifritfamily.ngad.cfg` after first launch. The host sets the stock mode for the session.
 
 ## Compatibility
 

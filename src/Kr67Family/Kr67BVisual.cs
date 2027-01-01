@@ -19,12 +19,17 @@ namespace JpT.NuclearOption.Kr67Family
             AccessTools.FieldRefAccess<Aircraft, Renderer[]>("exteriorRenderers");
 
         internal static Hardpoint[] Assemble(Aircraft aircraft, BinaryReader reader, List<Object> resources, string directory,
-            bool deltaWing = false)
+            bool deltaWing = false, bool vanilla = false)
         {
             if (reader.ReadUInt32() != 0x3130424b) throw new InvalidDataException("Unknown KR-67B mesh format.");
             int count = ReadCount(reader, 64);
             ReadVector(reader); var hingePoint = new Vector3(0f,1.12f,3.43f);
             Vector3 seatOffset = ReadVector(reader);
+            // Seat, operator, canopy and avionics. Store it on the cockpit damage
+            // owner so native repairs and fuel/loadout changes preserve the dry mass.
+            var cabinPart = aircraft.pilots[0].GetUnitPart();
+            cabinPart.mass += 325f;
+            AccessTools.Field(typeof(UnitPart),"baseMass").SetValue(cabinPart,cabinPart.mass);
             var root = aircraft.transform;
             var native = root.GetComponentsInChildren<MeshRenderer>(true).ToDictionaryUnique(x => x.name);
             var materials = native.Values.SelectMany(r => r.sharedMaterials).Where(m => m)
@@ -112,7 +117,7 @@ namespace JpT.NuclearOption.Kr67Family
                 renderer.GetComponent<MeshFilter>().sharedMesh = mesh;
                 renderer.sharedMaterials = slots;
                 if (name == "canopyFrame_R_int_simple") tandemInnerFrame = renderer;
-                if (deltaWing && name.StartsWith("Trilho nativo |", StringComparison.Ordinal))
+                if ((vanilla && rail) || deltaWing && name.StartsWith("Trilho nativo |", StringComparison.Ordinal))
                 {
                     renderer.enabled = false;
                     Object.Destroy(renderer.gameObject);
@@ -195,7 +200,7 @@ namespace JpT.NuclearOption.Kr67Family
                 string railKey = ReadString(reader), ownerKey = ReadString(reader);
                 var pos = ReadVector(reader);
                 var rotation = new Quaternion(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
-                if (deltaWing && railKey.StartsWith("Trilho nativo |", StringComparison.Ordinal)) continue;
+                if (vanilla || deltaWing && railKey.StartsWith("Trilho nativo |", StringComparison.Ordinal)) continue;
                 var rail = rails[railKey];
                 var owner = owners[ownerKey];
                 var anchor = new GameObject("KR-67B station " + (i + 1)).transform;
@@ -212,7 +217,7 @@ namespace JpT.NuclearOption.Kr67Family
             }
             if (reader.BaseStream.Position != reader.BaseStream.Length) throw new InvalidDataException("Trailing KR-67B mesh data.");
             var fitted = points.ToArray();
-            if (!deltaWing) Kr67BStores.Add(aircraft, fitted);
+            if (!deltaWing && !vanilla) Kr67BStores.Add(aircraft, fitted);
             interior.AddRange(Kr67WsoDisplay.InstallModel(aircraft, resources, moldedConsole, authoredCarrier));
             if (newCabin && !deltaWing)
             {

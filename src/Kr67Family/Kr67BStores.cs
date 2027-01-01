@@ -155,6 +155,13 @@ namespace JpT.NuclearOption.Kr67Family
         private static void NormalizeOwned(Aircraft aircraft, Loadout loadout)
         {
             if (Owns(aircraft)) Normalize(aircraft, loadout);
+            // Older B presets appended four sets after the seven original groups.
+            else if (aircraftKey == "JP_KR67_E" && aircraft && aircraft.definition &&
+                aircraft.definition.jsonKey == "JP_KR67_B" && loadout?.mounts != null)
+            {
+                int limit = aircraft.weaponManager.hardpointSets.Length;
+                if (loadout.mounts.Count > limit) loadout.mounts.RemoveRange(limit, loadout.mounts.Count - limit);
+            }
         }
 
         private static void AfterWeapons(WeaponManager __instance, Aircraft ___aircraft)

@@ -21,7 +21,7 @@ namespace JpT.NuclearOption.Kr67Family
         List, Listed, Available, Open, Close, Join, Leave, PilotSeat, GuestSeat, Closed, RequestAction, RunAction,
         Refused, PilotActionResult, GuestActionResult, QueueCrew, CancelQueue, QueueState,
         EjectRear, RearEjectionCanopy, CrewLoss, CrewEjected, RequestAiPilot,
-        CrewList, Candidate, QuickMatch, Invite, Accept, Decline, RadarChanged, NavOrder, NavUpdate, CrewKill
+        CrewList, Candidate, QuickMatch, Invite, Accept, Decline, RadarChanged, NavOrder, NavUpdate, CrewKill, FuelSample
     }
 }
 
@@ -54,7 +54,7 @@ namespace JpT.NuclearOption.Kr67Family
             internal int NavCount;
             internal uint Lease;
             internal RadarMode LastRadar;
-            internal float NextJammer;
+            internal float NextJammer, NextFuel;
             private readonly Dictionary<Kr67WsoAction, float> repeatAfter = new Dictionary<Kr67WsoAction, float>();
             private float credits = 4f, lastRefill;
 
@@ -92,6 +92,49 @@ namespace JpT.NuclearOption.Kr67Family
         private uint nextLease, pilotAircraft, pilotLease, guestAircraft, guestLease;
         private uint guestDesignatedTarget;
         private RadarMode guestRadar;
+        private float nextPilotFuel, fuelExpires, rearKg, rearFraction;
+
+        // Remote tank objects simulate locally and can diverge after a late join,
+        // fuel transfer or damage. Only feed instruments, never change tank state.
+        internal static bool RearFuel(Aircraft plane, out float kg, out float fraction)
+        {
+            kg = fraction = float.NaN;
+            if (!plane) return false;
+            // An observer can run local physics without owning the fuel simulation.
+            if (GameManager.gameState != GameState.Multiplayer)
+            {
+                kg = plane.GetFuelQuantity();
+                fraction = plane.GetFuelLevel();
+                return float.IsFinite(kg) && float.IsFinite(fraction);
+            }
+            var crew = Instance;
+            if (!crew || crew.guestLease == 0 || crew.guestAircraft != plane.NetId ||
+                Time.unscaledTime >= crew.fuelExpires) return false;
+            kg = crew.rearKg;
+            fraction = crew.rearFraction;
+            return true;
+        }
+
+        // Existing reliable crew channel, grams and millionths of usable capacity.
+        private static bool Sample(Aircraft plane, uint lease, out KR67CrewOpsPacket msg)
+        {
+            msg = default;
+            if (!plane || !plane.LocalSim || lease == 0) return false;
+            float kg = plane.GetFuelQuantity(), level = plane.GetFuelLevel();
+            if (!(kg >= 0 && kg <= 100000 && level >= 0 && level <= 1.001f)) return false;
+            msg = Message(Kr67CrewOp.FuelSample, plane.NetId, lease, target: (uint)Mathf.RoundToInt(kg * 1000f));
+            msg.ExpectedTarget = (uint)Mathf.RoundToInt(Mathf.Clamp01(level) * 1000000f);
+            return true;
+        }
+
+        private void SendPilotFuel()
+        {
+            if (pilotLease == 0 || !pilotSeatOpen || Time.unscaledTime < nextPilotFuel) return;
+            nextPilotFuel = Time.unscaledTime + .5f;
+            if (GameManager.GetLocalPlayer(out Player player) && player.Aircraft && player.Aircraft.NetId == pilotAircraft &&
+                Sample(player.Aircraft, pilotLease, out var msg))
+                Send(msg.Operation, msg.Aircraft, msg.Lease, 0, msg.Target, msg.ExpectedTarget);
+        }
         private float nextSweep, waitingUntil, nextJammer;
         private bool pilotSeatOpen, windowOpen, jammerRequested, previousCursorVisible;
         private bool guestBoarding;
@@ -341,6 +384,7 @@ namespace JpT.NuclearOption.Kr67Family
             rearHasAi = false;
             guestAircraft = guestLease = 0;
             guestRadar = RadarMode.Unknown;
+            fuelExpires = 0;
             guestDesignatedTarget = 0;
             guestBoarding = false;
             jammerRequested = false;
@@ -390,6 +434,12 @@ namespace JpT.NuclearOption.Kr67Family
                 else if (seat.Guest != null && !CanBoard(seat.Guest, seat)) ReleaseGuest(entry.Key, seat);
                 else if (seat.Guest != null)
                 {
+                    if (seat.Ai != null && Time.unscaledTime >= seat.NextFuel &&
+                        Sample(seat.Aircraft, seat.Lease, out var reading))
+                    {
+                        seat.NextFuel = Time.unscaledTime + .5f;
+                        Reply(seat.Guest, reading);
+                    }
                     AdvanceRoute(seat.Aircraft, seat.Plan, seat);
                     var mode = Kr67WsoControls.ReadRadar(seat.Aircraft);
                     if (seat.LastRadar == mode) continue;
@@ -405,6 +455,16 @@ namespace JpT.NuclearOption.Kr67Family
             var server = NetworkManagerNuclearOption.i.Server;
             switch (msg.Operation)
             {
+                case Kr67CrewOp.FuelSample:
+                    if (msg.Lease != 0 && seats.TryGetValue(msg.Aircraft, out var tank) &&
+                        tank.Pilot == sender && tank.Ai == null && tank.Guest != null && tank.Lease == msg.Lease &&
+                        msg.Target <= 100000000 && msg.ExpectedTarget <= 1000000 &&
+                        Time.unscaledTime >= tank.NextFuel && CanBoard(tank.Guest, tank))
+                    {
+                        tank.NextFuel = Time.unscaledTime + .2f;
+                        Reply(tank.Guest, msg);
+                    }
+                    break;
                 case Kr67CrewOp.NavOrder:
                     if (seats.TryGetValue(msg.Aircraft, out var nav) && nav.Guest == sender &&
                         nav.Lease != 0 && nav.Lease == msg.Lease && CanBoard(sender, nav))
@@ -513,6 +573,7 @@ namespace JpT.NuclearOption.Kr67Family
             seat.Plan.Clear();
             seat.NavCount = 0;
             seat.Guest = guest;
+            seat.NextFuel = 0;
             if (++nextLease == 0) ++nextLease;
             seat.Lease = nextLease;
             if (seat.Pilot != null && PlayerFor(guest, out var operatorPlayer))
@@ -530,6 +591,15 @@ namespace JpT.NuclearOption.Kr67Family
             if (sender != host || !Connected(sender)) return;
             switch (msg.Operation)
             {
+                case Kr67CrewOp.FuelSample:
+                    if (guestLease != 0 && msg.Aircraft == guestAircraft && msg.Lease == guestLease &&
+                        msg.Target <= 100000000 && msg.ExpectedTarget <= 1000000)
+                    {
+                        rearKg = msg.Target / 1000f;
+                        rearFraction = msg.ExpectedTarget / 1000000f;
+                        fuelExpires = Time.unscaledTime + 3f;
+                    }
+                    break;
                 case Kr67CrewOp.NavUpdate:
                     if (msg.Lease != 0 && msg.Lease == guestLease && msg.Aircraft == guestAircraft)
                         ReceiveNav(rearRoute, msg);
@@ -552,6 +622,7 @@ namespace JpT.NuclearOption.Kr67Family
                     }
                     pilotAircraft = msg.Aircraft;
                     pilotLease = msg.Lease;
+                    nextPilotFuel = 0;
                     operatorId = msg.Target;
                     pilotSeatOpen = true;
                     waitingUntil = 0;
@@ -573,6 +644,7 @@ namespace JpT.NuclearOption.Kr67Family
                     {
                         guestAircraft = msg.Aircraft;
                         guestLease = msg.Lease;
+                        fuelExpires = 0;
                         rearRoute.Clear();
                         rearHasAi = msg.ExpectedTarget == 1;
                         guestBoarding = true;
@@ -744,6 +816,7 @@ namespace JpT.NuclearOption.Kr67Family
                 waitingUntil = 0f;
                 notice = "No reply. Check that the lobby host also has KR-67 Multicrew.";
             }
+            SendPilotFuel();
             UpdateLocalQueue();
             UpdateSinglePlayerWso();
             UpdateNavigation();

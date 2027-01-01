@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 
 namespace JpT.NuclearOption.Kr67Family
 {
-    [BepInPlugin("jp.kr67ifritfamily.krb67a", "KRB-67", "0.1.29")]
+    [BepInPlugin("jp.kr67ifritfamily.krb67a", "KRB-67", "0.1.33")]
     [BepInDependency("com.nikkorap.blueprinter")]
     public sealed class Krb67aPlugin : BaseUnityPlugin
     {
@@ -130,6 +130,9 @@ namespace JpT.NuclearOption.Kr67Family
             holder.SetActive(false);
             DontDestroyOnLoad(holder);
             var copy = Instantiate(donor);
+            // Clean airframe only, relative to the stock Ifrit. See RADAR.md.
+            copy.radarSize = (donor.radarSize / 0.0015f) * (ektVersion ? 0.0036f :
+                experimental ? Kr67X2Signature.Folded : twoSeats ? 0.0025f : 0.0019f);
             var parameters = Instantiate(donor.aircraftParameters);
             var resources = new List<Object>();
             try

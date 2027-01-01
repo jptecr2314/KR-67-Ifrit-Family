@@ -5,6 +5,48 @@ using UnityEngine;
 
 namespace JpT.NuclearOption.Kr67Family
 {
+    // One writer per X2. Run after the wing actuators on both local and
+    // replicated aircraft. No change to the shared definition after registration.
+    [DefaultExecutionOrder(100)]
+    public sealed class Kr67X2Signature : MonoBehaviour
+    {
+        // Round only the anchors. Interpolate actual sweep without quantizing it.
+        internal const float Folded=0.0025f;
+        const float Half=0.0031f, Open=0.0030f;
+        [SerializeField] internal Aircraft aircraft;
+        [SerializeField] internal Kr67X2[] wings;
+        float lastSweep=1f, lastBase, lastTotal;
+        double other;
+        bool initialized;
+
+        static float Scale(float sweep) => sweep <= .5f
+            ? Mathf.SmoothStep(Open,Half,2f*sweep)
+            : Mathf.SmoothStep(Half,Folded,2f*sweep-1f);
+
+        void FixedUpdate()
+        {
+            if(!aircraft || !aircraft.definition || aircraft.definition.jsonKey!=Kr67X2.Key) return;
+            float sum=0f;
+            int count=0;
+            foreach(var wing in wings)
+                if(wing && wing.Attached) { sum+=wing.Sweep; count++; }
+            if(count==0) return;
+            float sweep=sum/count;
+            if(sweep==lastSweep || float.IsNaN(sweep)) return;
+
+            // Awake starts folded. Keep native mount, store and other deltas,
+            // even when they change at rest. Do not integrate float increments.
+            float foldedBase=aircraft.definition.radarSize;
+            if(!initialized || aircraft.RCS!=lastTotal)
+                other=(double)aircraft.RCS-(initialized ? lastBase : foldedBase);
+            lastBase=foldedBase*(Scale(sweep)/Folded);
+            lastTotal=(float)(other+lastBase);
+            aircraft.RCS=lastTotal;
+            initialized=true;
+            lastSweep=sweep;
+        }
+    }
+
     // The game handles pilot mapping, Auto/Manual handoff, action messages and
     // customAxis1 replication. The two articulated X2 rigs own the actual motion.
     [DefaultExecutionOrder(-100)]
@@ -35,6 +77,9 @@ namespace JpT.NuclearOption.Kr67Family
             var bridge=plane.gameObject.AddComponent<Kr67X2Sweep>();
             bridge.aircraft=plane;
             bridge.wings=plane.GetComponentsInChildren<Kr67X2>(true);
+            var signature=plane.gameObject.AddComponent<Kr67X2Signature>();
+            signature.aircraft=plane;
+            signature.wings=bridge.wings;
             var control=bridge.controller=plane.gameObject.AddComponent<SwingWingController>();
             // This template is inactive. Populate the native serialized references before Awake.
             void Set(string field,object value) => AccessTools.Field(typeof(SwingWingController),field).SetValue(control,value);

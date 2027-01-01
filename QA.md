@@ -1,18 +1,11 @@
-# KR-67 Ifrit Family 0.1.17 testing
+# Local checks for 0.1.18.1
 
-Nuclear Option 0.35.4 (Steam 27635720), BepInEx 5.4.23.6, Blueprinter 2.2.2. The installable archive and its four plugins are identified in [qa.json](qa.json).
+Nuclear Option 0.35.4 build 27635720, BepInEx 5.4.23.6 and Blueprinter 2.2.2. See qa.json for hashes and measurements.
 
-## Release archive
+The final package was exercised offline at 800 and 1,000 knots in one direction and 900 and 1,000 knots in the other on the KRB-67A and KRB-67B, with half fuel and no stores. The test applied full roll for 1.5 seconds, then centered the controls and applied airbrakes. No parts detached during these runs. This is a specific load case, not a guarantee against structural failure.
 
-- **Hangar.** Two load orders with FS-20 and Mercator in isolated Heartland sessions. With all Ifrit variants enabled, the stock aircraft and eight variants appeared once each across 16 roster checks. Included delayed registration up to 2.25 seconds, reopening the menu and selecting the NG. Earlier versions of the other families could still miss their own entries under the same forced delay. The cause of individual player reports remains unconfirmed.
-- **KR-67-X2.** Offline WSO with AI pilot. Checked both main screens, gaze transitions across all three displays in 3D and legacy modes, tactical zoom in km and NM, missile warning and recovery, firing an AAM-29 (six to five), flare and jammer commands, rejection of unavailable chaff and rear-only ejection.
-- **KR-67B.** One automated crew on a private local dedicated server. Mean one-way delays across clients ranged from 126.54 to 126.68 ms. Checked station selection, simulated ammunition updates, radar failure and restoration, map designation, route settings, replacement of the operator, a new seat authorization and restored displays. Damage attribution tests used controlled contributions. A full contribution awarded half to each crew member and a 30% assist awarded 15% each. The pilot alone retained the full share. The faction was credited once.
-- **Update.** NOMM updated a private profile from 0.1.16 through a local catalog. The package ID, path, enabled state and existing configuration were preserved. This check does not measure the public catalog refresh time.
+The first Strit network attempt stopped before joining the mission. Windows identified discord_partner_sdk.dll as the failing module. The same package was retried unchanged.
 
-## Coverage and limits
+The automated dedicated server used local UDP with a configured delay of 120 ms each way. The crew test compares the pilot tank readings and the rear instrument input across three fuel levels, including an artificial drain. No public server, physical controls, visual inspection of display pixels or mixed versions were tested.
 
-The preceding cockpit build was flown offline with all three two-seaters, including the KRB-67B. The combined release keeps the same crew plugin and embedded resources. The hangar integration changes the menu in Kr67Ngad. The complete flight and damage matrix was not repeated on the final archive.
-
-Earlier automation used the previous panel's click positions. The corrected tests use the new controls. One early sample still showed the HMD hidden 320 ms after looking away. An intermediate run also missed one zoom step. Both transitions were checked again on the unchanged archive.
-
-These are automated tests. Local network tests used controlled ammunition and fault events, not a live multiplayer missile engagement. No public lobby, mixed-version session, physical controller matrix or third-party UI replacement was tested.
+The pitch and Z consumption comparison used an earlier package with the identical Kr67Ngad.dll. The two menu runs used this same selector DLL and tested the B and E with an AI pilot, including live BepInEx config changes. The harness did not open a third-party configuration manager.

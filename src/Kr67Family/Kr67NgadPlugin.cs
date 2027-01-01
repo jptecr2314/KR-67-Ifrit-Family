@@ -31,7 +31,7 @@ namespace JpT.NuclearOption.Kr67Family
             switch (key)
             {
                 case "Multirole1":
-                case "JP_KR67_B": case "JP_KR67_NGAD": case "JP_KR67_U":
+                case "JP_KR67_B": case "JP_KR67_E": case "JP_KR67_NGAD": case "JP_KR67_U":
                 case "JP_KRB67_A": case "JP_KRB67_B": case "JP_KR67_X2":
                 case "JP_KR67_Z": case "JP_KR67_EKT":
                     if (!binding) binding = __instance.gameObject.AddComponent<IfritFlareDisplay>();
@@ -59,13 +59,16 @@ namespace JpT.NuclearOption.Kr67Family
             previous = remaining;
         }
     }
-    [BepInPlugin("jp.kr67ifritfamily.ngad", "KR-67 Ifrit Family", "0.2.25")]
+    [BepInPlugin("jp.kr67ifritfamily.ngad", "KR-67 Ifrit Family", "0.2.30")]
     [BepInDependency("com.nikkorap.blueprinter")]
     [BepInDependency("fs20vortexfamily", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("jp.nuclearoption.mercatorvtol", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(IfritFcs, BepInDependency.DependencyFlags.SoftDependency)]
     public sealed class Kr67NgadPlugin : BaseUnityPlugin
     {
+        // Variant settings live in the standard config. No private input listener.
+        private void Update() => IfritStock.Tick();
+
         public const string Key = "JP_KR67_NGAD";
         internal const string DonorKey = "Multirole1";
         private const string IfritFcs = "Ifrit_KR67.FCS";
@@ -97,6 +100,7 @@ namespace JpT.NuclearOption.Kr67Family
             Kr67ZAssist.Install(harmony);
 #endif
             NgadFlightModel.Install(harmony);
+            IfritEnergy.Install(harmony);
             NgadMiddleStations.Install(harmony);
             NgadPylonIndicator.Install(harmony);
             ExcludeFromIfritFcs(harmony);
@@ -120,7 +124,7 @@ namespace JpT.NuclearOption.Kr67Family
             {
                 case Key:
                 case "JP_KR67_Z":
-                case "JP_KR67_B":
+                case "JP_KR67_B": case "JP_KR67_E":
                 case "JP_KR67_U":
                 case "JP_KRB67_A":
                 case "JP_KRB67_B":
@@ -196,6 +200,10 @@ namespace JpT.NuclearOption.Kr67Family
             holder.SetActive(false);
             Object.DontDestroyOnLoad(holder);
             var copy = Object.Instantiate(donor);
+            // Clean airframe only, relative to the stock Ifrit. See RADAR.md.
+            const float uncoated = 0.0025f;
+            const float coatingReduction = 0.60f; // NG only. The game adds mounts and stores separately.
+            copy.radarSize = (donor.radarSize / 0.0015f) * uncoated * (1f - coatingReduction);
             var parameters = Object.Instantiate(donor.aircraftParameters);
             var resources = new List<Object>();
             try

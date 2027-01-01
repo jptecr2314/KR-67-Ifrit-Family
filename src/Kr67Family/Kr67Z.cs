@@ -71,10 +71,26 @@ namespace JpT.NuclearOption.Kr67Family
             }
         }
 
-        internal void Scale(ref float thrust)
+        internal static float AvailableOutput(Aircraft owner)
         {
             float target = owner ? Kr67ZProfile.Output(owner.transform.position.y - Datum.LocalSeaY, owner.speed) : 0f;
-            float gain = Kr67ZProfile.Recover(last, target, Time.fixedDeltaTime);
+            // Match multiplayer flight to the stock game's supported speed envelope.
+            // Taper the actual dry and reheat thrust together, including in a tailwind.
+            if (owner && GameManager.gameState == GameState.Multiplayer)
+            {
+                var rb = owner.CockpitRB();
+                float speed = rb ? rb.linearVelocity.magnitude : owner.speed;
+                target *= 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(760f, 850f, speed));
+            }
+            // A deliberate brake command takes priority over both thrust stages.
+            if (owner && owner.radarAlt>3f && owner.GetInputs() is ControlInputs controls)
+                target *= 1f-Mathf.Clamp01(controls.brake);
+            return target;
+        }
+
+        internal void Scale(ref float thrust)
+        {
+            float gain = Kr67ZProfile.Recover(last, AvailableOutput(owner), Time.fixedDeltaTime);
             thrust = gain > 0f ? thrust * gain : 0f;
             if (stages != null && gain == last) return;
             if (stages == null) stages = Read(GetComponent<JetNozzle>());
@@ -143,10 +159,27 @@ namespace JpT.NuclearOption.Kr67Family
         private float height, trim, input;
         private bool engaged;
 
-        internal static void Install(Harmony harmony) =>
+        internal static void Install(Harmony harmony)
+        {
+            harmony.Patch(AccessTools.Method(typeof(Turbojet), "UseFuel"),
+                prefix: new HarmonyMethod(typeof(Kr67ZAssist), nameof(HighSpeedBurn)));
             harmony.Patch(AccessTools.Method(typeof(ControlsFilter.FlyByWire), "Filter"),
                 prefix: new HarmonyMethod(typeof(Kr67ZAssist), nameof(Begin)),
                 postfix: new HarmonyMethod(typeof(Kr67ZAssist), nameof(End)));
+        }
+
+        // Scale the native once-per-engine debit, including active reheat.
+        // Never take fuel separately or charge for power the limiter cut.
+        private static void HighSpeedBurn(Aircraft ___aircraft, ref float __0)
+        {
+            if (!___aircraft || !___aircraft.LocalSim || !(__0 > 0f) ||
+                !___aircraft.TryGetComponent<Kr67ZAssist>(out _) || !(___aircraft.speed > 480f)) return;
+            var input = ___aircraft.GetInputs();
+            if (input == null) return;
+            float power = Mathf.Clamp01(input.throttle) * Kr67Z.AvailableOutput(___aircraft);
+            float ramp = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(480f, 1200f, ___aircraft.speed));
+            if (power > 0f) __0 *= 1f + .8f * power * ramp;
+        }
 
         private static void Begin(Aircraft __0, ControlInputs __1, bool __3, out Kr67ZAssist __state)
         {
